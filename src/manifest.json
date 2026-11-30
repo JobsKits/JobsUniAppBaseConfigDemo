@@ -1,0 +1,29 @@
+{
+  "name": "Jobs Uni-app Demo",
+  "appid": "",
+  "description": "使用 Vue 3 和 uni-app 的功能实验室",
+  "versionName": "1.0.0",
+  "versionCode": 100,
+  "transformPx": false,
+  "vueVersion": "3",
+  "app-plus": {
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app"
+  },
+  "h5": {
+    "title": "Jobs Uni-app Demo",
+    "router": {
+      "mode": "hash",
+      "base": "./"
+    }
+  },
+  "mp-weixin": {
+    "appid": "",
+    "usingComponents": true,
+    "darkmode": true,
+    "themeLocation": "theme.json",
+    "setting": {
+      "urlCheck": true
+    }
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+unpackage/
+build/
+.hbuilderx/
+project.private.config.json
+.DS_Store

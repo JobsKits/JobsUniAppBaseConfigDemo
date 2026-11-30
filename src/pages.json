@@ -1,0 +1,28 @@
+{
+  "pages": [
+    {
+      "path": "pages/home/index",
+      "style": {
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/search/index"
+    },
+    {
+      "path": "pages/settings/index"
+    },
+    {
+      "path": "pages/demo/index"
+    },
+    {
+      "path": "pages/drawer/index"
+    }
+  ],
+  "globalStyle": {
+    "navigationStyle": "custom",
+    "navigationBarTitleText": "功能实验室",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#FFFFFF"
+  }
+}

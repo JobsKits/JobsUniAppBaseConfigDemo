@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PWA 离线页</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 14px; }
+  h1 { margin: 0 0 12px; font-size: 18px; }
+</style>
+<h1>PWA 离线页</h1>
+<p id="status">正在读取离线资源…</p>
+<p id="resource"></p>
+<script>
+  const status = document.querySelector('#status');
+  fetch('note.txt').then(response => {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.text();
+  }).then(text => {
+    status.textContent = navigator.serviceWorker.controller ? '由 Service Worker 控制' : '由网络加载';
+    document.querySelector('#resource').textContent = text;
+  }).catch(error => {
+    status.textContent = '无法读取资源：' + error.message;
+  });
+</script>

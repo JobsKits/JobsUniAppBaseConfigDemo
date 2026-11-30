@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账户 Web 会话</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 14px; }
+  h1 { margin: 0 0 8px; font-size: 18px; }
+</style>
+<h1>Web 会话</h1>
+<p aria-live="polite">本次会话还没有草稿。</p>
+<script>
+  const params = new URL(location.href).searchParams;
+  const account = params.get('account');
+  const host = params.get('host');
+  const output = document.querySelector('p');
+  if (account === 'A' || account === 'B') document.querySelector('h1').textContent = '账户 ' + account + ' 的 Web 会话';
+  addEventListener('message', event => {
+    const data = event.data;
+    if (event.source !== parent || event.origin !== host || data?.protocol !== 'JobsUniSession.v1' || data.account !== account) return;
+    output.textContent = Number.isSafeInteger(data.count) ? 'Web 草稿计数 ' + data.count : '本次会话还没有草稿。';
+  });
+</script>

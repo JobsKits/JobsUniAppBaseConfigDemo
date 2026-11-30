@@ -1,0 +1,45 @@
+{
+  "name": "jobs-uni-app-base-config-demo",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "JobsByUniPackages/*"
+  ],
+  "scripts": {
+    "dev": "uni -p h5",
+    "dev:h5": "uni -p h5",
+    "dev:mp-weixin": "uni -p mp-weixin",
+    "typecheck": "vue-tsc --noEmit",
+    "build:h5": "uni build -p h5",
+    "build:mp-weixin": "uni build -p mp-weixin",
+    "build:app": "uni build -p app",
+    "postinstall": "node Tools/Postinstall/postinstall.mjs",
+    "check:catalog": "node --test Tests/catalog.test.mjs"
+  },
+  "dependencies": {
+    "@jobs-uni/advanced-list": "1.0.0",
+    "@dcloudio/uni-app": "3.0.0-5030420261029002",
+    "@dcloudio/uni-app-plus": "3.0.0-5030420261029002",
+    "@dcloudio/uni-components": "3.0.0-5030420261029002",
+    "@dcloudio/uni-h5": "3.0.0-5030420261029002",
+    "@dcloudio/uni-mp-weixin": "3.0.0-5030420261029002",
+    "@jobs-uni/catalog": "1.0.0",
+    "@jobs-uni/demos": "1.0.0",
+    "@jobs-uni/media-source-sheet": "1.0.0",
+    "@jobs-uni/shell": "1.0.0",
+    "vue": "3.4.21",
+    "vue-i18n": "9.14.5"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "3.4.31",
+    "@dcloudio/uni-cli-shared": "3.0.0-5030420261029002",
+    "@dcloudio/uni-stacktracey": "3.0.0-5030420261029002",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030420261029002",
+    "typescript": "5.4.5",
+    "vite": "5.2.8",
+    "vue-tsc": "2.0.29"
+  }
+}
