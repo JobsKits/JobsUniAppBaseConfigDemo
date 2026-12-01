@@ -30,7 +30,9 @@ npm run dev:h5
 | [JobsUniAdvancedList](./JobsByUniPackages/JobsUniAdvancedList/README.md) | 进阶消息复用的列表、网格和编辑交互 |
 | [项目相关报告](./项目相关报告/README.md) | App 资产盘点及逐个 Demo 的移植状态 |
 
-五个 workspace 使用 `private: true`，以 `@jobs-uni/*` 名称从工程内安装和引用。首页分组和检索同步使用 Swift 控制器 ID。平台约束及尚缺功能见 [路由对照](./项目相关报告/uni-app%20路由对照表.md)。
+五个 workspace 使用 `private: true`，以 `@jobs-uni/*` 名称从工程内安装和引用。共用 Demo 沿用 Swift 控制器 ID，uni-app 数据库使用独立路由 ID。平台约束及尚缺功能见 [路由对照](./项目相关报告/uni-app%20路由对照表.md)。
+
+首页「数据库」提供 H5 IndexedDB、App SQLite 和 uni Storage 键值持久化 Demo。App 实测 SQLite 需使用带 SQLite 模块的 iOS 或 Android 应用容器。 [数据库路由](./项目相关报告/uni-app%20路由对照表.md#uniapp-database)
 
 ## 三、编译回归
 

@@ -13,9 +13,9 @@ const toggle = (mode: 'theme' | 'language') => {
     <view class="pref-anchor">
       <button class="lab-icon-button quick-button" :aria-label="tr('主题切换')" :aria-expanded="modes === 'theme'" @click="toggle('theme')">◐</button>
       <scroll-view v-if="modes === 'theme'" class="quick-options" scroll-y>
-        <button v-for="[value, icon, label] in themeModes" :key="value" class="lab-row option"
+        <button v-for="[value, icon, label] in themeModes" :key="value" class="shell-row option"
           :class="{ 'option-selected': prefs.theme === value }" @click="setPreference('theme', value); modes = null">
-          <text>{{ icon }}</text><text class="lab-row-label">{{ tr(label) }}</text>
+          <text>{{ icon }}</text><text class="shell-row-label">{{ tr(label) }}</text>
           <text v-if="prefs.theme === value">✓</text>
         </button>
       </scroll-view>
@@ -23,9 +23,9 @@ const toggle = (mode: 'theme' | 'language') => {
     <view class="pref-anchor">
       <button class="lab-icon-button quick-button" :aria-label="tr('语言切换')" :aria-expanded="modes === 'language'" @click="toggle('language')">🌐</button>
       <scroll-view v-if="modes === 'language'" class="quick-options" scroll-y>
-        <button v-for="[value, flag, label] in languages" :key="value" class="lab-row option"
+        <button v-for="[value, flag, label] in languages" :key="value" class="shell-row option"
           :class="{ 'option-selected': prefs.language === value }" @click="setPreference('language', value); modes = null">
-          <text>{{ flag }}</text><text class="lab-row-label">{{ tr(label) }}</text>
+          <text>{{ flag }}</text><text class="shell-row-label">{{ tr(label) }}</text>
           <text v-if="prefs.language === value">✓</text>
         </button>
       </scroll-view>
@@ -61,6 +61,11 @@ const toggle = (mode: 'theme' | 'language') => {
   border-radius: 12px;
   background: var(--raised);
   box-shadow: 0 8px 24px #00000026;
+}
+
+.option {
+  min-height: 44px;
+  font-size: 15px;
 }
 
 .option-selected {

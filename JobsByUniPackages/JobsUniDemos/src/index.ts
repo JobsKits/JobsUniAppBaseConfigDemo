@@ -5,7 +5,7 @@ const byKind = {
     'JobsProgressDemoVC', 'FTDashboadDemoVC',
   ],
   input: ['JobsHandwritingDemoVC', 'JobsSwiftSearcherDemoVC'],
-  storage: ['JobsCoreDataDemoVC', 'FMDBDemoVC', 'JobsRealmDemoVC', 'WCDBDemoVC', 'ObjectBoxDemoVC'],
+  storage: ['UniIndexedDBDemo', 'UniAppSQLiteDemo', 'UniStorageDemo'],
   network: [
     'JobsNetworkingDemoVC', 'JobsWebSocketDemoVC', 'MoyaDemoVC', 'AFDemoVC',
     'JobsNetworkingListDemoVC.requestAPI', 'JobsNetworkingListDemoVC.uploadFile',

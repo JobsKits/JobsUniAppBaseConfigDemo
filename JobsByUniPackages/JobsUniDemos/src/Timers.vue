@@ -107,28 +107,25 @@ onUnmounted(() => { clearInterval(repeat); clearTimeout(delayed); });
 </script>
 
 <template>
-  <view class="lab timer">
+  <view class="lab timer" :class="{ 'countdown-lab': mode === 'countdown', 'native-timer-layout': id === 'TimerDemoVC' }">
     <template v-if="mode === 'countdown'">
-      <view class="lab-card">
-        <text class="lab-headline">倒计时配置</text>
-        <text class="lab-caption">倒计时进行中，设置和发送操作暂停。</text>
-      </view>
-      <view class="form-label">
-        <text>前缀</text>
-        <input v-model="prefix" :disabled="state === 'running'" placeholder="倒计时" />
-      </view>
-      <view class="form-label">
-        <text>后缀</text>
-        <input v-model="suffix" :disabled="state === 'running'" placeholder="秒后再次发送验证码" />
-      </view>
-      <view class="lab-row">
+      <text class="countdown-intro">设置只在当前页面有效。倒计时期间无法重复点击。</text>
+      <view class="countdown-settings">
         <view class="form-label">
-          <text>起始秒数</text>
-          <input v-model="from" type="number" :disabled="state === 'running'" />
+          <text>前缀</text>
+          <input v-model="prefix" aria-label="前缀" :disabled="state === 'running'" placeholder="倒计时" />
         </view>
         <view class="form-label">
+          <text>后缀</text>
+          <input v-model="suffix" aria-label="后缀" :disabled="state === 'running'" placeholder="秒后再次发送验证码" />
+        </view>
+        <view class="countdown-seconds">
+          <text>起始秒数</text>
+          <input v-model="from" type="number" aria-label="起始秒数" :disabled="state === 'running'" />
+        </view>
+        <view class="countdown-seconds">
           <text>结束秒数</text>
-          <input v-model="until" type="number" :disabled="state === 'running'" />
+          <input v-model="until" type="number" aria-label="结束秒数" :disabled="state === 'running'" />
         </view>
       </view>
       <text v-if="error" class="lab-caption lab-error">{{ error }}</text>
@@ -161,11 +158,11 @@ onUnmounted(() => { clearInterval(repeat); clearTimeout(delayed); });
       </view>
     </template>
     <template v-else>
-      <view class="lab-card dial">
+      <view class="lab-card dial stopwatch">
+        <text class="lab-caption stopwatch-label">{{ state === 'running' ? '计时中' : '正计时' }}</text>
         <text>{{ format(duration / 1000) }}</text>
-        <text class="lab-caption">{{ state === 'running' ? '计时中' : '正计时' }}</text>
       </view>
-      <view class="lab-row">
+      <view class="lab-row stopwatch-actions">
         <button @tap="toggleStopwatch">{{ state === 'running' ? '暂停' : state === 'paused' ? '继续' : '开始' }}</button>
         <button class="secondary" @tap="state = 'ready'; duration = 0">重置</button>
       </view>
@@ -175,7 +172,18 @@ onUnmounted(() => { clearInterval(repeat); clearTimeout(delayed); });
 
 <style src="./lab.css"></style>
 <style scoped>
-.form-label { flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: 4px; }
+.countdown-lab { padding: 22px 24px calc(24px + env(safe-area-inset-bottom)); }
+.countdown-intro { font-size: 17px; margin-bottom: 2px; }
+.countdown-settings, .form-label { display: flex; flex-direction: column; gap: 10px; }
+.countdown-seconds { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.countdown-seconds input { flex: 0 1 124px; min-width: 0; }
+#jobs-uni-countdown { min-height: 54px; font-size: 16px; }
 .dial { text-align: center; font-size: 42px; font-variant-numeric: tabular-nums; }
+.stopwatch { display: flex; flex-direction: column; gap: 4px; font-size: 20px; font-weight: 600; }
+.stopwatch .stopwatch-label { font-size: 17px; }
+.native-timer-layout { padding-inline: 40px; }
+.native-timer-layout .stopwatch { padding: 0; border: 0; background: transparent; }
+.native-timer-layout .stopwatch-actions { flex-direction: column; align-items: stretch; }
+.native-timer-layout .stopwatch-actions button { flex: auto; min-height: 56px; font-size: 22px; }
 .clock-hand { flex: 1; text-align: center; font-size: 52px; color: var(--accent, #0069d9); }
 </style>

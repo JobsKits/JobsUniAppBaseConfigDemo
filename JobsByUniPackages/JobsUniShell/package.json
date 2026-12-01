@@ -5,6 +5,9 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "dependencies": {
+    "@jobs-uni/catalog": "1.0.0"
+  },
   "peerDependencies": {
     "vue": "^3.4.21"
   }

@@ -8,30 +8,39 @@
 | --- | --- | --- |
 | 安装 | `npm ci` 安装五个本地私有工作区并自动运行 `postinstall`。缺少启动资源、解析到工作区之外或版本不一致时失败 | [package.json](../package.json)、[postinstall](../Tools/Postinstall/postinstall.mjs) |
 | 启动与开屏 | 默认开启本地图片开屏，自动退出或点按跳过。开屏显隐在设置中保存 | [首页](../src/pages/home/index.vue)、[偏好](../JobsByUniPackages/JobsUniShell/src/preferences.ts)。Swift 的多种开屏素材策略未全部移植 |
-| 首页目录 | 默认展开首组。点按展开，长按进入分组排序或置顶菜单。蓝圈随顺序重排。置顶、排序及最近浏览保存在设备 | [首页](../src/pages/home/index.vue)、[目录](../JobsByUniPackages/JobsUniCatalog/src/catalog.ts)。排序入口使用上移、下移和完成 |
+| 首页目录 | 默认展开首组。点按展开，长按进入分组排序或置顶菜单。蓝圈随顺序重排。置顶、排序及最近浏览保存在设备。402 CSS px 视口采用 44 px 导航、26 px 卡片侧边距、64 px 单行分组头、56 px Demo 行和 16 px 卡片间距。窄屏组名可换行 | [首页](../src/pages/home/index.vue)、[共享导航](../src/components/LabHeader.vue)、[目录](../JobsByUniPackages/JobsUniCatalog/src/catalog.ts)。排序入口使用上移、下移和完成 |
 | 搜索 | 支持标题、组名、Swift 控制器 ID 与关键词。搜索结果按首页目录行显示标题与图标，并高亮匹配文字。空查询显示历史，可逐条图标删除。清空先确认，左为清空、右为取消 | [搜索](../src/pages/search/index.vue)。历史和最近使用由本地存储保留。当前改动通过类型检查、3 项目录用例和 H5 生产构建 |
-| 侧栏与时钟 | 左上和首页左缘打开侧栏。支持内容跟随或固定。首页显示实时本地时间，世界时钟和 12／24 小时制从时间入口进入 | [首页](../src/pages/home/index.vue)、[侧栏](../src/pages/drawer/index.vue)。Swift 调试悬浮入口和部分时钟手势待移植 |
-| 主题和语言 | 默认跟随系统。设置主题行直接循环三态，快捷菜单可选单态。支持简繁藏英日法西德俄韩及 Tagalog。偏好立即保存，进程重启恢复 | [设置](../src/pages/settings/index.vue)、[偏好](../JobsByUniPackages/JobsUniShell/src/preferences.ts)。部分 Demo 仍使用简体中文文案 |
-| 路由与子页 | 同 Swift 登记 18 组、143 个一级项、25 个二级项。已接入 116 个可操作页面和 6 个子目录，2 个部分实现，44 个待移植 | [页面分发](../src/pages/demo/index.vue)、[演示包](../JobsByUniPackages/JobsUniDemos/DemoScreen.vue) |
+| 侧滑菜单 | 左上和首页左缘打开，常规手机宽度占 50%，内容默认随侧栏位移，亦可在设置切换为固定。点遮罩、左滑或返回收起。顶部居中显示 52 px 图标和本地首次运行时间，依次进入用户信息、崩溃日志、最近使用、设置、关于 | [首页](../src/pages/home/index.vue)、[侧栏目的页](../src/pages/drawer/index.vue) |
+| 用户信息与关于 | 用户与设备分组默认展开，可收起，点设备字段复制。展示当前平台实际提供的本地设备资料，无登录时显示未登录。关于显示应用名、应用版本、构建版本和平台 | [侧栏目的页](../src/pages/drawer/index.vue)。Swift 的设备联网采集站只用于原生参照 |
+| 崩溃日志 | 分别展示示例和本机捕获的 JavaScript 错误。点击进入独立详情、支持复制。真实记录最多保存 24 条，清空需确认，示例保留。数据留在当前应用存储 | [日志持久化](../src/diagnostics.ts)、[日志页面](../src/pages/drawer/index.vue)。平台原生崩溃由宿主处理 |
+| 最近使用与世界时钟 | 最近使用支持回到真实 Demo，空态可重新读取。浮钟默认开启，布局在导航下方，打开侧栏时作为背景保留。点钟进入世界时钟，离开后停止计时。设置持久化浮钟显隐及世界时钟 12／24 小时制 | [首页](../src/pages/home/index.vue)、[侧栏目的页](../src/pages/drawer/index.vue)、[设置](../src/pages/settings/index.vue) |
+| 主题和语言 | 默认跟随系统。设置主题行直接循环三态。首页右上功能菜单内可快速切换主题、语言及打开搜索，点菜单外收起。支持简繁藏英日法西德俄韩及 Tagalog。偏好立即保存，进程重启恢复 | [设置](../src/pages/settings/index.vue)、[快捷菜单](../src/components/PreferenceMenu.vue)、[偏好](../JobsByUniPackages/JobsUniShell/src/preferences.ts)。部分 Demo 仍使用简体中文文案 |
+| 路由与子页 | 登记 18 组、141 个一级项、25 个二级项。已接入 114 个可操作页面和 6 个子目录，2 个部分实现，44 个待移植。数据库采用 uni-app 独立入口 | [页面分发](../src/pages/demo/index.vue)、[演示包](../JobsByUniPackages/JobsUniDemos/DemoScreen.vue) |
 
 ## 二、功能与平台差异
 
+- Demo 共用导航和控件尺寸。叶子页面使用各自的内容边距。微应用、应用多开、mPaaS、沙箱、PWA、数据库、计时和消息参考对应 Swift 页面调整排版。控制器 ID 继续用于路由和搜索，有独立说明的 Demo 继续显示副标题。 [详情入口](../src/pages/demo/index.vue) · [Demo 共享样式](../JobsByUniPackages/JobsUniDemos/src/lab.css)
 - 计时页支持正计时开始、暂停、续接、重置和可配置倒计时，倒计时运行期间禁用重复触发。滚轮、手写、手势、刷新、表格、浮层和富文本使用 uni-app 跨端控件及适配实现。对象类型与绘制、精确动效仍有差异。 [演示注册](../JobsByUniPackages/JobsUniDemos/src/index.ts)
 - 任务中枢支持心跳、有限批次和日志，离开页面时清理调度器。多行计时以独立截止时间更新，轮盘显示当前结果，红包雨可点取并停止生成。状态保留在当前页面。 [任务与计时](../JobsByUniPackages/JobsUniDemos/src/TimingGames.vue)
 - 微应用在 H5 使用相互隔离的 iframe 和限定能力的消息协议。两套账号分别保存计数。mPaaS 使用本地演示账号和包目录，草稿按模块命名空间保存。PWA 在安全上下文中注册限于 Demo 目录的 Service Worker，并可检查、刷新和清理缓存。App 和微信端使用本地适配，浏览器宿主能力限 H5。 [容器演示](../JobsByUniPackages/JobsUniDemos/src/ContainerLab.vue)
 - 富文本标题、方向转场、旋转、浮动点赞、可拖动球形与吸附使用 uni-app 状态、手势和 CSS。区号读取 Swift 同源字典。图形验证码、身份证格式与校验位、异步与二维码均在页内计算。 [控件演示](../JobsByUniPackages/JobsUniDemos/src/MoreControls.vue) · [校验与异步](../JobsByUniPackages/JobsUniDemos/src/UtilityExamples.vue) · [二维码与条形码](../JobsByUniPackages/JobsUniDemos/src/BarcodeDemo.vue)
-- 五个数据库入口独立读写 uni 本地存储，包括新增、查询、更新和删除。Core Data、FMDB、Realm、WCDB 和 ObjectBox 的原生引擎及数据库路径能力尚待适配。 [本地 CRUD](../JobsByUniPackages/JobsUniDemos/src/StorageLab.vue)
+- 数据库采用 H5 IndexedDB、App SQLite 和 uni Storage 键值持久化，分别记录于浏览器对象仓、App 本地 SQL 文件和对应宿主键值存储。均演示新增、年龄筛选、修改和确认删除，刷新或重进后读回；专属引擎显示实际平台运行条件。旧路由、置顶和历史归一到 uni Storage，旧记录只做首次合并。 [数据库 Demo](../JobsByUniPackages/JobsUniDemos/src/StorageLab.vue) · [平台与路由](./uni-app%20路由对照表.md#uniapp-database)
 - 网络页提供公开请求、文件操作、并发和本地 fixture。CONNECT、TRACE 尚待原生适配。微信请求需按运行环境配置域名，HTTPS 页面连接 WebSocket 时使用 WSS。 [网络 Demo](../JobsByUniPackages/JobsUniDemos/src/NetworkLab.vue)
 - 资料、草稿、认证、消息、评论和朋友圈使用跨端表单和本地演示状态，认证数据限当前 Demo。本地影像、拍照和剪贴板受对应平台权限及 API 支持限制。 [业务 Demo](../JobsByUniPackages/JobsUniDemos/src/BusinessLab.vue) · [工具 Demo](../JobsByUniPackages/JobsUniDemos/src/ToolsLab.vue)
-- 「下拉头像为轮播图」在导航栏下显示当前头像。点按打开相册与照相同组菜单，取消独立且红底白字。H5 和提供 `chooseMedia` 的平台可在相册选图片或视频。轮播复用 `swiper` 与 `video`，默认静音，右上可切换，加载和缓冲显示中央转圈。媒体仅存在于页面，关闭后释放浏览器选取的文件。[轮播](../JobsByUniPackages/JobsUniDemos/src/AvatarCarousel.vue) · [菜单包](../JobsByUniPackages/JobsUniMediaSourceSheet/README.md)
-- 「消息」提供紧凑的一般站内信与进阶系统消息模态框。进阶弹窗可切换列表和网格，选择条目、左滑删除、长按置顶或删除。取消保留数据，删除需确认。普通与进阶样本均存在于当前 Demo，进阶操作由独立本地包管理。 [入口](../JobsByUniPackages/JobsUniDemos/src/SocialLab.vue) · [列表包](../JobsByUniPackages/JobsUniAdvancedList/README.md)
+- 「下拉头像为轮播图」在导航栏下显示当前头像。点按后从底部打开相册与照相同组菜单，移动端两侧留白 12 px，每个动作至少 52 px 高，取消独立且红底白字。H5 和提供 `chooseMedia` 的平台可在相册选图片或视频。轮播复用 `swiper` 与 `video`，默认静音，右上可切换，加载和缓冲显示中央转圈。媒体仅存在于页面，关闭后释放浏览器选取的文件。[轮播](../JobsByUniPackages/JobsUniDemos/src/AvatarCarousel.vue) · [菜单包](../JobsByUniPackages/JobsUniMediaSourceSheet/README.md)
+- 「消息」入口采用分组列表。进阶系统消息在手机上使用底部大弹层，工具栏触区 44 px，可切换列表和网格，选择条目、左滑删除、长按置顶或删除。打开初始采用列表，取消保留数据，删除需确认。普通与进阶样本均存在于当前 Demo，进阶操作由独立本地包管理。 [入口](../JobsByUniPackages/JobsUniDemos/src/SocialLab.vue) · [列表包](../JobsByUniPackages/JobsUniAdvancedList/README.md)
 
 ## 三、验证记录
 
 | 范围 | 实际证据 |
 | --- | --- |
 | 安装与编译 | 从独立干净源码重跑 workflow 命令。`npm ci` 自动核验三个私有包和启动资源，`vue-tsc` 与三个目录用例通过。H5、微信小程序、App 资源均通过生产编译和输出校验。日志与产物位于本机 `build/CIRegression/` |
+| CLI 安装与终端运行 | 2026-11-30 使用 npm 备用缓存按当前锁文件恢复依赖，安装钩子核验五个本地私有包及启动资源。已安装的 macOS 右键终端脚本运行 `dev:h5` 返回 HTTP 200，`dev:mp-weixin` 重新生成五个页面入口。隔离工程验证残缺依赖自动补装、H5 生产构建及锁文件未变。类型检查通过，目录测试两项通过，RN 快照比对因「首页联动切换子页面」的副标题不同而失败。微信开发者工具及真机待验。 |
 | H5 浏览器 | Chrome 移动视口验证开屏、目录、侧栏、主题三态与实时跟随系统、英文重启恢复、搜索和倒计时，遍历 169 条路由。另抽测本地数据库、草稿与头像恢复、认证与消息、网络取消、WebSocket、任务计时和工具页。日志位于 `build/h5-*-final.log`、`build/TimingQA/runtime-h5.log` 与 `build/network-tools-smoke.log` |
+| 2026-12-01 Swift UIKit 界面对照 | iOS 27.2 模拟器截取 402×874 pt 的首页、微应用、沙箱、PWA、Timer、消息和目录设置。Chrome 用同宽视口核对 H5 首页和具体 Demo，在 320／768 px 检查首页换行、主题、语言入口及搜索。进阶消息和头像来源菜单通过窄屏及宽屏确认。Timer 的原生调度选项仍有平台差异。 |
+| 2026-12-01 构建及路由 | 类型检查及 H5、微信小程序和 App 资源生产构建通过。本地生产预览核对 168 条注册路由，含 118 个实际 Demo、6 个子目录和 44 个待移植入口。H5 开发模式修复条码依赖影响详情页加载的问题，首页至微应用的正常路径和共 10 个 Demo 通过加载验证。目录测试两项通过，既有 RN 副标题快照差异仍在。微信与 App 界面待实测。 [开发配置](../vite.config.ts) |
+| 2026-12-01 侧滑菜单逐页复验 | 参考 Swift iOS 27.2 模拟器展开的真实抽屉。H5 402 px 从菜单依次打开用户信息、崩溃日志、最近使用、设置和关于。实测设备分组及字段复制、真实 JavaScript 错误记录、日志详情和复制、最近重开，以及点击遮罩收起。另验 320 px 英文深色、设置恢复和六个现有 Demo 的关键操作。 |
+| 2026-12-01 uni-app 数据库 | H5 从数据库组点入三个入口。IndexedDB 实测索引筛选、增删改查和刷新读回。uni Storage 实测新记录独立持久化、兼容旧链接、两组旧记录迁移、保留源键以及清空后不复活。SQLite 通过 Node SQLite 引擎和桥接桩定向测试，App 资源含 SQLite 模块。类型检查及 H5、微信小程序和 App 资源构建通过。目录测试三项通过，旧 RN 副标题快照差异仍在。微信与 App 原生界面待实测。 |
 | 头像轮播 | 2026-11-29 类型检查及 H5、微信小程序和 App 资源生产编译通过。Chrome 390px 触控视口实测底部菜单、红底取消和下拉展开。微信与 App 真机相机、相册、声音和缓冲待验。 |
 | 搜索历史 | Chrome 390px 触控视口实测图标删除、清空在左、取消在右，取消保留记录，确认后持久化空列表。 |
 | 消息 | 类型检查、3 项目录测试及 H5、微信小程序、App 资源编译通过。H5 的 Chrome 390px 触控视口实测普通站内信、进阶弹窗、选中状态、左滑删除、长按置顶、删除确认与取消以及网格切换。 |

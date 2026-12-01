@@ -23,15 +23,16 @@ onLoad((query) => {
 </script>
 
 <template>
-  <view class="lab-page" :style="shellStyle">
+  <view class="lab-page" :class="{ 'message-page': entry?.id === 'MessageListDemoVC' }" :style="shellStyle">
     <LabHeader :title="entry ? displayTitle(entry.title) : 'Demo'"
-      :subtitle="entry?.subtitle && entry.id !== 'MessageListDemoVC' ? displayTitle(entry.subtitle) : undefined" @back="backToCatalog" />
-    <view class="lab-wrap detail-body">
-      <view v-if="entry?.children?.length" class="lab-card">
-        <button v-for="child in entry.children" :key="child.id" class="lab-row" @click="openDemo(child)">
-          <text class="lab-row-icon">{{ routeGlyph(child) }}</text>
-          <text class="lab-row-label">{{ displayTitle(child.title) }}</text>
-          <text class="lab-muted">›</text>
+      :subtitle="entry?.subtitle && entry.subtitle !== entry.id && entry.subtitle !== entry.swiftType
+        ? displayTitle(entry.subtitle) : undefined" @back="backToCatalog" />
+    <view class="lab-wrap detail-body" :class="{ 'demo-content': entry && !entry.children?.length }">
+      <view v-if="entry?.children?.length" class="shell-card">
+        <button v-for="child in entry.children" :key="child.id" class="shell-row" @click="openDemo(child)">
+          <text class="shell-row-icon">{{ routeGlyph(child) }}</text>
+          <text class="shell-row-label">{{ displayTitle(child.title) }}</text>
+          <text class="shell-disclosure" aria-hidden="true" />
         </button>
       </view>
       <DemoScreen v-else-if="entry" :entry="entry" />
@@ -41,5 +42,7 @@ onLoad((query) => {
 </template>
 
 <style scoped>
-.detail-body { padding-top: 16px; }
+.detail-body { padding-top: 12px; }
+.demo-content { padding: 0; }
+.message-page { background: var(--surface); }
 </style>

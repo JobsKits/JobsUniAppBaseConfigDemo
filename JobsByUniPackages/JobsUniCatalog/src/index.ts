@@ -1,8 +1,9 @@
 import localizations from './catalog-localizations.json';
-import { catalog } from './catalog';
+import { canonicalCatalogId, catalog } from './catalog';
 import type { CatalogEntry } from './types';
 
 export { catalog };
+export { canonicalCatalogId, legacyStorageDemoIds } from './catalog';
 export type { CatalogEntry };
 
 const byID = new Map<string, CatalogEntry>();
@@ -17,7 +18,7 @@ function index(items: readonly CatalogEntry[]) {
 index(catalog);
 
 export function findCatalogEntry(id: string) {
-  return byID.get(id);
+  return byID.get(canonicalCatalogId(id));
 }
 
 const textByLanguage: Readonly<Record<string, Readonly<Record<string, string>>>> = localizations;

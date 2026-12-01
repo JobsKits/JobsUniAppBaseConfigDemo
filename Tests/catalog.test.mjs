@@ -11,8 +11,9 @@ async function loadSource(path) {
   return import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'));
 }
 
-const { catalog } = await loadSource('../JobsByUniPackages/JobsUniCatalog/src/catalog.ts');
+const { canonicalCatalogId, catalog, legacyStorageDemoIds } = await loadSource('../JobsByUniPackages/JobsUniCatalog/src/catalog.ts');
 const { demoRoutes } = await loadSource('../JobsByUniPackages/JobsUniDemos/src/index.ts');
+const { createUniStorageDatabase } = await loadSource('../JobsByUniPackages/JobsUniDemos/src/UniStorageDatabase.ts');
 
 function flatten(items) {
   return items.flatMap(item => [item, ...(item.children ? flatten(item.children) : [])]);
@@ -21,29 +22,64 @@ function flatten(items) {
 const groups = catalog.flatMap(item => item.children ?? []);
 const entries = flatten(groups);
 
-test('UIKit group order, direct routes and source IDs are stable', () => {
+test('group order, direct routes and platform database demo IDs are stable', () => {
   assert.equal(catalog.length, 18);
-  assert.equal(groups.length, 143);
-  assert.equal(entries.length, 168);
+  assert.equal(groups.length, 141);
+  assert.equal(entries.length, 166);
   assert.equal(new Set(entries.map(({ id }) => id)).size, entries.length);
   assert.equal(catalog[0].id, 'micro-apps');
   assert.equal(catalog[catalog.length - 1].id, 'other');
-  assert.deepEqual(catalog.find(({ id }) => id === 'database')?.children.map(({ id }) => id), [
-    'JobsCoreDataDemoVC', 'FMDBDemoVC', 'JobsRealmDemoVC', 'WCDBDemoVC', 'ObjectBoxDemoVC',
+  const database = catalog.find(({ id }) => id === 'database');
+  assert.deepEqual(database?.children.map(({ id }) => id), [
+    'UniIndexedDBDemo', 'UniAppSQLiteDemo', 'UniStorageDemo',
   ]);
+  assert.ok(database.children.every(entry => entry.source.endsWith('.ts') && !entry.swiftType));
+  assert.ok(legacyStorageDemoIds.every(id => canonicalCatalogId(id) === 'UniStorageDemo'));
+  assert.equal(canonicalCatalogId('TimerDemoVC'), 'TimerDemoVC');
 });
 
-test('every implemented uni-app Demo resolves to a specific UIKit leaf', () => {
+test('every implemented uni-app Demo resolves to a registered leaf', () => {
   const leaves = new Set(entries.filter(item => !item.children?.length).map(({ id }) => id));
   for (const id of Object.keys(demoRoutes)) assert(leaves.has(id), id);
   assert.equal(demoRoutes.JobsCountdownDemoVC, 'timers');
-  assert.equal(demoRoutes.ObjectBoxDemoVC, 'storage');
+  for (const id of ['UniIndexedDBDemo', 'UniAppSQLiteDemo', 'UniStorageDemo']) {
+    assert.equal(demoRoutes[id], 'storage');
+  }
+});
+
+test('uni Storage migrates old demo data once and preserves original records', async () => {
+  const legacyKeys = legacyStorageDemoIds.map(id => 'jobs.uni.db.' + id);
+  const records = new Map([
+    [legacyKeys[0], [{ id: '1', name: 'Ada', age: 0 }]],
+    [legacyKeys[3], [{ id: '1', name: '小明', age: 24 }]],
+  ]);
+  const storage = {
+    getStorageSync(key) { return structuredClone(records.get(key) ?? ''); },
+    setStorageSync(key, value) { records.set(key, structuredClone(value)); },
+  };
+  const database = createUniStorageDatabase(storage, legacyStorageDemoIds);
+  const imported = await database.list();
+  assert.equal(imported.length, 2);
+  assert.notEqual(imported[0].id, imported[1].id);
+  assert.deepEqual((await database.list(12)).map(row => row.name), ['小明']);
+
+  const extra = { id: 'new', name: 'Bill', age: 30 };
+  await database.insert(extra);
+  await database.update({ ...extra, age: 31 });
+  await database.remove(imported[1].id);
+  const reopened = createUniStorageDatabase(storage, legacyStorageDemoIds);
+  assert.deepEqual(await reopened.list(1), [{ ...extra, age: 31 }]);
+  await reopened.clear();
+  assert.deepEqual(await createUniStorageDatabase(storage, legacyStorageDemoIds).list(), []);
+  assert.deepEqual(records.get(legacyKeys[0]), [{ id: '1', name: 'Ada', age: 0 }]);
+  assert.deepEqual(records.get(legacyKeys[3]), [{ id: '1', name: '小明', age: 24 }]);
 });
 
 const rnCatalogSource = '../../JobsBaseConfig@JobsRNBaseConfigDemo/JobsByRNPackages/JobsRNCatalog/src/catalog.ts';
-test('uni-app and RN catalog snapshots match when both projects are available', {
+test('uni-app and RN shared catalog groups match when both projects are available', {
   skip: !existsSync(new URL(rnCatalogSource, import.meta.url)),
 }, async () => {
   const rn = await loadSource(rnCatalogSource);
-  assert.deepEqual(catalog, rn.catalog);
+  const shared = groups => groups.filter(({ id }) => id !== 'database');
+  assert.deepEqual(shared(catalog), shared(rn.catalog));
 });

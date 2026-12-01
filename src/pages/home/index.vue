@@ -22,6 +22,26 @@ let timeTimer: ReturnType<typeof setInterval> | undefined
 let splashTimer: ReturnType<typeof setInterval> | undefined
 let dragY: number | undefined
 let swipeStart: { x: number; y: number } | undefined
+let drawerSafeTop = 0
+// #ifndef H5
+drawerSafeTop = uni.getWindowInfo().statusBarHeight ?? 0
+// #endif
+
+const drawerItems = [
+  ['用户信息', 'user', '/pages/drawer/index?view=device'],
+  ['崩溃日志', 'warning', '/pages/drawer/index?view=crashes'],
+  ['最近浏览', 'history', '/pages/drawer/index?view=recent'],
+  ['设置', 'settings', '/pages/settings/index'],
+  ['关于', 'about', '/pages/drawer/index?view=about'],
+] as const
+
+const installationDate = computed(() => {
+  if (!prefs.installDate) return ''
+  const date = new Date(prefs.installDate)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('.')
+    + ' ' + [date.getHours(), date.getMinutes(), date.getSeconds()].map(pad).join(':')
+})
 
 const ordered = computed(() => {
   const byId = new Map(catalog.map((group) => [group.id, group]))
@@ -176,61 +196,74 @@ onBackPress(() => {
 </script>
 
 <template>
-  <view class="lab-page" :style="shellStyle" @touchstart="beginSwipe" @touchend="finishSwipe">
+  <view class="lab-page home-page" :style="shellStyle" @touchstart="beginSwipe" @touchend="finishSwipe">
     <view class="home-main" :class="{ shifted: drawer && prefs.drawerMode === 'following' }">
       <LabHeader :title="tr('功能实验室')" subtitle="JobsUniAppBaseConfigDemo" home menu
         @drawer="drawer = true; menu = false" @menu="menu = !menu">
-        <view class="lab-wrap home-tools">
-          <button class="lab-icon-button" :aria-label="tr('搜索 Demo')" @click="go('/pages/search/index')">⌕</button>
-          <button v-if="prefs.showClock" class="clock" @click="go('/pages/drawer/index?view=clock')">
-            <text class="clock-label">{{ tr('当前时间') }}</text>
-            <text class="clock-time">{{ timeText }}</text>
-          </button>
+        <button v-if="prefs.showClock && !menu && !reorder && !splash"
+          class="clock" @click="go('/pages/drawer/index?view=clock')">
+          <text class="clock-label">{{ tr('当前时间') }}</text>
+          <text class="clock-time">{{ timeText }}</text>
+        </button>
+        <view v-if="menu" class="menu-mask" @click="menu = false" />
+        <view v-if="menu" class="function-menu">
           <PreferenceMenu class="preference-actions" />
+          <button class="shell-row" @click="go('/pages/search/index')"><text>⌕</text><text>{{ tr('搜索 Demo') }}</text></button>
+          <button class="shell-row" @click="toggleAll"><text>≡</text><text>{{ tr(expanded.length ? '全部收缩' : '全部展开') }}</text></button>
+          <button class="shell-row" @click="reorder = !reorder; menu = false"><text>↕</text><text>{{ tr('调整排序') }}</text></button>
+          <button class="shell-row" @click="go('/pages/settings/index')"><text>⚙</text><text>{{ tr('设置') }}</text></button>
         </view>
       </LabHeader>
 
       <view class="lab-wrap catalog-list">
         <button v-if="reorder" class="lab-icon-button order-done" @click="reorder = false">{{ tr('完成') }}</button>
-        <view v-if="pinned.length" class="lab-card">
-          <view class="group-head pinned-head">
+        <view v-if="pinned.length" class="shell-card">
+          <view class="group-head">
             <text class="group-badge">1</text>
             <view class="group-titles">
-              <text class="group-title">{{ tr('置顶') }} ({{ pinned.length }})</text>
+              <view class="group-heading">
+                <text class="group-title">{{ tr('置顶') }}</text>
+                <text class="group-count">({{ pinned.length }})</text>
+              </view>
               <text class="group-note">{{ pinned.length }} Demo · {{ tr('已置顶') }}</text>
             </view>
           </view>
-          <button v-for="entry in pinned" :key="entry.id" class="lab-row" @click="enter(entry)" @longpress="showPin(entry)">
-            <text class="lab-row-icon">{{ routeGlyph(entry) }}</text>
-            <text class="lab-row-label">{{ displayTitle(entry.title) }}</text>
-            <text class="lab-muted">›</text>
-          </button>
+          <view class="group-details">
+            <button v-for="entry in pinned" :key="entry.id" class="shell-row demo-row" @click="enter(entry)" @longpress="showPin(entry)">
+              <text class="shell-row-icon">{{ routeGlyph(entry) }}</text>
+              <text class="shell-row-label">{{ displayTitle(entry.title) }}</text>
+              <text class="shell-disclosure" aria-hidden="true" />
+            </button>
+          </view>
         </view>
-        <view v-for="(group, index) in ordered" :key="group.id" class="lab-card">
-          <button class="group-head lab-group-button" :aria-expanded="expanded.includes(group.id)" @click="toggleGroup(group.id)"
+        <view v-for="(group, index) in ordered" :key="group.id" class="shell-card">
+          <button class="group-head shell-group-button" :aria-expanded="expanded.includes(group.id)" @click="toggleGroup(group.id)"
             @longpress="reorder = true">
             <text class="group-badge">{{ index + (pinned.length ? 2 : 1) }}</text>
             <view class="group-titles">
-              <text class="group-title">{{ displayTitle(group.title) }} ({{ shown(group).length }})</text>
+              <view class="group-heading">
+                <text class="group-title">{{ displayTitle(group.title) }}</text>
+                <text class="group-count">({{ shown(group).length }})</text>
+              </view>
               <text class="group-note">{{ shown(group).length }} Demo · {{ tr(expanded.includes(group.id) ? '已展开' : '点击展开') }}</text>
             </view>
-            <text class="lab-muted">{{ expanded.includes(group.id) ? '⌄' : '›' }}</text>
+            <text class="shell-disclosure group-disclosure" :class="{ 'is-expanded': expanded.includes(group.id) }" aria-hidden="true" />
           </button>
           <view v-if="reorder && group.id !== 'other'" class="order-row">
             <button class="lab-icon-button" :aria-label="tr('上移')" @click="moveGroup(group.id, -1)">↑</button>
             <view class="handle" @touchstart.stop="dragY = $event.touches[0]?.clientY" @touchend.stop="endDrag(group.id, $event)">≡</view>
             <button class="lab-icon-button" :aria-label="tr('下移')" @click="moveGroup(group.id, 1)">↓</button>
           </view>
-          <view v-if="expanded.includes(group.id) && !reorder">
+          <view v-if="expanded.includes(group.id) && !reorder" class="group-details">
             <view v-for="(entry, rowIndex) in shown(group)" :key="entry.id">
               <text v-if="entry.section && entry.section !== shown(group)[rowIndex - 1]?.section" class="group-section">{{ displayTitle(entry.section) }}</text>
-              <button class="lab-row demo-row" :class="'row-mode-' + ['一般模式', '省略号模式', '缩小字体模式', '连续跑马灯', '左右来回滚动'].indexOf(prefs.rowTextMode)"
+              <button class="shell-row demo-row" :class="'row-mode-' + ['一般模式', '省略号模式', '缩小字体模式', '连续跑马灯', '左右来回滚动'].indexOf(prefs.rowTextMode)"
                 @click="enter(entry)" @longpress="showPin(entry)">
-                <text class="lab-row-icon">{{ routeGlyph(entry) }}</text>
-                <view class="lab-row-label demo-title">
+                <text class="shell-row-icon">{{ routeGlyph(entry) }}</text>
+                <view class="shell-row-label demo-title">
                   <text class="demo-title-text">{{ displayTitle(entry.title) }}</text>
                 </view>
-                <text class="lab-muted">›</text>
+                <text class="shell-disclosure" aria-hidden="true" />
               </button>
             </view>
           </view>
@@ -239,25 +272,22 @@ onBackPress(() => {
       </view>
     </view>
 
-    <view v-if="menu" class="menu-mask" @click="menu = false" />
-    <view v-if="menu" class="function-menu">
-      <button class="lab-row" @click="go('/pages/search/index')"><text>⌕</text><text>{{ tr('搜索 Demo') }}</text></button>
-      <button class="lab-row" @click="toggleAll"><text>≡</text><text>{{ tr(expanded.length ? '全部收缩' : '全部展开') }}</text></button>
-      <button class="lab-row" @click="reorder = !reorder; menu = false"><text>↕</text><text>{{ tr('调整排序') }}</text></button>
-      <button class="lab-row" @click="go('/pages/settings/index')"><text>⚙</text><text>{{ tr('设置') }}</text></button>
+    <button v-if="drawer" class="drawer-mask" :aria-label="tr('关闭侧滑菜单')" @click="drawer = false" />
+    <view v-if="drawer" class="drawer-panel" role="navigation" :aria-label="tr('侧滑菜单')"
+      :style="drawerSafeTop ? { paddingTop: drawerSafeTop + 52 + 'px' } : undefined">
+      <view class="drawer-header">
+        <image class="drawer-logo" src="/static/jobs.png" mode="aspectFit" />
+        <text class="drawer-install lab-muted">{{ installationDate }}</text>
+      </view>
+      <button v-for="[label, icon, path] in drawerItems" :key="path" class="shell-row drawer-row" @click="go(path)">
+        <view class="drawer-icon" :class="'drawer-icon-' + icon" aria-hidden="true">
+          <text>{{ { user: '', warning: '⚠︎', history: '◴', settings: '⚙︎', about: 'ⓘ' }[icon] }}</text>
+        </view>
+        <text class="shell-row-label">{{ tr(label) }}</text>
+        <text class="shell-disclosure" aria-hidden="true" />
+      </button>
     </view>
-
-    <view v-if="drawer" class="drawer-mask" @click="drawer = false" />
-    <view v-if="drawer" class="drawer-panel">
-      <button class="lab-icon-button close-drawer" :aria-label="tr('关闭侧滑菜单')" @click="drawer = false">×</button>
-      <image class="drawer-logo" src="/static/jobs.png" mode="aspectFit" />
-      <text class="drawer-name">Jobs Uni-app Demo</text>
-      <text class="drawer-install lab-muted">{{ new Date(prefs.installDate).toLocaleString() }}</text>
-      <button class="lab-row" @click="go('/pages/drawer/index?view=recent')"><text class="lab-row-icon">◴</text><text>{{ tr('最近浏览') }}</text></button>
-      <button class="lab-row" @click="go('/pages/drawer/index?view=device')"><text class="lab-row-icon">ⓘ</text><text>{{ tr('用户与设备信息') }}</text></button>
-      <button class="lab-row" @click="go('/pages/settings/index')"><text class="lab-row-icon">⚙</text><text>{{ tr('设置') }}</text></button>
-    </view>
-    <view v-if="!drawer && !menu && !reorder && !splash" class="float-actions">
+    <view v-if="!menu && !reorder && !splash" class="float-actions" :class="{ shifted: drawer && prefs.drawerMode === 'following' }">
       <button class="float-button fly" :aria-label="tr('按')" @click="jumpList">{{ tr('按') }}</button>
       <button class="float-button spin" :class="{ rolling: spinning }" :aria-label="tr(spinning ? '暂停计时' : '继续计时')"
         @click="spinning = !spinning">{{ spin }}</button>
@@ -271,34 +301,75 @@ onBackPress(() => {
 </template>
 
 <style scoped>
-.home-main { transition: transform 200ms ease; }
-.shifted { transform: translateX(min(80vw, 340px)); }
-.home-tools { display: flex; align-items: center; align-content: center; gap: 9px; min-height: 57px; padding-bottom: 10px; }
-.preference-actions { margin-left: auto; }
+.home-page { --drawer-width: min(50vw, 340px); overflow-x: clip; }
+.home-main, .float-actions { transition: transform 200ms ease; }
+.shifted { transform: translateX(var(--drawer-width)); }
 .clock {
-  display: flex; align-items: center; gap: 7px; min-height: 43px; margin: 0; padding: 4px 10px;
-  color: #fff; background: #1565c0; text-align: left; font-size: 13px; line-height: 1.25;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: max(15px, calc((100% - var(--lab-content-width)) / 2 + 15px));
+  min-width: 114px;
+  max-width: calc(100% - 30px);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 10px;
+  color: #fff;
+  background: #1565c0;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
 }
 .clock::after, .float-button::after { border: 0; }
+.clock-label, .clock-time { display: block; }
 .clock-time { font-weight: 650; font-variant-numeric: tabular-nums; }
-.catalog-list { padding-top: 14px; }
+.catalog-list {
+  padding-top: 16px;
+  padding-inline: clamp(20px, 6.47vw, 28px);
+}
 .group-head {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin: 0; padding: 12px 16px;
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 64px; margin: 0; padding: 11px 16px 10px;
   color: var(--text); background: transparent; text-align: left; line-height: 1.25;
 }
 .group-badge {
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 26px; height: 26px;
-  box-sizing: border-box; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-size: 13px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 22px; height: 22px;
+  box-sizing: border-box; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent);
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
 .group-titles { flex: 1; min-width: 0; }
-.group-title, .group-note { display: block; }
-.group-title { font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
-.group-note { margin-top: 4px; color: var(--muted); font-size: 13px; }
-.group-section { display: block; padding: 6px 15px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
-.pinned-head, .demo-row { border-top: 1px solid var(--border); }
+.group-heading { display: flex; align-items: baseline; gap: 8px; font-size: 17px; font-weight: 500; }
+.group-title { min-width: 0; overflow-wrap: anywhere; }
+.group-count { flex-shrink: 0; white-space: nowrap; }
+.group-note { display: block; margin-top: 5px; color: var(--muted); font-size: 13px; }
+.group-disclosure { margin-inline: 8px 5px; }
+.group-disclosure.is-expanded { transform: rotate(45deg); }
+.group-details { padding: 10px 0; }
+.group-section { display: block; padding: 6px 16px; color: var(--muted); font-size: 13px; }
+.group-details .demo-row {
+  position: relative;
+  gap: 16px;
+  padding: 8px 16px 8px 20px;
+  border: 0;
+}
+.demo-row::before {
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  left: 58px;
+  border-bottom: 1px solid var(--border);
+  content: '';
+}
+.demo-row .shell-row-icon {
+  width: 22px;
+  text-align: center;
+  font-size: 21px;
+  line-height: 1;
+}
 .demo-title { overflow: hidden; }
 .demo-title-text { display: block; }
-.row-mode-1 .demo-title, .row-mode-3 .demo-title, .row-mode-4 .demo-title { white-space: nowrap; text-overflow: ellipsis; }
+.row-mode-1 .demo-title-text, .row-mode-3 .demo-title-text, .row-mode-4 .demo-title-text {
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
 .row-mode-2 .demo-title { font-size: 14px; }
 .row-mode-3:active .demo-title-text { display: inline-block; animation: marquee 4s linear infinite; }
 .row-mode-4:active .demo-title-text { display: inline-block; animation: marquee 2.8s ease-in-out infinite alternate; }
@@ -307,35 +378,109 @@ onBackPress(() => {
 .order-done { margin-bottom: 12px; }
 .handle { flex: 1; padding: 8px; color: var(--muted); text-align: center; touch-action: none; }
 .catalog-bottom { min-height: 76px; }
-.float-actions { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); left: 16px; display: flex; justify-content: space-between; pointer-events: none; }
-.float-button {
-  width: 48px; height: 48px; margin: 0; padding: 0; border-radius: 50%; color: #fff;
-  font-size: 17px; font-weight: 650; line-height: 48px; text-align: center; pointer-events: auto;
+.float-actions {
+  position: fixed;
+  right: max(10px, calc((100% - var(--lab-content-width)) / 2 + 10px));
+  bottom: max(50px, calc(16px + env(safe-area-inset-bottom)));
+  left: max(15px, calc((100% - var(--lab-content-width)) / 2 + 15px));
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
 }
-.fly { background: #9c27b0; }
-.spin { background: #a64500; }
+.float-button {
+  width: 50px; height: 50px; margin: 0; padding: 0; border-radius: 50%; color: #fff;
+  font-size: 17px; line-height: 50px; text-align: center; pointer-events: auto;
+}
+.fly { background: #a422b7; }
+.spin { background: #ff8d28; color: #251203; font-size: 22px; font-variant-numeric: tabular-nums; }
 .rolling { animation: spin 14s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .menu-mask, .drawer-mask { position: fixed; inset: 0; z-index: 12; }
-.drawer-mask { background: var(--overlay); }
+.drawer-mask {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--overlay);
+}
+.drawer-mask::after { border: 0; }
 .function-menu {
-  position: absolute; top: calc(62px + env(safe-area-inset-top)); right: 15px; z-index: 13; width: min(250px, calc(100% - 30px));
-  box-sizing: border-box; overflow: hidden; border: 1px solid var(--border); border-radius: 12px;
+  position: absolute;
+  top: 100%;
+  right: max(15px, calc((100% - var(--lab-content-width)) / 2 + 15px));
+  z-index: 13;
+  width: min(210px, calc(100% - 30px));
+  box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px;
   background: var(--raised); box-shadow: 0 7px 25px #00000030;
 }
+.preference-actions { justify-content: flex-end; padding: 5px 8px; border-bottom: 1px solid var(--border); }
+.function-menu > .shell-row { min-height: 48px; font-size: 16px; }
 .drawer-panel {
-  position: fixed; z-index: 13; top: 0; bottom: 0; left: 0; width: min(80vw, 340px); box-sizing: border-box; overflow-y: auto;
-  padding: calc(24px + env(safe-area-inset-top)) 16px 24px; background: var(--raised);
+  position: fixed;
+  z-index: 13;
+  inset: 0 auto 0 0;
+  width: var(--drawer-width);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(52px + env(safe-area-inset-top, 0px)) 0 max(18px, env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
 }
-.close-drawer { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: 10px; }
-.drawer-logo { width: 68px; height: 68px; margin: 10px 0; border-radius: 16px; }
-.drawer-name, .drawer-install { display: block; }
-.drawer-name { font-size: 18px; font-weight: 650; }
-.drawer-install { margin: 8px 0 20px; font-size: 13px; }
+.drawer-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  height: 110px;
+  padding: 16px 12px 0;
+}
+.drawer-logo { width: 52px; height: 52px; border-radius: 12px; }
+.drawer-install { margin-top: 8px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.drawer-panel .drawer-row {
+  min-height: 64px;
+  gap: 14px;
+  padding-inline: 16px;
+  border: 0;
+  font-size: 15px;
+  font-weight: 400;
+}
+.drawer-row .shell-disclosure { color: var(--muted); opacity: .6; }
+.drawer-icon {
+  flex: 0 0 26px;
+  width: 26px;
+  color: var(--accent);
+  font-size: 25px;
+  line-height: 1;
+  text-align: center;
+}
+.drawer-icon-user {
+  position: relative;
+  height: 19px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  background:
+    linear-gradient(currentColor, currentColor) 15px 4px / 7px 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 15px 8px / 7px 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 15px 12px / 7px 1px no-repeat;
+}
+.drawer-icon-user::before, .drawer-icon-user::after {
+  position: absolute;
+  left: 4px;
+  background: currentColor;
+  content: '';
+}
+.drawer-icon-user::before { top: 3px; left: 6px; width: 5px; height: 5px; border-radius: 50%; }
+.drawer-icon-user::after { bottom: 3px; width: 9px; height: 5px; border-radius: 5px 5px 1px 1px; }
+@media (max-height: 600px) {
+  .drawer-panel { padding-block-start: calc(24px + env(safe-area-inset-top, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-main, .float-actions { transition: none; }
+}
 .splash { position: fixed; inset: 0; z-index: 20; background: var(--bg); }
 .splash-media { position: absolute; width: 100%; height: 100%; }
 .skip { position: absolute; top: calc(20px + env(safe-area-inset-top)); right: 17px; }
-@media (max-width: 380px) {
-  .clock { flex-direction: column; align-items: flex-start; gap: 0; }
-}
 </style>

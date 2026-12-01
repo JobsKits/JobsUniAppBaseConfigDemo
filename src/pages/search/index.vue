@@ -64,20 +64,20 @@ function clearHistory() {
     <LabHeader :title="tr('搜索 Demo')" @back="backToCatalog" />
     <view class="lab-wrap search-body">
       <view class="input-row">
-        <text class="lab-row-icon">⌕</text>
+        <text class="shell-row-icon">⌕</text>
         <input v-model="query" class="search-input" :placeholder="tr('搜索 Demo')" confirm-type="search"
           @confirm="rememberSearch(query)" aria-label="搜索 Demo" />
         <button v-if="query" class="lab-icon-button clear" :aria-label="tr('清空输入')" @click="query = ''">×</button>
       </view>
       <template v-if="term">
         <text class="search-head lab-muted">{{ results.length }} {{ tr('个结果') }}</text>
-        <view v-if="results.length" class="lab-card">
-          <button v-for="{ entry, text } in results" :key="entry.id" class="lab-row" @click="select(entry)">
-            <text class="lab-row-icon">{{ routeGlyph(entry) }}</text>
-            <view class="lab-row-label">
+        <view v-if="results.length" class="shell-card">
+          <button v-for="{ entry, text } in results" :key="entry.id" class="shell-row" @click="select(entry)">
+            <text class="shell-row-icon">{{ routeGlyph(entry) }}</text>
+            <view class="shell-row-label">
               <view><text>{{ text.prefix }}</text><text v-if="text.hit" class="hit">{{ text.hit }}</text><text>{{ text.suffix }}</text></view>
             </view>
-            <text class="lab-muted">›</text>
+            <text class="shell-disclosure" aria-hidden="true" />
           </button>
         </view>
         <view v-else class="lab-empty"><text class="lab-empty-icon">⌕</text>{{ tr('没有搜索结果') }}</view>
@@ -87,9 +87,9 @@ function clearHistory() {
           <text>{{ tr('搜索历史') }}</text>
           <button class="lab-icon-button clear" @click="confirmClear = true">{{ tr('清空') }}</button>
         </view>
-        <view v-if="prefs.history.length" class="lab-card">
+        <view v-if="prefs.history.length" class="shell-card">
           <view v-for="value in prefs.history" :key="value" class="history-row">
-            <button class="lab-row lab-row-label" @click="query = value"><text class="lab-row-icon">◴</text>{{ value }}</button>
+            <button class="shell-row shell-row-label" @click="query = value"><text class="shell-row-icon">◴</text>{{ value }}</button>
             <button class="lab-icon-button clear" :aria-label="tr('删除') + ' ' + value" @click="remove(value)">×</button>
           </view>
         </view>
@@ -114,9 +114,9 @@ function clearHistory() {
 .history-confirm-title { display: block; text-align: center; font-weight: 600; }
 .history-confirm-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; }
 .history-confirm-actions button { margin: 0; }
-.search-body { padding-top: 16px; }
+.search-body { padding-top: 10px; }
 .input-row, .history-label, .history-row { display: flex; align-items: center; gap: 12px; }
-.input-row { min-height: 48px; padding: 0 12px; border-radius: 12px; background: var(--surface); }
+.input-row { min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--surface); }
 .search-input { flex: 1; min-width: 0; color: var(--text); }
 .clear { min-height: 36px; min-width: 36px; padding: 4px 8px; font-size: 13px; }
 .search-head { display: block; margin: 17px 0 9px; font-size: 13px; }

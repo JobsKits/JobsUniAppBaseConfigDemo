@@ -222,10 +222,18 @@ function openDiscussion(post: Post) {
 </script>
 
 <template>
-  <view v-if="id === 'MessageListDemoVC'" class="lab">
+  <view v-if="id === 'MessageListDemoVC'" class="lab message-lab">
     <view class="message-entry">
-      <button class="secondary" @tap="ordinaryMessages = !ordinaryMessages">{{ bt('一般站内信消息') }}</button>
-      <button class="secondary" @tap="advancedMessages = true">{{ bt('进阶系统消息页面') }}</button>
+      <button :aria-expanded="ordinaryMessages" @tap="ordinaryMessages = !ordinaryMessages">
+        <text class="message-entry-icon" aria-hidden="true">✉︎</text>
+        <text class="message-entry-label">{{ bt('一般站内信消息') }}</text>
+        <text class="message-entry-disclosure" aria-hidden="true" />
+      </button>
+      <button @tap="advancedMessages = true">
+        <text class="message-entry-icon" aria-hidden="true">✉︎</text>
+        <text class="message-entry-label">{{ bt('进阶系统消息页面') }}</text>
+        <text class="message-entry-disclosure" aria-hidden="true" />
+      </button>
     </view>
     <view v-if="ordinaryMessages" class="ordinary-message-panel">
     <view v-if="messageDetail" class="lab-card social-stack">
@@ -355,7 +363,33 @@ function openDiscussion(post: Post) {
 
 <style src="./lab.css"></style>
 <style scoped>
-.message-entry { display: grid; gap: 6px; }
+.message-lab { gap: 12px; padding-top: 34px; background: var(--surface, #f2f2f7); }
+.message-entry { overflow: hidden; border-radius: 24px; background: var(--bg, #fff); }
+.message-entry button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 18px;
+  border-radius: 0;
+  background: var(--bg, #fff);
+  color: var(--text, #151518);
+  font-size: 17px;
+  font-weight: 400;
+  text-align: left;
+}
+.message-entry button:active { background: var(--surface, #f2f2f7); }
+.message-entry button + button { border-top: 1px solid var(--border, #dfe0e5); }
+.message-entry-icon { width: 28px; color: var(--accent, #0069d9); font-size: 24px; }
+.message-entry-label { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.message-entry-disclosure {
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted, #585b65);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
 .ordinary-message-panel { max-height: 56vh; overflow-y: auto; }
 .social-stack, .comment-row, .message-body, .nested-replies { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .social-stack { overflow-wrap: anywhere; }
@@ -363,7 +397,8 @@ function openDiscussion(post: Post) {
 .message-row, .compose-row, .post-header, .reply-row { display: flex; align-items: center; gap: 8px; }
 .message-row + .message-row, .comment-row + .comment-row { border-top: 1px solid var(--border, #dadde4); }
 .lab .message-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; color: var(--text, #17181b); text-align: left; }
-.message-body { flex: 1; gap: 2px; }
+.message-body { flex: 1; gap: 2px; font-size: 17px; line-height: 22px; }
+.message-body .lab-caption { font-size: 15px; line-height: 20px; }
 .lab .message-selected { color: var(--accent, #0069d9); }
 .unread-dot { height: 8px; width: 8px; flex-shrink: 0; background: var(--accent, #0069d9); border-radius: 50%; }
 .message-state { width: 18px; text-align: center; }

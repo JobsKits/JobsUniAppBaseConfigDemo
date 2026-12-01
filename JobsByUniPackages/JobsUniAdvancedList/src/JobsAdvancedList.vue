@@ -100,15 +100,17 @@ function runAction(action: JobsListAction) {
 
 <template>
   <view v-if="open" class="advanced-list-mask" @tap="emit('dismiss')">
-    <view class="advanced-list-dialog" role="dialog" :aria-label="labels.title" @tap.stop>
+    <view class="advanced-list-dialog" role="dialog" aria-modal="true" :aria-label="labels.title" @tap.stop>
     <view class="advanced-list-body">
-      <view class="advanced-list-toolbar">
+      <view class="advanced-list-toolbar" :class="{ editing }">
         <button v-if="config.checkboxes" class="advanced-icon" :aria-label="editing ? labels.done : labels.edit" @tap="toggleEdit">{{ editing ? '✓' : '✎' }}</button>
         <text v-else />
         <text class="advanced-list-toolbar-title">{{ labels.title }}</text>
-        <button v-if="editing" class="advanced-icon advanced-delete" :aria-label="labels.delete"
-          :disabled="!visibleSelection.length" @tap="requestDelete(visibleSelection)">🗑︎</button>
-        <text v-else />
+        <view class="advanced-list-toolbar-actions">
+          <button class="advanced-icon" :aria-label="labels.cancel" @tap="emit('dismiss')">×</button>
+          <button v-if="editing" class="advanced-icon advanced-delete" :aria-label="labels.delete"
+            :disabled="!visibleSelection.length" @tap="requestDelete(visibleSelection)">🗑︎</button>
+        </view>
       </view>
       <scroll-view class="advanced-list-scroll" scroll-y>
         <text v-if="!rows.length" class="advanced-list-empty">{{ labels.empty }}</text>
@@ -154,36 +156,157 @@ function runAction(action: JobsListAction) {
 </template>
 
 <style scoped>
-.advanced-list-dialog { width: min(calc(100% - 24px), 600px); padding: 0; border: 1px solid var(--border, #bbb); border-radius: 16px; background: var(--surface, #fff); color: var(--text, #202020); }
-.advanced-list-dialog::backdrop, .advanced-list-mask { background: var(--overlay, #0008); }
-.advanced-list-mask { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; }
-.advanced-list-body { position: relative; display: flex; flex-direction: column; height: 80vh; max-height: 680px; overflow: hidden; }
-.advanced-list-toolbar { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 4px; padding: 8px; text-align: center; border-bottom: 1px solid var(--border, #bbb); }
-.advanced-list-toolbar-title { min-width: 0; font-weight: 600; }
-.advanced-list-body button { box-sizing: border-box; margin: 0; border: 0; color: var(--text, #222); background: var(--surface, #fff); font: inherit; cursor: pointer; }
-.advanced-list-body .advanced-icon { display: flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; border-radius: 10px; font-size: 20px; line-height: 1; }
+.advanced-list-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--overlay, #0008);
+}
+.advanced-list-dialog {
+  width: 100%;
+  max-width: 600px;
+  height: calc(100% - 24px);
+  height: calc(100% - max(24px, env(safe-area-inset-top)));
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  background: var(--surface, #f2f2f7);
+  color: var(--text, #202020);
+}
+.advanced-list-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+.advanced-list-body::before {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: var(--border, #c7c7cc);
+  content: '';
+  pointer-events: none;
+}
+.advanced-list-toolbar {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  box-sizing: border-box;
+  margin: 8px 16px 4px;
+  text-align: center;
+}
+.advanced-list-toolbar.editing { grid-template-columns: 44px minmax(0, 1fr) 94px; }
+.advanced-list-toolbar-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.advanced-list-toolbar-title { min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.25; }
+.advanced-list-body button { box-sizing: border-box; margin: 0; border: 0; color: var(--text, #222); background: var(--raised, #fff); font: inherit; cursor: pointer; }
+.advanced-list-body .advanced-icon {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--accent, #0069d9);
+  font-size: 20px;
+  line-height: 1;
+}
 .advanced-list-body button::after { border: 0; }
 .advanced-list-body button.advanced-delete { color: #fff; background: #b3261e; }
 .advanced-list-body button.advanced-delete:disabled { opacity: .55; }
 .advanced-list-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-.advanced-list-cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; background: var(--border, #bbb); }
-.advanced-list-cells.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; }
+.advanced-list-cells {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 8px 20px 16px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--raised, #fff);
+}
+.advanced-list-cells.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 16px 16px;
+  border-radius: 0;
+  background: transparent;
+}
 .advanced-list-cell { position: relative; min-width: 0; overflow: hidden; }
+.advanced-list-cells:not(.grid) .advanced-list-cell + .advanced-list-cell::before {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 0;
+  z-index: 2;
+  border-top: 1px solid var(--border, #d1d1d6);
+  content: '';
+  pointer-events: none;
+}
+.advanced-list-cells.grid .advanced-list-cell { border-radius: 14px; }
 .advanced-list-swipe { position: absolute; top: 0; bottom: 0; right: 0; width: min(72%, 260px); white-space: nowrap; }
 .advanced-list-actions { display: flex; height: 100%; min-height: 44px; }
-.advanced-list-actions > button { flex: 0 0 60px; border-radius: 0; height: 100%; }
+.advanced-list-body .advanced-list-actions > button { flex: 0 0 60px; border-radius: 0; height: 100%; }
 .advanced-list-actions > button:first-child { margin-left: auto; }
-.advanced-list-content { position: relative; z-index: 1; touch-action: pan-y; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 60px; padding: 8px 12px; text-align: left; border-radius: 0; transition: transform 150ms ease-out; }
+.advanced-list-body .advanced-list-content {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  transition: transform 150ms ease-out;
+}
+.advanced-list-cells.grid .advanced-list-content { min-height: 96px; }
 .advanced-list-content.open { transform: translateX(calc(-100% * var(--advanced-swipe-ratio, .72))); }
-.advanced-list-content .advanced-check { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid currentColor; text-align: center; line-height: 20px; }
-.advanced-list-content .advanced-check.checked { color: #16763a; background: #edf9ef; border-color: #16763a; }
-.advanced-list-footer { display: flex; justify-content: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--border, #bbb); }
-.advanced-list-footer button { padding: 10px 14px; border-radius: 8px; }
+.advanced-list-content .advanced-check {
+  box-sizing: border-box;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  text-align: center;
+  line-height: 18px;
+}
+.advanced-list-content .advanced-check.checked { color: var(--success, #16763a); }
+.advanced-list-footer {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border, #bbb);
+}
+.advanced-list-footer button { min-height: 44px; padding: 8px 14px; border-radius: 8px; }
 .advanced-list-prompt-mask { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--overlay, #0008); }
-.advanced-list-prompt { width: min(100%, 320px); padding: 16px; border-radius: 12px; background: var(--surface, #fff); }
+.advanced-list-prompt { width: min(100%, 320px); padding: 16px; border-radius: 12px; background: var(--raised, #fff); }
 .advanced-list-prompt-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
-.advanced-list-prompt-actions button { min-width: 76px; padding: 12px; border-radius: 8px; }
-.advanced-list-menu button { width: 100%; padding: 12px; text-align: left; }
+.advanced-list-prompt-actions button { min-width: 76px; min-height: 44px; padding: 8px 12px; border-radius: 8px; }
+.advanced-list-menu button { width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; }
 .advanced-list-empty { display: block; padding: 24px; text-align: center; }
+@media (min-width: 632px) and (min-height: 560px) {
+  .advanced-list-mask { align-items: center; }
+  .advanced-list-dialog { height: min(calc(100% - 48px), 720px); border-radius: 22px; }
+}
+@media (max-width: 319px) {
+  .advanced-list-cells.grid { grid-template-columns: minmax(0, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) { .advanced-list-content { transition: none; } }
 </style>

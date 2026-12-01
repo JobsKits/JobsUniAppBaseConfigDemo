@@ -1,6 +1,9 @@
 {
   "zh-Hans": {},
   "zh-Hant": {
+    "IndexedDB · H5 数据库": "IndexedDB · H5 資料庫",
+    "SQLite · App 本地数据库": "SQLite · App 本機資料庫",
+    "uni Storage · 键值存储": "uni Storage · 鍵值儲存",
     "3rd集成@区分设备条件编译": "3rd集成@區分設備條件編譯",
     "ARKit · 空间实验室": "ARKit · 空間實驗室",
     "JobsIconfont｜图片、图标字体与文字字体": "JobsIconfont｜圖片、圖標字體與文字字體",
@@ -124,6 +127,9 @@
     "消息": "消息"
   },
   "bo": {
+    "IndexedDB · H5 数据库": "IndexedDB · H5 གཞི་གྲངས་མཛོད།",
+    "SQLite · App 本地数据库": "SQLite · App གཞི་གྲངས་མཛོད།",
+    "uni Storage · 键值存储": "uni Storage · ཉར་ཚགས།",
     "3rd集成@区分设备条件编译": "3rd མཉམ་སྒྲིག་@སྒྲིག་ཆས་དབྱེ་ནས་ཆ་རྐྱེན་ལྟར་སྒྲིག་སྒྱུར།",
     "ARKit · 空间实验室": "ARKit · བར་སྣང་ཚོད་ལྟ་ཁང་།",
     "FMDB示例": "FMDB དཔེ་ཡིག",
@@ -266,6 +272,9 @@
     "消息": "འཕྲིན་ཐུང་།"
   },
   "en": {
+    "IndexedDB · H5 数据库": "IndexedDB · H5 Database",
+    "SQLite · App 本地数据库": "SQLite · Local App Database",
+    "uni Storage · 键值存储": "uni Storage · Key-Value Storage",
     "3rd集成@区分设备条件编译": "Third-party integrations with device-specific conditional compilation",
     "ARKit · 空间实验室": "ARKit · Spatial Lab",
     "FMDB示例": "FMDB example",
@@ -408,6 +417,9 @@
     "消息": "Messages"
   },
   "ja": {
+    "IndexedDB · H5 数据库": "IndexedDB · H5 データベース",
+    "SQLite · App 本地数据库": "SQLite · App ローカルデータベース",
+    "uni Storage · 键值存储": "uni Storage · キーバリューストレージ",
     "3rd集成@区分设备条件编译": "端末別の条件付きコンパイルによる外部ライブラリ統合",
     "ARKit · 空间实验室": "ARKit · 空間ラボ",
     "FMDB示例": "FMDB例",
@@ -548,6 +560,9 @@
     "消息": "メッセージ"
   },
   "fr": {
+    "IndexedDB · H5 数据库": "IndexedDB · Base H5",
+    "SQLite · App 本地数据库": "SQLite · Base locale de l’app",
+    "uni Storage · 键值存储": "uni Storage · Stockage clé-valeur",
     "3rd集成@区分设备条件编译": "Les intégrations par tiers avec compilation conditionnelle spécifique au dispositif",
     "ARKit · 空间实验室": "ARKit · Laboratoire spatial",
     "FMDB示例": "Exemple de FMDB",
@@ -690,6 +705,9 @@
     "消息": "Messages"
   },
   "es": {
+    "IndexedDB · H5 数据库": "IndexedDB · Base de datos H5",
+    "SQLite · App 本地数据库": "SQLite · Base de datos local de la app",
+    "uni Storage · 键值存储": "uni Storage · Almacenamiento clave-valor",
     "3rd集成@区分设备条件编译": "Integración de terceros @compilación condicional por dispositivo",
     "ARKit · 空间实验室": "ARKit · Laboratorio espacial",
     "FMDB示例": "Ejemplo de FMDB",
@@ -832,6 +850,9 @@
     "消息": "Mensajes"
   },
   "de": {
+    "IndexedDB · H5 数据库": "IndexedDB · H5-Datenbank",
+    "SQLite · App 本地数据库": "SQLite · Lokale App-Datenbank",
+    "uni Storage · 键值存储": "uni Storage · Schlüssel-Wert-Speicher",
     "3rd集成@区分设备条件编译": "Integrationen von Drittanbietern mit bedingungsmäßiger Kompilation für Geräte",
     "ARKit · 空间实验室": "ARKit · Raumlabor",
     "FMDB示例": "Beispiel FMDB",
@@ -974,6 +995,9 @@
     "消息": "Nachrichten"
   },
   "ru": {
+    "IndexedDB · H5 数据库": "IndexedDB · База данных H5",
+    "SQLite · App 本地数据库": "SQLite · Локальная база приложения",
+    "uni Storage · 键值存储": "uni Storage · Хранилище ключей и значений",
     "3rd集成@区分设备条件编译": "Сторонняя интеграция @условная компиляция для разных устройств",
     "ARKit · 空间实验室": "ARKit · Пространственная лаборатория",
     "FMDB示例": "Пример FMDB",
@@ -1116,6 +1140,9 @@
     "消息": "Сообщения"
   },
   "ko": {
+    "IndexedDB · H5 数据库": "IndexedDB · H5 데이터베이스",
+    "SQLite · App 本地数据库": "SQLite · 앱 로컬 데이터베이스",
+    "uni Storage · 键值存储": "uni Storage · 키-값 저장소",
     "3rd集成@区分设备条件编译": "기기별 조건부 컴파일을 사용하는 외부 라이브러리 통합",
     "ARKit · 空间实验室": "ARKit · 공간 실험실",
     "FMDB示例": "FMDB 예제",
@@ -1258,6 +1285,9 @@
     "消息": "메시지"
   },
   "tl": {
+    "IndexedDB · H5 数据库": "IndexedDB · Database sa H5",
+    "SQLite · App 本地数据库": "SQLite · Lokal na database ng app",
+    "uni Storage · 键值存储": "uni Storage · Imbakan ng key-value",
     "3rd集成@区分设备条件编译": "Mga Conditional Integration",
     "ARKit · 空间实验室": "ARKit · Laboratoryo ng espasyo",
     "FMDB示例": "Halimbawa ng FMDB",

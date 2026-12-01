@@ -1,4 +1,5 @@
 import { computed, reactive, ref } from 'vue'
+import { canonicalCatalogId } from '@jobs-uni/catalog'
 import translations from './translations.json'
 
 export const languages = [
@@ -129,7 +130,8 @@ export function setPreference<K extends keyof Preferences>(key: K, value: Prefer
 }
 
 export function rememberVisit(id: string) {
-  setPreference('recent', [id, ...prefs.recent.filter((entry) => entry !== id)].slice(0, 25))
+  const canonicalId = canonicalCatalogId(id)
+  setPreference('recent', [canonicalId, ...prefs.recent.filter((entry) => entry !== canonicalId)].slice(0, 25))
 }
 
 export function rememberSearch(term: string) {
@@ -169,7 +171,9 @@ export function initializePreferences() {
       const stored = raw as Partial<Preferences>
       for (const key of ['order', 'pinned', 'recent', 'history'] as const) {
         const values = stored[key]
-        if (Array.isArray(values)) prefs[key] = values.filter((item) => typeof item === 'string')
+        if (!Array.isArray(values)) continue
+        const strings = values.filter((item) => typeof item === 'string')
+        prefs[key] = key === 'pinned' || key === 'recent' ? [...new Set(strings.map(canonicalCatalogId))] : strings
       }
       for (const key of ['showClock', 'collapseOnReturn', 'returnToTop', 'showSplash', 'worldClock24Hour'] as const) {
         const value = stored[key]

@@ -15,63 +15,56 @@ function cycleTheme() {
 </script>
 
 <template>
-  <view class="lab-page" :style="shellStyle">
+  <view class="lab-page settings-page" :style="shellStyle">
     <LabHeader :title="tr('设置')" @back="backToCatalog" />
     <view class="lab-wrap settings-body">
-      <view class="lab-card">
-        <button class="lab-row" @click="cycleTheme">
-          <text class="lab-row-icon">◐</text>
-          <text class="lab-row-label">{{ tr('主题切换：' + themeModes.find(([mode]) => mode === prefs.theme)?.[2]) }}</text>
-          <text class="lab-muted">↻</text>
+      <view class="shell-card">
+        <button class="shell-row" @click="setPreference('showSplash', !prefs.showSplash)">
+          <text class="shell-row-label">{{ tr(prefs.showSplash ? '下次开屏：开' : '下次开屏：关') }}</text>
+          <text class="shell-disclosure" aria-hidden="true" />
         </button>
-        <button class="lab-row" :aria-expanded="openLanguage" @click="openLanguage = !openLanguage">
-          <text>🌐</text>
-          <text class="lab-row-label">{{ tr('应用语言：%@').replace('%@', tr(languages.find(([language]) => language === prefs.language)?.[2] ?? '跟随系统')) }}</text>
-          <text class="lab-muted">{{ openLanguage ? '⌄' : '›' }}</text>
+        <button class="shell-row" @click="setPreference('returnToTop', !prefs.returnToTop)">
+          <text class="shell-row-label">{{ tr(prefs.returnToTop ? '返回：回顶部并刷新' : '返回：保持原样') }}</text>
+          <text class="shell-disclosure" aria-hidden="true" />
+        </button>
+        <button class="shell-row" @click="setPreference('showClock', !prefs.showClock)">
+          <text class="shell-row-label">{{ tr(prefs.showClock ? '悬浮时间：开' : '悬浮时间：关') }}</text>
+          <text class="shell-disclosure" aria-hidden="true" />
+        </button>
+        <button class="shell-row" @click="cycleTheme">
+          <text class="shell-row-label">{{ tr('主题切换：' + themeModes.find(([mode]) => mode === prefs.theme)?.[2]) }}</text>
+        </button>
+        <button class="shell-row" @click="setPreference('drawerMode', prefs.drawerMode === 'following' ? 'overlay' : 'following')">
+          <text class="shell-row-label">{{ tr(prefs.drawerMode === 'following' ? '侧滑菜单：内容跟随' : '侧滑菜单：内容固定') }}</text>
+          <text class="shell-disclosure" aria-hidden="true" />
+        </button>
+        <view class="shell-row">
+          <text class="shell-row-label">{{ tr('返回首页时收缩分组') }}</text>
+          <switch :checked="prefs.collapseOnReturn" :aria-label="tr('返回首页时收缩分组')" color="#30C559"
+            @change="setPreference('collapseOnReturn', switchValue($event))" />
+        </view>
+      </view>
+      <view class="shell-card">
+        <button class="shell-row" :aria-expanded="openLanguage" @click="openLanguage = !openLanguage">
+          <text class="shell-row-label">{{ tr('应用语言：%@').replace('%@', tr(languages.find(([language]) => language === prefs.language)?.[2] ?? '跟随系统')) }}</text>
+          <text class="settings-action">{{ tr(openLanguage ? '收起' : '展开') }}</text>
         </button>
         <view v-if="openLanguage" class="language-options">
-          <button v-for="[value, flag, label] in languages" :key="value" class="lab-row" @click="setPreference('language', value)">
-            <text>{{ flag }}</text><text class="lab-row-label">{{ tr(label) }}</text>
-            <text v-if="value === prefs.language" class="lab-row-icon">✓</text>
+          <button v-for="[value, flag, label] in languages" :key="value" class="shell-row" @click="setPreference('language', value)">
+            <text>{{ flag }}</text><text class="shell-row-label">{{ tr(label) }}</text>
+            <text v-if="value === prefs.language" class="shell-row-icon">✓</text>
           </button>
         </view>
       </view>
-      <view class="lab-card">
-        <view class="lab-row">
-          <text class="lab-row-icon">◴</text>
-          <text class="lab-row-label">{{ tr(prefs.showClock ? '悬浮时间：开' : '悬浮时间：关') }}</text>
-          <switch :checked="prefs.showClock" color="#0069D9" @change="setPreference('showClock', switchValue($event))" />
-        </view>
-        <view class="lab-row">
-          <text class="lab-row-icon">▣</text>
-          <text class="lab-row-label">{{ tr(prefs.showSplash ? '下次开屏：开' : '下次开屏：关') }}</text>
-          <switch :checked="prefs.showSplash" color="#0069D9" @change="setPreference('showSplash', switchValue($event))" />
-        </view>
-        <view class="lab-row">
-          <text class="lab-row-icon">↥</text>
-          <text class="lab-row-label">{{ tr(prefs.returnToTop ? '返回：回顶部并刷新' : '返回：保持原样') }}</text>
-          <switch :checked="prefs.returnToTop" color="#0069D9" @change="setPreference('returnToTop', switchValue($event))" />
-        </view>
-        <view class="lab-row">
-          <text class="lab-row-icon">⇅</text>
-          <text class="lab-row-label">{{ tr('返回首页时收缩分组') }}</text>
-          <switch :checked="prefs.collapseOnReturn" color="#0069D9" @change="setPreference('collapseOnReturn', switchValue($event))" />
-        </view>
-        <button class="lab-row" @click="setPreference('drawerMode', prefs.drawerMode === 'following' ? 'overlay' : 'following')">
-          <text class="lab-row-icon">◩</text>
-          <text class="lab-row-label">{{ tr(prefs.drawerMode === 'following' ? '侧滑菜单：内容跟随' : '侧滑菜单：内容固定') }}</text>
-          <text class="lab-muted">↻</text>
-        </button>
-      </view>
-      <view class="lab-card">
-        <button class="lab-row" :aria-expanded="openRowModes" @click="openRowModes = !openRowModes">
-          <text class="lab-row-icon">Aa</text><text class="lab-row-label">{{ tr(prefs.rowTextMode) }}</text>
-          <text class="lab-muted">{{ openRowModes ? '⌄' : '›' }}</text>
+      <view class="shell-card">
+        <button class="shell-row" :aria-expanded="openRowModes" @click="openRowModes = !openRowModes">
+          <text class="shell-row-label">{{ tr('列表主/副标题：%@').replace('%@', tr(prefs.rowTextMode)) }}</text>
+          <text class="settings-action">{{ tr(openRowModes ? '收起' : '展开') }}</text>
         </button>
         <view v-if="openRowModes" class="language-options">
-          <button v-for="mode in rowTextModes" :key="mode" class="lab-row" @click="setPreference('rowTextMode', mode)">
-            <text class="lab-row-label">{{ tr(mode) }}</text>
-            <text v-if="prefs.rowTextMode === mode" class="lab-row-icon">✓</text>
+          <button v-for="mode in rowTextModes" :key="mode" class="shell-row" @click="setPreference('rowTextMode', mode)">
+            <text class="shell-row-label">{{ tr(mode) }}</text>
+            <text v-if="prefs.rowTextMode === mode" class="shell-row-icon">✓</text>
           </button>
         </view>
       </view>
@@ -80,6 +73,38 @@ function cycleTheme() {
 </template>
 
 <style scoped>
-.settings-body { padding-top: 16px; }
-.language-options { padding: 0 12px 6px; border-top: 1px solid var(--border); }
+.settings-page { background: var(--surface); }
+.settings-body { padding-top: 18px; }
+.settings-body .shell-card {
+  margin-bottom: 18px;
+  border-radius: 26px;
+  background: var(--raised);
+}
+.settings-body .shell-row {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 10px 20px;
+  border: 0;
+  font-size: 16px;
+}
+.settings-body .shell-row-label { overflow-wrap: anywhere; }
+.settings-body .shell-row + .shell-row::before,
+.language-options::before {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  border-top: 1px solid var(--border);
+  opacity: .38;
+  content: '';
+  pointer-events: none;
+}
+.settings-action {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+.language-options { position: relative; padding-bottom: 4px; }
+.language-options .shell-row { min-height: 44px; }
 </style>

@@ -1,12 +1,12 @@
-# uni-app 路由对照表
+# <span id="前言">uni-app 路由对照表</span>
 
-以当前 Swift UIKit Demo 目录和 RN 同源数据为基准。2026-11-29 核对 18 组、143 个一级项及 25 个二级项。App 主导航见 [骨架资产盘点](./uni-app%20App%20骨架资产盘点.md)。
+共用目录以 Swift UIKit Demo 和 RN 同源数据为基准。2026-12-01 登记 18 组、141 个一级项及 25 个二级项。数据库分组按 uni-app 平台能力独立登记。App 主导航见 [骨架资产盘点](./uni-app%20App%20骨架资产盘点.md)。
 
 ## 一、接入状态
 
-已接入 116 个可操作页面，6 个子目录，2 个部分实现，44 个待移植。
+已接入 114 个可操作页面、6 个子目录，另有 2 个部分实现和 44 个待移植。平台专属 Demo 需在表中声明的平台运行。
 
-「已接入」表示可以从目录打开并执行相应的跨端演示。数据库使用 uni 本地存储，各类控件与系统能力的行为差异见骨架盘点。部分实现包括 HTTP CONNECT 与 TRACE 的限制说明和本地演示路径。
+「已接入」表示可以从目录打开并执行相应的跨端演示。各类控件与系统能力的行为差异见骨架盘点。部分实现包括 HTTP CONNECT 与 TRACE 的限制说明和本地演示路径。
 
 ## 二、逐路由对照
 
@@ -20,15 +20,15 @@
 | 沙箱环境：命名空间文件与越界拒绝 | `JobsSandboxDemoVC` | 已接入 | [ContainerLab.vue](../JobsByUniPackages/JobsUniDemos/src/ContainerLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Demo@微应用学习/JobsSandboxDemoVC/JobsSandboxDemoVC.swift>) |
 | PWA：原生离线包与 Service Worker | `JobsPWADemoVC` | 已接入 | [ContainerLab.vue](../JobsByUniPackages/JobsUniDemos/src/ContainerLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Demo@微应用学习/JobsPWADemoVC/JobsPWADemoVC.swift>) |
 
-### 2.2、数据库
+### 2.2、<span id="uniapp-database">数据库</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
 
-| UIKit 目录 | 控制器 ID | 状态 | uni-app 源码 | UIKit 源码 |
-| --- | --- | --- | --- | --- |
-| Core Data本地数据库示例 | `JobsCoreDataDemoVC` | 已接入 | [StorageLab.vue](../JobsByUniPackages/JobsUniDemos/src/StorageLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Demo@CoreData/JobsCoreDataDemoVC.swift>) |
-| FMDB示例 | `FMDBDemoVC` | 已接入 | [StorageLab.vue](../JobsByUniPackages/JobsUniDemos/src/StorageLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Demo@FMDB/Demo@FMDB.swift>) |
-| Realm示例 | `JobsRealmDemoVC` | 已接入 | [StorageLab.vue](../JobsByUniPackages/JobsUniDemos/src/StorageLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Demo@Realm/JobsRealmDemoVC.swift>) |
-| WCDB 示例 | `WCDBDemoVC` | 已接入 | [StorageLab.vue](../JobsByUniPackages/JobsUniDemos/src/StorageLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Demo@WCDB/Demo@WCDB.swift>) |
-| ObjectBox | `ObjectBoxDemoVC` | 已接入 | [StorageLab.vue](../JobsByUniPackages/JobsUniDemos/src/StorageLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Demo@ObjectBox/ObjectBoxDemoVC.swift>) |
+| uni-app 入口 | 路由 ID | 平台与行为 | 源码 |
+| --- | --- | --- | --- |
+| IndexedDB · H5 数据库 | `UniIndexedDBDemo` | H5 对象仓、年龄索引、读写事务及增删改查 | [IndexedDatabase.ts](../JobsByUniPackages/JobsUniDemos/src/IndexedDatabase.ts) |
+| SQLite · App 本地数据库 | `UniAppSQLiteDemo` | 启用 SQLite 模块的 iOS 或 Android App，操作本地 SQL 表 | [AppSQLiteDatabase.ts](../JobsByUniPackages/JobsUniDemos/src/AppSQLiteDatabase.ts) |
+| uni Storage · 键值存储 | `UniStorageDemo` | H5、App、微信小程序，使用 uni API 演示本地键值持久化、筛选和增删改查 | [UniStorageDatabase.ts](../JobsByUniPackages/JobsUniDemos/src/UniStorageDatabase.ts) |
+
+原 Core Data、FMDB、Realm、WCDB、ObjectBox 链接仍指向 uni Storage。首次读取会合并旧 Demo 记录，原存储键保留。H5 和小程序进入 SQLite 时展示 App 运行条件。
 
 ### 2.3、系统能力与硬件通信
 
@@ -267,3 +267,5 @@
 | 📦 本地 SPM 综合能力 | `SwiftPackageManagerDemoVC` | 待移植 | — | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Demo@SwiftPackageManager/SwiftPackageManagerDemoVC.swift>) |
 | 🛢️ 解码 | `SafeCodableDemoVC` | 已接入 | [ToolsLab.vue](../JobsByUniPackages/JobsUniDemos/src/ToolsLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Demo@其他/Demo@解码.swift>) |
 | ❄️ 雪花算法 | `SnowflakeDemoVC` | 已接入 | [ToolsLab.vue](../JobsByUniPackages/JobsUniDemos/src/ToolsLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Demo@其他/Demo@Snowflake.swift>) |
+
+<a id="🔚" href="#前言">返回首页</a>

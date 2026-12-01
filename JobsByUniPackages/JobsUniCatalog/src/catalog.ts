@@ -2,7 +2,16 @@ import type { CatalogEntry } from './types';
 
 const demoSources = "JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/";
 
-// Group order follows Swift UIKit RootListVC.makeDemo2D().
+// These routes previously used separate uni Storage keys under the Swift demo names.
+export const legacyStorageDemoIds = [
+  'JobsCoreDataDemoVC', 'FMDBDemoVC', 'JobsRealmDemoVC', 'WCDBDemoVC', 'ObjectBoxDemoVC',
+] as const;
+
+export function canonicalCatalogId(id: string): string {
+  return legacyStorageDemoIds.some(legacy => legacy === id) ? 'UniStorageDemo' : id;
+}
+
+// Group order follows Swift UIKit RootListVC.makeDemo2D(), with platform-specific entries.
 export const catalog: readonly CatalogEntry[] = [
   {
     id: "micro-apps",
@@ -55,49 +64,22 @@ export const catalog: readonly CatalogEntry[] = [
     title: "数据库",
     children: [
       {
-        id: "JobsCoreDataDemoVC",
-        title: "Core Data本地数据库示例",
-        subtitle: "JobsCoreDataDemoVC",
-        swiftType: "JobsCoreDataDemoVC",
-        icon: "cylinder.fill",
-        source: `${demoSources}Demo@CoreData/JobsCoreDataDemoVC.swift`,
-        section: "原生数据库",
-      },
-      {
-        id: "FMDBDemoVC",
-        title: "FMDB示例",
-        subtitle: "FMDBDemoVC",
-        swiftType: "FMDBDemoVC",
+        id: "UniIndexedDBDemo",
+        title: "IndexedDB · H5 数据库",
         icon: "cylinder",
-        source: `${demoSources}Demo@FMDB/Demo@FMDB.swift`,
-        section: "第三方数据库",
+        source: "JobsByUniPackages/JobsUniDemos/src/IndexedDatabase.ts",
       },
       {
-        id: "JobsRealmDemoVC",
-        title: "Realm示例",
-        subtitle: "JobsRealmDemoVC",
-        swiftType: "JobsRealmDemoVC",
-        icon: "cylinder.split.1x2",
-        source: `${demoSources}Demo@Realm/JobsRealmDemoVC.swift`,
-        section: "第三方数据库",
+        id: "UniAppSQLiteDemo",
+        title: "SQLite · App 本地数据库",
+        icon: "cylinder.fill",
+        source: "JobsByUniPackages/JobsUniDemos/src/AppSQLiteDatabase.ts",
       },
       {
-        id: "WCDBDemoVC",
-        title: "WCDB 示例",
-        subtitle: "WCDBDemoVC",
-        swiftType: "WCDBDemoVC",
+        id: "UniStorageDemo",
+        title: "uni Storage · 键值存储",
         icon: "externaldrive",
-        source: `${demoSources}Demo@WCDB/Demo@WCDB.swift`,
-        section: "第三方数据库",
-      },
-      {
-        id: "ObjectBoxDemoVC",
-        title: "ObjectBox",
-        subtitle: "ObjectBoxDemoVC",
-        swiftType: "ObjectBoxDemoVC",
-        icon: "shippingbox",
-        source: `${demoSources}Demo@ObjectBox/ObjectBoxDemoVC.swift`,
-        section: "第三方数据库",
+        source: "JobsByUniPackages/JobsUniDemos/src/UniStorageDatabase.ts",
       },
     ],
   },

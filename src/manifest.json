@@ -8,7 +8,10 @@
   "vueVersion": "3",
   "app-plus": {
     "usingComponents": true,
-    "nvueStyleCompiler": "uni-app"
+    "nvueStyleCompiler": "uni-app",
+    "modules": {
+      "SQLite": {}
+    }
   },
   "h5": {
     "title": "Jobs Uni-app Demo",
