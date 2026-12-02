@@ -18,6 +18,14 @@ npm run dev:h5
 
 `npm ci` 会自动执行 [postinstall](./Tools/Postinstall/postinstall.mjs)，检查私有包托管位置、应用入口、平台清单和图标。微信小程序开发使用 `npm run dev:mp-weixin`，开发者工具导入 `dist/dev/mp-weixin`。发布到微信时使用自己的小程序 AppID、工具权限与网络域名配置。
 
+### <span id="websocket-chat">H5 局域网互聊与巡检</span>
+
+先运行 [websocket_chat](<../JobsBaseConfig@JobsSwiftBaseConfigDemo/tools/【MacOS】websocket_chat.command/README.md>)，再打开网页。在首页搜索 `JobsWebSocketDemoVC` 打开「WebSocket 双向通信」。H5 的 HTTP 页面会用当前网页主机名和端口 `8765` 填好聊天地址。App 请填写终端打印的地址，小程序需使用已配置合法域名的 WSS 服务。聊天服务在另一台电脑或使用其他端口时，填写终端打印的地址。点「连接」后在页面和终端双向发送文本。离开页面会关闭当前连接，会话记录保留在当前页面内存。HTTPS 页面须使用 `wss://` 服务。
+
+其他设备访问网页时，从工程目录运行 `npm run dev:h5 -- --host 0.0.0.0`，再用同一局域网内的设备打开开发终端显示的 Network 地址。网页开发服务与聊天服务各自运行。
+
+已安装 Google Chrome 和 Dart 时，执行 `npm run automation` 启动 H5、打开正常路由，并通过真实 `websocket_chat` 双向收发、主动断开和采集截图。步骤记录、浏览器异常、截图及子进程日志写到 `build/Automation/` 下本次运行目录。单独检出时用 `JOBS_WEBSOCKET_CHAT_TOOL` 指定 Dart 脚本路径。 微信小程序与原生 App 需要各自的运行容器和实机验证。 [巡检脚本](./Tools/browser-inspection.mjs)
+
 ## 二、工程与目录
 
 | 目录 | 职责 |
@@ -51,3 +59,5 @@ npm run build:app
 | App | `dist/build/app`，供 HBuilderX／离线 SDK 组装 iOS 和 Android 安装包 |
 
 父仓 [Vue 3 uni-app Demo build](../.github/workflows/uni-app-demo-build.yml) 在相关变更推送到 `main`、提交面向 `main` 的 PR 时运行，也可手动触发。它执行干净安装、类型与目录检查、三个目标编译及输出文件验证，运行保留编译日志和编译产物。App 编译阶段的输出是离线资源，由原生打包工具进一步组装。 [DCloud CLI 平台说明](https://uniapp.dcloud.net.cn/worktile/CLI.html)
+
+子仓独立 GitHub Actions 同样在推送至 `main`、向 `main` 提交 PR 或手动运行时，安装依赖并执行类型与目录检查，编译及归档 H5、微信小程序和 App 资源。 [子仓工作流](./.github/workflows/ci.yml)

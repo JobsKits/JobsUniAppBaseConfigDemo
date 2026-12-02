@@ -3,7 +3,6 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps<{ id: string }>();
 const echo = 'https://httpbin.org';
-const lanEndpoint = 'ws://192.168.1.15:8765';
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS' | 'TRACE' | 'CONNECT' | 'UPLOAD' | 'DOWNLOAD';
 type Action = { id: string; name: string; method: Method; path: string; origin?: string; prior?: string; count?: number; fixture?: boolean };
 type Pending = { abort(): void };
@@ -58,9 +57,11 @@ let activeRun: Run | undefined;
 let disposed = false;
 let isH5 = false;
 let secureTransportRequired = false;
+let localAddress = '';
 // #ifdef H5
 isH5 = true;
 secureTransportRequired = globalThis.location?.protocol === 'https:';
+if (globalThis.location?.protocol === 'http:') localAddress = `ws://${globalThis.location.hostname}:8765/`;
 // #endif
 // #ifdef MP
 secureTransportRequired = true;
@@ -256,13 +257,13 @@ function saveDownload() {
 
 type SocketState = '空闲' | '连接中' | '已连接' | '已断开' | '连接失败';
 const socketState = ref<SocketState>('空闲');
-const address = ref('');
+const address = ref(localAddress);
 const draft = ref('Hello WebSocket');
 const lines = ref<FeedLine[]>([]);
 let serial = 0;
 let socket: UniNamespace.SocketTask | undefined;
 let socketTimer: ReturnType<typeof setTimeout> | undefined;
-const effectiveEndpoint = computed(() => address.value.trim() || lanEndpoint);
+const effectiveEndpoint = computed(() => address.value.trim() || localAddress);
 const socketNotice = computed(() => {
   if (secureTransportRequired && !effectiveEndpoint.value.startsWith('wss://')) {
     return '当前宿主要求 WSS，请填写受信任的 wss:// 地址。小程序还需在后台加入 socket 合法域名。';
@@ -370,23 +371,28 @@ onUnmounted(() => {
   <view class="lab">
     <template v-if="id === 'JobsWebSocketDemoVC'">
       <view class="lab-card field-stack">
-        <text class="lab-caption">默认局域网地址</text>
-        <text class="lab-output" selectable>{{ lanEndpoint }}</text>
-        <text class="lab-caption">自定义 WebSocket 地址</text>
-        <input v-model="address" :disabled="socketState === '连接中' || socketState === '已连接'" placeholder="wss://example.com/socket" />
+        <text class="lab-caption">WebSocket 地址</text>
+        <view data-testid="chat-address">
+          <input v-model="address" :disabled="socketState === '连接中' || socketState === '已连接'" :placeholder="secureTransportRequired ? 'wss://example.com/socket' : 'ws://局域网主机:8765/'" />
+        </view>
+        <text class="lab-caption">先启动 websocket_chat。如果服务在另一台设备或用了不同端口，填写终端显示的局域网地址。</text>
         <text class="lab-caption">发送内容</text>
-        <input v-model="draft" :maxlength="2000" confirm-type="send" @confirm="sendSocket" />
+        <view data-testid="chat-draft">
+          <input v-model="draft" :maxlength="2000" confirm-type="send" @confirm="sendSocket" />
+        </view>
       </view>
       <text v-if="socketNotice" class="lab-caption lab-error">{{ socketNotice }}</text>
       <view class="lab-row">
-        <button :disabled="!!socketNotice || socketState === '连接中' || socketState === '已连接'" @tap="connectSocket">连接</button>
-        <button class="secondary" :disabled="socketState !== '连接中' && socketState !== '已连接'" @tap="closeSocket('已断开'); log('主动断开')">断开</button>
-        <button :disabled="socketState !== '已连接' || !draft.trim()" @tap="sendSocket">发送</button>
+        <button data-testid="chat-connect" :disabled="!!socketNotice || socketState === '连接中' || socketState === '已连接'" @tap="connectSocket">连接</button>
+        <button data-testid="chat-disconnect" class="secondary" :disabled="socketState !== '连接中' && socketState !== '已连接'" @tap="closeSocket('已断开'); log('主动断开')">断开</button>
+        <button data-testid="chat-send" :disabled="socketState !== '已连接' || !draft.trim()" @tap="sendSocket">发送</button>
       </view>
       <view class="lab-card">
-        <text class="lab-headline">状态 · {{ socketState }}</text>
+        <text class="lab-headline" data-testid="chat-status">状态 · {{ socketState }}</text>
         <text v-if="!lines.length" class="lab-caption">尚无消息</text>
-        <text v-for="line in lines" :key="line.id" class="lab-output log-line" selectable>{{ line.value }}</text>
+        <view data-testid="chat-feed">
+          <text v-for="line in lines" :key="line.id" class="lab-output log-line" selectable>{{ line.value }}</text>
+        </view>
       </view>
     </template>
 

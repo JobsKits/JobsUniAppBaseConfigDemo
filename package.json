@@ -17,15 +17,16 @@
     "build:mp-weixin": "uni build -p mp-weixin",
     "build:app": "uni build -p app",
     "postinstall": "node Tools/Postinstall/postinstall.mjs",
-    "check:catalog": "node --test Tests/catalog.test.mjs"
+    "check:catalog": "node --test Tests/catalog.test.mjs",
+    "automation": "node Tools/browser-inspection.mjs uni-app"
   },
   "dependencies": {
-    "@jobs-uni/advanced-list": "1.0.0",
     "@dcloudio/uni-app": "3.0.0-5030420261029002",
     "@dcloudio/uni-app-plus": "3.0.0-5030420261029002",
     "@dcloudio/uni-components": "3.0.0-5030420261029002",
     "@dcloudio/uni-h5": "3.0.0-5030420261029002",
     "@dcloudio/uni-mp-weixin": "3.0.0-5030420261029002",
+    "@jobs-uni/advanced-list": "1.0.0",
     "@jobs-uni/catalog": "1.0.0",
     "@jobs-uni/demos": "1.0.0",
     "@jobs-uni/media-source-sheet": "1.0.0",
@@ -38,6 +39,7 @@
     "@dcloudio/uni-cli-shared": "3.0.0-5030420261029002",
     "@dcloudio/uni-stacktracey": "3.0.0-5030420261029002",
     "@dcloudio/vite-plugin-uni": "3.0.0-5030420261029002",
+    "playwright": "1.65.1",
     "typescript": "5.4.5",
     "vite": "5.2.8",
     "vue-tsc": "2.0.29"

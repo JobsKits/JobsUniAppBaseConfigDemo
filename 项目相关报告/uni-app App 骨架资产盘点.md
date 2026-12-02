@@ -25,7 +25,7 @@
 - 微应用在 H5 使用相互隔离的 iframe 和限定能力的消息协议。两套账号分别保存计数。mPaaS 使用本地演示账号和包目录，草稿按模块命名空间保存。PWA 在安全上下文中注册限于 Demo 目录的 Service Worker，并可检查、刷新和清理缓存。App 和微信端使用本地适配，浏览器宿主能力限 H5。 [容器演示](../JobsByUniPackages/JobsUniDemos/src/ContainerLab.vue)
 - 富文本标题、方向转场、旋转、浮动点赞、可拖动球形与吸附使用 uni-app 状态、手势和 CSS。区号读取 Swift 同源字典。图形验证码、身份证格式与校验位、异步与二维码均在页内计算。 [控件演示](../JobsByUniPackages/JobsUniDemos/src/MoreControls.vue) · [校验与异步](../JobsByUniPackages/JobsUniDemos/src/UtilityExamples.vue) · [二维码与条形码](../JobsByUniPackages/JobsUniDemos/src/BarcodeDemo.vue)
 - 数据库采用 H5 IndexedDB、App SQLite 和 uni Storage 键值持久化，分别记录于浏览器对象仓、App 本地 SQL 文件和对应宿主键值存储。均演示新增、年龄筛选、修改和确认删除，刷新或重进后读回；专属引擎显示实际平台运行条件。旧路由、置顶和历史归一到 uni Storage，旧记录只做首次合并。 [数据库 Demo](../JobsByUniPackages/JobsUniDemos/src/StorageLab.vue) · [平台与路由](./uni-app%20路由对照表.md#uniapp-database)
-- 网络页提供公开请求、文件操作、并发和本地 fixture。CONNECT、TRACE 尚待原生适配。微信请求需按运行环境配置域名，HTTPS 页面连接 WebSocket 时使用 WSS。 [网络 Demo](../JobsByUniPackages/JobsUniDemos/src/NetworkLab.vue)
+- 网络页提供公开请求、文件操作、并发和本地 fixture。CONNECT、TRACE 尚待原生适配。WebSocket 互聊在 HTTP 的 H5 页面默认填入网页主机名和 `8765`，非 H5 由用户填写服务地址，微信需配置合法 WSS 域名。消息留在当前页面，离开时关闭连接。H5 的 HTTPS 页面须使用 WSS。 [网络 Demo](../JobsByUniPackages/JobsUniDemos/src/NetworkLab.vue)
 - 资料、草稿、认证、消息、评论和朋友圈使用跨端表单和本地演示状态，认证数据限当前 Demo。本地影像、拍照和剪贴板受对应平台权限及 API 支持限制。 [业务 Demo](../JobsByUniPackages/JobsUniDemos/src/BusinessLab.vue) · [工具 Demo](../JobsByUniPackages/JobsUniDemos/src/ToolsLab.vue)
 - 「下拉头像为轮播图」在导航栏下显示当前头像。点按后从底部打开相册与照相同组菜单，移动端两侧留白 12 px，每个动作至少 52 px 高，取消独立且红底白字。H5 和提供 `chooseMedia` 的平台可在相册选图片或视频。轮播复用 `swiper` 与 `video`，默认静音，右上可切换，加载和缓冲显示中央转圈。媒体仅存在于页面，关闭后释放浏览器选取的文件。[轮播](../JobsByUniPackages/JobsUniDemos/src/AvatarCarousel.vue) · [菜单包](../JobsByUniPackages/JobsUniMediaSourceSheet/README.md)
 - 「消息」入口采用分组列表。进阶系统消息在手机上使用底部大弹层，工具栏触区 44 px，可切换列表和网格，选择条目、左滑删除、长按置顶或删除。打开初始采用列表，取消保留数据，删除需确认。普通与进阶样本均存在于当前 Demo，进阶操作由独立本地包管理。 [入口](../JobsByUniPackages/JobsUniDemos/src/SocialLab.vue) · [列表包](../JobsByUniPackages/JobsUniAdvancedList/README.md)
@@ -37,6 +37,7 @@
 | 安装与编译 | 从独立干净源码重跑 workflow 命令。`npm ci` 自动核验三个私有包和启动资源，`vue-tsc` 与三个目录用例通过。H5、微信小程序、App 资源均通过生产编译和输出校验。日志与产物位于本机 `build/CIRegression/` |
 | CLI 安装与终端运行 | 2026-11-30 使用 npm 备用缓存按当前锁文件恢复依赖，安装钩子核验五个本地私有包及启动资源。已安装的 macOS 右键终端脚本运行 `dev:h5` 返回 HTTP 200，`dev:mp-weixin` 重新生成五个页面入口。隔离工程验证残缺依赖自动补装、H5 生产构建及锁文件未变。类型检查通过，目录测试两项通过，RN 快照比对因「首页联动切换子页面」的副标题不同而失败。微信开发者工具及真机待验。 |
 | H5 浏览器 | Chrome 移动视口验证开屏、目录、侧栏、主题三态与实时跟随系统、英文重启恢复、搜索和倒计时，遍历 169 条路由。另抽测本地数据库、草稿与头像恢复、认证与消息、网络取消、WebSocket、任务计时和工具页。日志位于 `build/h5-*-final.log`、`build/TimingQA/runtime-h5.log` 与 `build/network-tools-smoke.log` |
+| H5 终端互聊 | 2026-12-01 本机 Chrome 与真实 `websocket_chat` 在回环地址验证连接、双向文本、主动断开及零未捕获页面异常。截图、步骤和日志见 `build/Automation/`。同 Wi-Fi 的其他设备、小程序和原生 App 互聊待验。 [巡检](../Tools/browser-inspection.mjs) |
 | 2026-12-01 Swift UIKit 界面对照 | iOS 27.2 模拟器截取 402×874 pt 的首页、微应用、沙箱、PWA、Timer、消息和目录设置。Chrome 用同宽视口核对 H5 首页和具体 Demo，在 320／768 px 检查首页换行、主题、语言入口及搜索。进阶消息和头像来源菜单通过窄屏及宽屏确认。Timer 的原生调度选项仍有平台差异。 |
 | 2026-12-01 构建及路由 | 类型检查及 H5、微信小程序和 App 资源生产构建通过。本地生产预览核对 168 条注册路由，含 118 个实际 Demo、6 个子目录和 44 个待移植入口。H5 开发模式修复条码依赖影响详情页加载的问题，首页至微应用的正常路径和共 10 个 Demo 通过加载验证。目录测试两项通过，既有 RN 副标题快照差异仍在。微信与 App 界面待实测。 [开发配置](../vite.config.ts) |
 | 2026-12-01 侧滑菜单逐页复验 | 参考 Swift iOS 27.2 模拟器展开的真实抽屉。H5 402 px 从菜单依次打开用户信息、崩溃日志、最近使用、设置和关于。实测设备分组及字段复制、真实 JavaScript 错误记录、日志详情和复制、最近重开，以及点击遮罩收起。另验 320 px 英文深色、设置恢复和六个现有 Demo 的关键操作。 |
