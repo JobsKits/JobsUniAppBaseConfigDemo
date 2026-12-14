@@ -131,7 +131,7 @@ onUnload(stopClock)
 
 <template>
   <view class="lab-page" :class="{ 'grouped-page': type === 'device' || type === 'crashes' || type === 'about' }" :style="shellStyle">
-    <LabHeader :title="title" @back="backToCatalog" />
+    <LabHeader :title="title" :center-title="type === 'clock'" @back="backToCatalog" />
     <view class="lab-wrap drawer-body">
       <template v-if="type === 'recent'">
         <view v-if="recent.length" class="shell-card">

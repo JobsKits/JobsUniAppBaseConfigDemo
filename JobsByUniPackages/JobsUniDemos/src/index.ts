@@ -1,4 +1,5 @@
 const byKind = {
+  mediaGrid: ['JobsMediaGridDemoVC', 'JobsMediaGridMomentsDemoVC'],
   timers: [
     'TimerDemoVC', 'JobsTimerMgrDemoVC', 'JobsCountdownDemoVC', 'JobsCountdownLayerDemoVC',
     'JobsWorkerDemoVC', 'ClockDemoVC', 'JobsImageRotationDemoVC', 'JobsSysProgressDemoVC',

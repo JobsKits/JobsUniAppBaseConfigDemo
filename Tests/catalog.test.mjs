@@ -23,9 +23,9 @@ const groups = catalog.flatMap(item => item.children ?? []);
 const entries = flatten(groups);
 
 test('group order, direct routes and platform database demo IDs are stable', () => {
-  assert.equal(catalog.length, 18);
-  assert.equal(groups.length, 141);
-  assert.equal(entries.length, 166);
+  assert.equal(catalog.length, 19);
+  assert.equal(groups.length, 143);
+  assert.equal(entries.length, 168);
   assert.equal(new Set(entries.map(({ id }) => id)).size, entries.length);
   assert.equal(catalog[0].id, 'micro-apps');
   assert.equal(catalog[catalog.length - 1].id, 'other');

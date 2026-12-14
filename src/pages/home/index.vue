@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { onBackPress, onHide, onLoad, onPageScroll, onPullDownRefresh, onShow, onUnload } from '@dcloudio/uni-app'
+import { onBackPress, onHide, onLoad, onPageScroll, onPullDownRefresh, onResize, onShow, onUnload } from '@dcloudio/uni-app'
 import { catalog, findCatalogEntry, type CatalogEntry } from '@jobs-uni/catalog'
 import { initializePreferences, prefs, setPreference, shellStyle, tr } from '@jobs-uni/shell'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import LabHeader from '../../components/LabHeader.vue'
 import PreferenceMenu from '../../components/PreferenceMenu.vue'
 import { displayTitle, openDemo, routeGlyph } from '../../routeUi'
@@ -112,11 +112,12 @@ function finishSplash() {
 }
 
 function updateClock() {
-  timeText.value = new Date().toLocaleTimeString('zh-CN', { hour12: false })
+  if (prefs.showClock) timeText.value = new Date().toLocaleTimeString('zh-CN', { hour12: false })
   if (spinning.value) spin.value = (spin.value + 1) % 100
 }
 
 function stopClock() {
+  cancelClockPress()
   if (timeTimer) clearInterval(timeTimer)
   timeTimer = undefined
 }
@@ -131,6 +132,107 @@ function jumpList() {
 
 type TouchPoint = { clientX: number; clientY: number }
 type Gesture = { touches: ArrayLike<TouchPoint>; changedTouches: ArrayLike<TouchPoint> }
+
+const clockStyle = ref<{ position: 'fixed'; left: string; top: string }>()
+const clockButton = ref<{ $el: HTMLElement }>()
+let clockPress: {
+  x: number; y: number; start: number; dragging: boolean
+  style: typeof clockStyle.value
+  viewport: ReturnType<typeof uni.getWindowInfo>
+  origin?: { left: number; top: number; width: number; height: number }
+} | undefined
+let ignoreClockClick = false
+
+function beginClockPress(event: Gesture | PointerEvent) {
+  if ('pointerId' in event) {
+    if (event.pointerType === 'touch' || !event.isPrimary || event.button !== 0) return
+    const button = event.currentTarget as HTMLElement
+    button.setPointerCapture(event.pointerId)
+  } else if (event.touches.length !== 1) {
+    return cancelClockPress()
+  }
+  const point = 'touches' in event ? event.touches[0] : event
+  if (!point) return
+  ignoreClockClick = false
+  const press = {
+    x: point.clientX, y: point.clientY, start: Date.now(), dragging: false,
+    style: clockStyle.value, viewport: uni.getWindowInfo(),
+  }
+  clockPress = press
+  uni.createSelectorQuery().select('.clock').boundingClientRect((result) => {
+    const box = Array.isArray(result) ? result[0] : result
+    if (!box || clockPress !== press) return
+    const { left, top, width, height } = box
+    if (left != null && top != null && width && height) clockPress.origin = { left, top, width, height }
+  }).exec()
+}
+
+function trackClockPress(event: Gesture | PointerEvent, released = false) {
+  const press = clockPress
+  if (!press || ('pointerType' in event && event.pointerType === 'touch')) return
+  const point = 'touches' in event ? (released ? event.changedTouches : event.touches)[0] : event
+  if (!point) return cancelClockPress()
+  const dx = point.clientX - press.x
+  const dy = point.clientY - press.y
+  const held = Date.now() - press.start >= 450
+  if (!press.dragging && Math.hypot(dx, dy) > 12) {
+    if (!held) return cancelClockPress()
+    press.dragging = true
+    ignoreClockClick = true
+  }
+  if (press.dragging && press.origin) {
+    const { windowWidth, windowHeight, safeAreaInsets } = press.viewport
+    const { left, top, width, height } = press.origin
+    const right = Math.max(8, windowWidth - width - 8)
+    const bottom = windowHeight - (safeAreaInsets?.bottom || 0) - height - 8
+    const x = Math.max(8, Math.min(left + dx, right))
+    const y = Math.max(drawerSafeTop + 8, Math.min(top + dy, bottom))
+    const edge = x + width / 2 < windowWidth / 2 ? 8 : right
+    clockStyle.value = { position: 'fixed', left: (released ? edge : x) + 'px', top: y + 'px' }
+  }
+  if (!released) return
+  clockPress = undefined
+  ignoreClockClick = true
+  if (press.dragging) return
+  if (held) setPreference('showClock', false)
+  else go('/pages/drawer/index?view=clock')
+}
+
+function cancelClockPress() {
+  if (!clockPress) return
+  clockStyle.value = clockPress.style
+  ignoreClockClick = true
+  clockPress = undefined
+}
+
+function openClock() {
+  if (!ignoreClockClick) go('/pages/drawer/index?view=clock')
+  ignoreClockClick = false
+}
+
+watch([drawer, menu, reorder, splash], cancelClockPress)
+// #ifdef H5
+// H5 的组件事件会丢失鼠标坐标，直接在按钮上捕获指针。触摸仍走各端共用的 touch 事件。
+watch(clockButton, (button, _, onCleanup) => {
+  const element = button?.$el
+  if (!element) return
+  const controller = new AbortController()
+  const options = { signal: controller.signal }
+  element.addEventListener('pointerdown', beginClockPress, options)
+  element.addEventListener('pointermove', trackClockPress, options)
+  element.addEventListener('pointerup', (event) => trackClockPress(event, true), options)
+  element.addEventListener('lostpointercapture', (event) => {
+    if (event.pointerType !== 'touch') cancelClockPress()
+  }, options)
+  element.addEventListener('pointercancel', cancelClockPress, options)
+  window.addEventListener('blur', cancelClockPress, options)
+  onCleanup(() => controller.abort())
+})
+// #endif
+onResize(() => {
+  cancelClockPress()
+  clockStyle.value = undefined
+})
 
 function beginSwipe(event: Gesture) {
   const first = event.touches[0]
@@ -174,6 +276,7 @@ onLoad(() => {
 
 onShow(() => {
   stopClock()
+  ignoreClockClick = false
   updateClock()
   timeTimer = setInterval(updateClock, 1000)
   if (!departure) return
@@ -201,7 +304,9 @@ onBackPress(() => {
       <LabHeader :title="tr('功能实验室')" subtitle="JobsUniAppBaseConfigDemo" home menu
         @drawer="drawer = true; menu = false" @menu="menu = !menu">
         <button v-if="prefs.showClock && !menu && !reorder && !splash"
-          class="clock" @click="go('/pages/drawer/index?view=clock')">
+          ref="clockButton" class="clock" :style="clockStyle" @click="openClock" @contextmenu.prevent
+          @touchstart.stop="beginClockPress" @touchmove.stop.prevent="trackClockPress"
+          @touchend.stop.prevent="trackClockPress($event, true)" @touchcancel.stop="cancelClockPress">
           <text class="clock-label">{{ tr('当前时间') }}</text>
           <text class="clock-time">{{ timeText }}</text>
         </button>
@@ -306,6 +411,9 @@ onBackPress(() => {
 .shifted { transform: translateX(var(--drawer-width)); }
 .clock {
   position: absolute;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   top: calc(100% + 8px);
   left: max(15px, calc((100% - var(--lab-content-width)) / 2 + 15px));
   min-width: 114px;

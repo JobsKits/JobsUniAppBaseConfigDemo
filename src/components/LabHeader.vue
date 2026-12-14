@@ -6,6 +6,7 @@ defineProps<{
   subtitle?: string
   home?: boolean
   menu?: boolean
+  centerTitle?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -27,7 +28,7 @@ if (capsule?.width > 0) capsuleClearance = uni.getWindowInfo().windowWidth - cap
 
 <template>
   <view class="lab-chrome" :style="safeTop ? { paddingTop: safeTop + 'px' } : undefined">
-    <view class="lab-wrap chrome-row" :style="capsuleClearance ? { paddingRight: capsuleClearance + 'px' } : undefined">
+    <view class="lab-wrap chrome-row" :style="capsuleClearance && !centerTitle ? { paddingRight: capsuleClearance + 'px' } : undefined">
       <view class="chrome-side">
         <button v-if="home" class="lab-icon-button chrome-button" role="button" :aria-label="tr('侧滑菜单')" @click="emit('drawer')">
           <view class="nav-list" aria-hidden="true"><text /><text /><text /></view>
@@ -37,7 +38,7 @@ if (capsule?.width > 0) capsuleClearance = uni.getWindowInfo().windowWidth - cap
           <text class="nav-back-label">{{ tr('返回') }}</text>
         </button>
       </view>
-      <view class="chrome-heading">
+      <view class="chrome-heading" :style="centerTitle && capsuleClearance ? { maxWidth: 'calc(100% - ' + 2 * capsuleClearance + 'px)', margin: 'auto' } : undefined">
         <view class="chrome-title">
           <image v-if="home" class="chrome-icon" src="/static/jobs.png" mode="aspectFit" />
           <text class="chrome-title-text">{{ title }}</text>

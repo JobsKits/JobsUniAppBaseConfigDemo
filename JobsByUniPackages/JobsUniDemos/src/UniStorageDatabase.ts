@@ -1,4 +1,4 @@
-import type { DatabaseBackend, DatabaseRecord } from './DatabaseTypes';
+import type { DatabaseBackend, DatabaseRecord } from './Sections/database/DatabaseTypes';
 
 type Storage = Pick<typeof uni, 'getStorageSync' | 'setStorageSync'>;
 

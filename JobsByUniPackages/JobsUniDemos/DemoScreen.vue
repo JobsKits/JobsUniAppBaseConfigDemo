@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { CatalogEntry } from '@jobs-uni/catalog';
-import BarcodeDemo from './src/BarcodeDemo.vue';
-import BusinessLab from './src/BusinessLab.vue';
-import ContainerLab from './src/ContainerLab.vue';
-import NetworkLab from './src/NetworkLab.vue';
-import ToolsLab from './src/ToolsLab.vue';
-import UtilityExamples from './src/UtilityExamples.vue';
-import Controls from './src/Controls.vue';
-import MoreControls from './src/MoreControls.vue';
-import InputLabs from './src/InputLabs.vue';
-import StorageLab from './src/StorageLab.vue';
-import Timers from './src/Timers.vue';
-import TimingGames from './src/TimingGames.vue';
+import BarcodeDemo from './src/Sections/utilities/BarcodeDemo.vue';
+import BusinessLab from './src/Sections/shared/BusinessLab.vue';
+import ContainerLab from './src/Sections/micro-apps/ContainerLab.vue';
+import NetworkLab from './src/Sections/networking/NetworkLab.vue';
+import ToolsLab from './src/Sections/utilities/ToolsLab.vue';
+import UtilityExamples from './src/Sections/shared/UtilityExamples.vue';
+import Controls from './src/Sections/shared/Controls.vue';
+import MoreControls from './src/Sections/shared/MoreControls.vue';
+import MediaGridDemo from './src/Sections/basic-navigation/MediaGridDemo.vue';
+import InputLabs from './src/Sections/shared/InputLabs.vue';
+import StorageLab from './src/Sections/database/StorageLab.vue';
+import Timers from './src/Sections/timers/Timers.vue';
+import TimingGames from './src/Sections/shared/TimingGames.vue';
 import { demoRoutes, supportsDemo } from './src';
 
 const props = defineProps<{ entry: CatalogEntry }>();
@@ -32,6 +33,7 @@ const kind = computed(() => supportsDemo(props.entry.id) ? demoRoutes[props.entr
   <BarcodeDemo v-else-if="kind === 'barcode'" />
   <Controls v-else-if="kind === 'controls'" :key="entry.id" :id="entry.id" />
   <MoreControls v-else-if="kind === 'moreControls'" :key="entry.id" :id="entry.id" />
+  <MediaGridDemo v-else-if="kind === 'mediaGrid'" :key="entry.id" :id="entry.id" />
   <view v-else class="missing-demo">
     <text>此 Demo 待移植</text>
     <text class="source">{{ entry.swiftType || entry.id }}</text>

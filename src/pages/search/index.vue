@@ -123,5 +123,5 @@ function clearHistory() {
 .history-label { justify-content: space-between; margin: 17px 0 9px; }
 .history-row { padding-right: 10px; }
 .history-row + .history-row { border-top: 1px solid var(--border); }
-.hit { padding: 0 2px; border-radius: 2px; background: var(--highlight); color: #fff; }
+.hit { padding: 0 2px; border-radius: 2px; background: var(--highlight); color: var(--highlight-text); }
 </style>
