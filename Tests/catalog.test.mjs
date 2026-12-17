@@ -24,15 +24,16 @@ const entries = flatten(groups);
 
 test('group order, direct routes and platform database demo IDs are stable', () => {
   assert.equal(catalog.length, 19);
-  assert.equal(groups.length, 143);
-  assert.equal(entries.length, 168);
+  assert.equal(groups.length, 144);
+  assert.equal(entries.length, 169);
   assert.equal(new Set(entries.map(({ id }) => id)).size, entries.length);
   assert.equal(catalog[0].id, 'micro-apps');
   assert.equal(catalog[catalog.length - 1].id, 'other');
   const database = catalog.find(({ id }) => id === 'database');
   assert.deepEqual(database?.children.map(({ id }) => id), [
-    'UniIndexedDBDemo', 'UniAppSQLiteDemo', 'UniStorageDemo',
+    'UniIndexedDBDemo', 'UniAppSQLiteDemo', 'UniStorageDemo', 'JobsMobileDBDemo',
   ]);
+  assert.equal(demoRoutes.JobsMobileDBDemo, 'mobileDB');
   assert.ok(database.children.every(entry => entry.source.endsWith('.ts') && !entry.swiftType));
   assert.ok(legacyStorageDemoIds.every(id => canonicalCatalogId(id) === 'UniStorageDemo'));
   assert.equal(canonicalCatalogId('TimerDemoVC'), 'TimerDemoVC');
@@ -82,4 +83,21 @@ test('uni-app and RN shared catalog groups match when both projects are availabl
   const rn = await loadSource(rnCatalogSource);
   const shared = groups => groups.filter(({ id }) => id !== 'database');
   assert.deepEqual(shared(catalog), shared(rn.catalog));
+});
+
+test('JobsMobileDB ships its worker and compiled database ABI', async () => {
+  const root = new URL('./Assets/', import.meta.resolve('@jobs/mobile-db'));
+  const { openDatabase, loadDemo } = await import('@jobs/mobile-db');
+  assert.equal(typeof openDatabase, 'function');
+  assert.equal(typeof loadDemo, 'function');
+  const { readFile } = await import('node:fs/promises');
+  const demo = await import(new URL('Demo.mjs', root));
+  assert.equal(typeof demo.mount, 'function');
+  assert.equal(typeof demo.runDemo, 'function');
+  for (const file of ['Worker.mjs', 'Mobile.mjs']) {
+    assert.ok((await readFile(new URL(file, root))).length > 0, file);
+  }
+  const wasm = new WebAssembly.Module(await readFile(new URL('Mobile.wasm', root)));
+  const names = WebAssembly.Module.exports(wasm).map(item => item.name);
+  for (const symbol of ['mount_db', 'call_db', 'release_db']) assert.ok(names.includes(symbol), symbol);
 });

@@ -11,10 +11,12 @@
 ## 一、<span id="details">示例与源码</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 本组实现或页面文件有 [AppSQLiteDatabase.ts](<AppSQLiteDatabase.ts>)、[StorageLab.vue](<StorageLab.vue>)、[DatabaseTypes.ts](<DatabaseTypes.ts>)、[IndexedDatabase.ts](<IndexedDatabase.ts>)。
+
 | 应用内入口 | 路由 ID | 源码或分派 |
 | --- | --- | --- |
-| IndexedDB · H5 数据库 | `UniIndexedDBDemo` | [StorageLab.vue](<StorageLab.vue>) |
-| SQLite · App 本地数据库 | `UniAppSQLiteDemo` | 由本平台演示入口分派，支持状态以入口为准 |
-| uni Storage · 键值存储 | `UniStorageDemo` | [UniStorageDatabase.ts](<../../UniStorageDatabase.ts>) · [StorageLab.vue](<StorageLab.vue>) |
+| [**IndexedDB**](https://developer.mozilla.org/zh-CN/docs/Web/API/IndexedDB_API) · [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html) 数据库 | `UniIndexedDBDemo` | [StorageLab.vue](<StorageLab.vue>) |
+| [**SQLite**](https://www.sqlite.org/) · App 本地数据库 | `UniAppSQLiteDemo` | 由本平台演示入口分派，支持状态以入口为准 |
+| [**uni Storage**](https://uniapp.dcloud.net.cn/api/storage/storage.html) · 键值存储 | `UniStorageDemo` | [UniStorageDatabase.ts](<../../UniStorageDatabase.ts>) · [StorageLab.vue](<StorageLab.vue>) |
+| JobsMobileDB · [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html) | `JobsMobileDBDemo` | [MobileDB.vue](<MobileDB.vue>) · [操作与验收](<../../../../../README.md#jobs-mobile-db>) |
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

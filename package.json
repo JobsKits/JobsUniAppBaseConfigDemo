@@ -21,6 +21,7 @@
     "automation": "node Scripts/Tools/browser-inspection.mjs uni-app"
   },
   "dependencies": {
+    "@jobs/mobile-db": "file:Packages/JobsMobileDB",
     "@jobs-uni/media-grid": "1.0.0",
     "@dcloudio/uni-app": "3.0.0-5030420261029002",
     "@dcloudio/uni-app-plus": "3.0.0-5030420261029002",

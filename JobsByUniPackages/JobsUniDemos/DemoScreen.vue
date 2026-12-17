@@ -11,6 +11,7 @@ import Controls from './src/Sections/shared/Controls.vue';
 import MoreControls from './src/Sections/shared/MoreControls.vue';
 import MediaGridDemo from './src/Sections/basic-navigation/MediaGridDemo.vue';
 import InputLabs from './src/Sections/shared/InputLabs.vue';
+import MobileDB from './src/Sections/database/MobileDB.vue';
 import StorageLab from './src/Sections/database/StorageLab.vue';
 import Timers from './src/Sections/timers/Timers.vue';
 import TimingGames from './src/Sections/shared/TimingGames.vue';
@@ -23,6 +24,7 @@ const kind = computed(() => supportsDemo(props.entry.id) ? demoRoutes[props.entr
 <template>
   <Timers v-if="kind === 'timers'" :key="entry.id" :id="entry.id" />
   <TimingGames v-else-if="kind === 'timingGames'" :key="entry.id" :id="entry.id" />
+  <MobileDB v-else-if="kind === 'mobileDB'" />
   <StorageLab v-else-if="kind === 'storage'" :key="entry.id" :id="entry.id" />
   <InputLabs v-else-if="kind === 'input'" :key="entry.id" :id="entry.id" />
   <BusinessLab v-else-if="kind === 'business'" :key="entry.id" :id="entry.id" />

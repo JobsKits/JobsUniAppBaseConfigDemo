@@ -81,6 +81,12 @@ export const catalog: readonly CatalogEntry[] = [
         icon: "externaldrive",
         source: "JobsByUniPackages/JobsUniDemos/src/UniStorageDatabase.ts",
       },
+      {
+        id: "JobsMobileDBDemo",
+        title: "JobsMobileDB · H5",
+        icon: "cylinder.fill",
+        source: "JobsByUniPackages/JobsUniDemos/src/Sections/database/MobileDB.ts",
+      },
     ],
   },
     {

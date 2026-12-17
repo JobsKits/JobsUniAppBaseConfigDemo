@@ -1,10 +1,10 @@
 # <span id="前言">uni-app 路由对照表</span>
 
-共用目录以 Swift UIKit Demo 和 RN 同源数据为基准。2026-12-04 登记 19 组、143 个一级项及 25 个二级项。数据库分组按 uni-app 平台能力独立登记。App 主导航见 [骨架资产盘点](./uni-app%20App%20骨架资产盘点.md)。
+共用目录以 Swift UIKit Demo 和 RN 同源数据为基准。2026-12-15 登记 19 组、144 个一级项及 25 个二级项。数据库分组按 uni-app 平台能力独立登记。App 主导航见 [骨架资产盘点](./uni-app%20App%20骨架资产盘点.md)。
 
 ## 一、接入状态
 
-已接入 116 个可操作页面、6 个子目录，另有 2 个部分实现和 44 个待移植。平台专属 Demo 需在表中声明的平台运行。
+已接入 117 个可操作页面、6 个子目录，另有 2 个部分实现和 44 个待移植。平台专属 Demo 需在表中声明的平台运行。
 
 「已接入」表示可以从目录打开并执行相应的跨端演示。各类控件与系统能力的行为差异见骨架盘点。部分实现包括 HTTP CONNECT 与 TRACE 的限制说明和本地演示路径。
 
@@ -27,6 +27,7 @@
 | IndexedDB · H5 数据库 | `UniIndexedDBDemo` | H5 对象仓、年龄索引、读写事务及增删改查 | [IndexedDatabase.ts](../JobsByUniPackages/JobsUniDemos/src/Sections/database/IndexedDatabase.ts) |
 | SQLite · App 本地数据库 | `UniAppSQLiteDemo` | 启用 SQLite 模块的 iOS 或 Android App，操作本地 SQL 表 | [AppSQLiteDatabase.ts](../JobsByUniPackages/JobsUniDemos/src/Sections/database/AppSQLiteDatabase.ts) |
 | uni Storage · 键值存储 | `UniStorageDemo` | H5、App、微信小程序，使用 uni API 演示本地键值持久化、筛选和增删改查 | [UniStorageDatabase.ts](../JobsByUniPackages/JobsUniDemos/src/UniStorageDatabase.ts) |
+| JobsMobileDB · [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html) | `JobsMobileDBDemo` | [**WebAssembly**](https://webassembly.org/) 共享核心与 [**OPFS**](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) 持久化，其他宿主显示适用范围 | [页面](../JobsByUniPackages/JobsUniDemos/src/Sections/database/MobileDB.vue) · [加载器](../JobsByUniPackages/JobsUniDemos/src/Sections/database/MobileDB.ts) |
 
 原 Core Data、FMDB、Realm、WCDB、ObjectBox 链接仍指向 uni Storage。首次读取会合并旧 Demo 记录，原存储键保留。H5 和小程序进入 SQLite 时展示 App 运行条件。
 
