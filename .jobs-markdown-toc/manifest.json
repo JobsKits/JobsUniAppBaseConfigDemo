@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "files": [
+    ".jobs-markdown-toc/README.md",
+    "README.md",
+    "Scripts/README.md",
+    "Scripts/ScriptsByAI.command/README.md"
+  ]
+}
