@@ -4,7 +4,7 @@
 
 > 当前总行数：52（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
-2026-11-28 以 [Swift UIKit App 骨架功能盘点](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/项目相关报告.md/App骨架功能盘点.md>)及 [RN 对齐结构](<../../JobsBaseConfig@JobsRNBaseConfigDemo/.项目相关报告/RN App 骨架资产盘点.md>)为基准。全量状态见 [路由对照表](./uni-app%20路由对照表.md)。
+2026-11-28 以 [Swift UIKit App 骨架功能盘点](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/.项目相关报告/App骨架功能盘点.md>)及 [RN 对齐结构](<../../JobsBaseConfig@JobsRNBaseConfigDemo/.项目相关报告/RN App 骨架资产盘点.md>)为基准。全量状态见 [路由对照表](./uni-app%20路由对照表.md)。
 
 ## 一、App 入口与行为
 
