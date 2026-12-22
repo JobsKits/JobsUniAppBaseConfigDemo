@@ -6,6 +6,8 @@
 
 ## 🔥 <span id="前言">前言</span>
 
+> 当前总行数：16（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 项目内随源码分发的私有包。打开「基础功能与导航容器」可分别测试「九宫格」和「朋友圈」。两个 Demo 使用项目内的开屏视频样例。 [Demo](../JobsUniDemos/src/Sections/basic-navigation/MediaGridDemo.vue)
 
 ## 一、<span id="setup">接入方式</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>

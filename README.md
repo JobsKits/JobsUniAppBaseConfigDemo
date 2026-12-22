@@ -31,17 +31,19 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-在 `JobsUniAppBaseConfigDemo` 里，最快的入门方式是先跑网页端，搜索「九宫格」体验媒体编辑，再打开「数据库」比较不同平台的存储。切到小程序后可以继续试键值读写，要验证原生 SQL 表则换到启用了对应模块的 App。相同的目录 ID 将首页、检索结果和示例源码串在一起。
+> 当前总行数：113（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 [**Vue 3**](https://vuejs.org/) + [**uni-app**](https://uniapp.dcloud.net.cn/) 功能实验室。首页、目录、搜索、侧栏、设置和主题以 <u>[**Swift**](https://www.swift.org/)</u> [**UIKit**](https://developer.apple.com/documentation/uikit) Demo 为基准。工程可本地编译 [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html)、[**微信小程序**](https://developers.weixin.qq.com/miniprogram/dev/framework/)和原生 App 所需的 [**uni-app**](https://uniapp.dcloud.net.cn/) 资源。
+
+## 一、<span id="demo-guide">功能实验室导览</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+在 `JobsUniAppBaseConfigDemo` 里，最快的入门方式是先跑网页端，搜索「九宫格」体验媒体编辑，再打开「数据库」比较不同平台的存储。切到小程序后可以继续试键值读写，要验证原生 SQL 表则换到启用了对应模块的 App。相同的目录 ID 将首页、检索结果和示例源码串在一起。
 
 点按首页「当前时间」进入世界时钟，原地长按松手关闭，长按拖动后吸边。可在「设置 → 悬浮时间」重新开启。
 
 首页 Demo 按 Section 整理，每组的实际入口、路由及源文件见[Demo 分组导航](<./JobsByUniPackages/JobsUniDemos/src/Sections/README.md>)。
 
 本项目由 Jobs 维护，面向需要对照各端实现、复用组件和测试交互的开发者。[本地运行](#getting-started) · [持续集成与制品](#github-actions) · [项目规模](#inventory) · [父仓与脚本](#repository)
-
-## 一、<span id="demo-guide">功能实验室导览</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 默认开屏使用本地图片，结束后首页展开第一组。长按组头进入排序，长按功能行可置顶。右上角打开搜索或切换主题和语言，左侧抽屉可查看设备信息、崩溃日志、最近使用和设置。[日志模块](./src/diagnostics.ts)把本机脚本错误和示例分开展示，保留最近 24 条真实记录，清空要确认。宿主原生崩溃由宿主诊断。
 
@@ -110,7 +112,7 @@ npm run dev:h5
 
 通过 [**HTTPS**](https://developer.mozilla.org/zh-CN/docs/Glossary/HTTPS) 或 `localhost` 打开。浏览器须支持 [**WebAssembly**](https://webassembly.org/) [**JSPI**](https://v8.dev/blog/jspi)、[**Web Locks**](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API) 和 [**OPFS**](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system)。[演示逻辑](./Packages/JobsMobileDB/Assets/Demo.mjs)按需启动同源 [**Worker**](https://developer.mozilla.org/en-US/docs/Web/API/Worker)，参见[通信实现](./Packages/JobsMobileDB/Assets/Worker.mjs)，操作完成后关闭库。静态服务须按 `text/javascript` 与 `application/wasm` 提供 `.mjs`、`.wasm`。清除站点存储会删除样例。[**微信小程序**](https://developers.weixin.qq.com/miniprogram/dev/framework/)和原生 App 只显示运行条件，不加载浏览器核心。
 
-安装 [**Google Chrome**](https://www.google.com/chrome/)，运行 `npm run build:h5` 后执行 `node Scripts/Tools/jobs-mobile-db.mjs`。脚本从首页开始，使用临时浏览器配置核对重载、翻页、账号隔离与重置。查看[操作记录](./项目相关报告/JobsMobileDB/Chrome.json)、[实屏截图](./项目相关报告/JobsMobileDB/Chrome.png)、[核心源码包](./项目相关报告/JobsMobileDB/Source.tar.gz)和[许可](./项目相关报告/JobsMobileDB/LICENSE)。
+安装 [**Google Chrome**](https://www.google.com/chrome/)，运行 `npm run build:h5` 后执行 `node Scripts/Tools/jobs-mobile-db.mjs`。脚本从首页开始，使用临时浏览器配置核对重载、翻页、账号隔离与重置。查看[操作记录](./.项目相关报告/JobsMobileDB/Chrome.json)、[实屏截图](./.项目相关报告/JobsMobileDB/Chrome.png)、[核心源码包](./.项目相关报告/JobsMobileDB/Source.tar.gz)和[许可](./.项目相关报告/JobsMobileDB/LICENSE)。
 
 ### 2.2、<span id="websocket-chat">[**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html) 局域网互聊与巡检</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -134,7 +136,7 @@ npm run build:app
 | --- | --- |
 | [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html) | `dist/build/h5`，可用普通静态服务器预览 |
 | [**微信小程序**](https://developers.weixin.qq.com/miniprogram/dev/framework/) | `dist/build/mp-weixin`，导入[**微信**](https://weixin.qq.com/)开发者工具 |
-| App | `dist/build/app`，供 [**HBuilderX**](https://www.dcloud.io/hbuilderx.html)／离线 SDK 组装 [**iOS**](https://developer.apple.com/ios/) 和 [**Android**](https://developer.android.com/) 安装包 |
+| App | `dist/build/app`，供 [**HBuilderX**](https://www.dcloud.io/hbuilderx.html)／离线 SDK 组装 [**iOS**](https://developer.apple.com/ios/) 和 [**Android**](https://developer.android.com/) 安装包。iPhone 的方向声明见 [Info.plist](./src/Info.plist)。[云端打包](https://uniapp.dcloud.net.cn/tutorial/app-nativeresource-ios)时合并，离线组包时需将该声明并入原生宿主的 `Info.plist` |
 
 ## 四、<span id="github-actions">持续集成 [**GitHub Actions**](https://docs.github.com/actions)</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -157,7 +159,9 @@ npm run build:app
 
 ## 五、<span id="inventory">项目规模与依赖</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-截至 2026-12-19，[目录](./JobsByUniPackages/JobsUniCatalog/src/catalog.ts)共 19 组、144 个一级项和 25 个二级项。按路由 ID 算，169 条中有 6 个子目录、117 个已接入实验、2 个部分实现（`CONNECT`、`TRACE`）和 44 个待移植项。以 [demoRoutes 和 partialDemoRoutes](./JobsByUniPackages/JobsUniDemos/src/index.ts)核对接入状态。
+截至 2026-12-20，[目录](./JobsByUniPackages/JobsUniCatalog/src/catalog.ts)共 19 组、145 个一级项和 25 个二级项。按路由 ID 算，170 条中有 6 个子目录、118 个已接入实验、2 个部分实现（`CONNECT`、`TRACE`）和 44 个待移植项。以 [demoRoutes 和 partialDemoRoutes](./JobsByUniPackages/JobsUniDemos/src/index.ts)核对接入状态。
+
+搜索 [JobsRemoteKits](./JobsByUniPackages/JobsUniDemos/src/Sections/networking/RemoteKits.vue) 进入离线授权练习。先开始共享，再申请、允许、收回控制。点击画布核对操作结果。当前在 H5 端验证。
 
 ### 5.1、<span id="code-size">源码构成</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

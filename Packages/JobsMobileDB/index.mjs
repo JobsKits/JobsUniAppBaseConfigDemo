@@ -12,8 +12,9 @@ export async function openDatabase(config, base = './') {
       !navigator.storage?.getDirectory) throw new Error('unsupported')
   const worker = new Worker(resource('Worker.mjs', base), { type: 'module' })
   const pending = new Map()
-  let handle, serial = 0, closed = false, closing
+  let handle, serial = 0, closed = false, closing, drained
   function finish(reason) {
+    if (closed) return
     closed = true
     worker.terminate()
     for (const { timer, reject } of pending.values()) {
@@ -21,6 +22,8 @@ export async function openDatabase(config, base = './') {
       reject(new Error(reason))
     }
     pending.clear()
+    drained?.reject(new Error(reason))
+    drained = undefined
   }
   worker.onerror = worker.onmessageerror = () => finish('worker')
   worker.onmessage = ({ data: { id, result } }) => {
@@ -30,10 +33,14 @@ export async function openDatabase(config, base = './') {
     clearTimeout(entry.timer)
     if (result.ok) entry.resolve(result)
     else entry.reject(new Error(result.error || 'unknown'))
+    if (!pending.size && drained) {
+      drained.resolve()
+      drained = undefined
+    }
   }
   function request(op, fields) {
-    if (closed || closing) return Promise.reject(new Error('closed'))
-    if (pending.size >= 64 && op !== 'close') return Promise.reject(new Error('queue_full'))
+    if (closed || (closing && op !== 'close')) return Promise.reject(new Error('closed'))
+    if (pending.size >= 64) return Promise.reject(new Error('queue_full'))
     const id = ++serial
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => finish('timeout'), 30000)
@@ -47,6 +54,15 @@ export async function openDatabase(config, base = './') {
       }
     })
   }
+  async function closeAfterDrain() {
+    // Stop admission immediately. Keep the worker alive until every earlier call has a result.
+    try {
+      if (pending.size) await new Promise((resolve, reject) => { drained = { resolve, reject } })
+      return await request('close')
+    } finally {
+      finish('closed')
+    }
+  }
   try {
     const info = await request('open', config)
     handle = info.handle
@@ -58,7 +74,7 @@ export async function openDatabase(config, base = './') {
       write: (id, steps) => request('write', { id, steps }),
       resolve: id => request('resolve', { id }),
       close() {
-        return closing ??= request('close').finally(() => finish('closed'))
+        return closing ??= closeAfterDrain()
       }
     }
   } catch (error) {

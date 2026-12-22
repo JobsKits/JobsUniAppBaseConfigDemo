@@ -1,10 +1,14 @@
 # <span id="前言">uni-app 路由对照表</span>
 
-共用目录以 Swift UIKit Demo 和 RN 同源数据为基准。2026-12-15 登记 19 组、144 个一级项及 25 个二级项。数据库分组按 uni-app 平台能力独立登记。App 主导航见 [骨架资产盘点](./uni-app%20App%20骨架资产盘点.md)。
+## 🔥 前言
+
+> 当前总行数：214（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
+共用目录以 Swift UIKit Demo 和 RN 同源数据为基准。2026-12-20 登记 19 组、145 个一级项及 25 个二级项。数据库分组按 uni-app 平台能力独立登记。App 主导航见 [骨架资产盘点](./uni-app%20App%20骨架资产盘点.md)。
 
 ## 一、接入状态
 
-已接入 117 个可操作页面、6 个子目录，另有 2 个部分实现和 44 个待移植。平台专属 Demo 需在表中声明的平台运行。
+已接入 118 个可操作页面、6 个子目录，另有 2 个部分实现和 44 个待移植。平台专属 Demo 需在表中声明的平台运行。
 
 「已接入」表示可以从目录打开并执行相应的跨端演示。各类控件与系统能力的行为差异见骨架盘点。部分实现包括 HTTP CONNECT 与 TRACE 的限制说明和本地演示路径。
 
@@ -19,6 +23,7 @@
 | mPaaS：平台能力协议与本地适配器 | `JobsMPaaSDemoVC` | 已接入 | [ContainerLab.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/micro-apps/ContainerLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@微应用与容器技术学习/Demo@微应用学习/JobsMPaaSDemoVC/JobsMPaaSDemoVC.swift>) |
 | 沙箱环境：命名空间文件与越界拒绝 | `JobsSandboxDemoVC` | 已接入 | [ContainerLab.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/micro-apps/ContainerLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@微应用与容器技术学习/Demo@微应用学习/JobsSandboxDemoVC/JobsSandboxDemoVC.swift>) |
 | PWA：原生离线包与 Service Worker | `JobsPWADemoVC` | 已接入 | [ContainerLab.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/micro-apps/ContainerLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@微应用与容器技术学习/Demo@微应用学习/JobsPWADemoVC/JobsPWADemoVC.swift>) |
+| JobsRemoteKits | `JobsRemoteKitsDemo` | H5 授权练习 | [入口](../JobsByUniPackages/JobsUniDemos/src/Sections/networking/RemoteKits.vue) · [离线组件](../src/static/JobsRemoteKits/index.html) | — |
 
 ### 2.2、<span id="uniapp-database">数据库</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>
 

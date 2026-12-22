@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { tr } from '@jobs-uni/shell'
+import { onUnmounted, ref } from 'vue'
 
 defineProps<{
   title: string
@@ -15,10 +16,18 @@ const emit = defineEmits<{
   menu: []
 }>()
 
-let safeTop = 0
+const safeTop = ref(0)
 let capsuleClearance = 0
 // #ifndef H5
-safeTop = uni.getWindowInfo().statusBarHeight ?? 0
+function refreshSafeTop() {
+  const { statusBarHeight, safeAreaInsets } = uni.getWindowInfo()
+  safeTop.value = safeAreaInsets?.top ?? statusBarHeight ?? 0
+}
+refreshSafeTop()
+// #endif
+// #ifdef APP-PLUS
+uni.onWindowResize(refreshSafeTop)
+onUnmounted(() => uni.offWindowResize(refreshSafeTop))
 // #endif
 // #ifdef MP-WEIXIN
 const capsule = uni.getMenuButtonBoundingClientRect()

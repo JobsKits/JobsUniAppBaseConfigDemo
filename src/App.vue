@@ -32,9 +32,13 @@ button {
 .lab-page {
   --lab-content-width: 58rem;
   --lab-nav-height: 44px;
+  --lab-left: env(safe-area-inset-left, 0px);
+  --lab-right: env(safe-area-inset-right, 0px);
+  --lab-bottom: env(safe-area-inset-bottom, 0px);
   min-height: 100vh;
   box-sizing: border-box;
-  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  padding-inline: var(--lab-left) var(--lab-right);
+  padding-bottom: max(18px, var(--lab-bottom));
   color: var(--text);
   background: var(--bg);
 }

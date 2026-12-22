@@ -24,8 +24,10 @@ const entries = flatten(groups);
 
 test('group order, direct routes and platform database demo IDs are stable', () => {
   assert.equal(catalog.length, 19);
-  assert.equal(groups.length, 144);
-  assert.equal(entries.length, 169);
+  assert.equal(groups.length, 145);
+  assert.equal(entries.length, 170);
+  assert.equal(demoRoutes.JobsRemoteKitsDemo, 'remoteKits');
+  assert.ok(catalog.find(group => group.id === 'micro-apps').children.some(item => item.id === 'JobsRemoteKitsDemo'));
   assert.equal(new Set(entries.map(({ id }) => id)).size, entries.length);
   assert.equal(catalog[0].id, 'micro-apps');
   assert.equal(catalog[catalog.length - 1].id, 'other');

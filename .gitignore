@@ -1,7 +1,9 @@
+# uni-app 基础工程忽略依赖目录、打包结果和个人开发配置。
 node_modules/
 dist/
 unpackage/
 build/
+# HBuilderX、本机小程序设置与访达元数据。
 .hbuilderx/
 project.private.config.json
 .DS_Store

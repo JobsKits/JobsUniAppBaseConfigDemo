@@ -22,10 +22,17 @@ let timeTimer: ReturnType<typeof setInterval> | undefined
 let splashTimer: ReturnType<typeof setInterval> | undefined
 let dragY: number | undefined
 let swipeStart: { x: number; y: number } | undefined
-let drawerSafeTop = 0
-// #ifndef H5
-drawerSafeTop = uni.getWindowInfo().statusBarHeight ?? 0
-// #endif
+const windowInfo = ref(uni.getWindowInfo())
+const drawerSafeTop = computed(() => windowInfo.value.safeAreaInsets?.top ?? windowInfo.value.statusBarHeight ?? 0)
+const homeStyle = computed(() => {
+  const area = windowInfo.value.safeAreaInsets
+  return {
+    ...shellStyle.value,
+    '--lab-left': `max(${area?.left ?? 0}px, env(safe-area-inset-left, 0px))`,
+    '--lab-right': `max(${area?.right ?? 0}px, env(safe-area-inset-right, 0px))`,
+    '--lab-bottom': `max(${area?.bottom ?? 0}px, env(safe-area-inset-bottom, 0px))`,
+  }
+})
 
 const drawerItems = [
   ['用户信息', 'user', '/pages/drawer/index?view=device'],
@@ -183,11 +190,12 @@ function trackClockPress(event: Gesture | PointerEvent, released = false) {
   if (press.dragging && press.origin) {
     const { windowWidth, windowHeight, safeAreaInsets } = press.viewport
     const { left, top, width, height } = press.origin
-    const right = Math.max(8, windowWidth - width - 8)
+    const minX = (safeAreaInsets?.left ?? 0) + 8
+    const right = Math.max(minX, windowWidth - (safeAreaInsets?.right ?? 0) - width - 8)
     const bottom = windowHeight - (safeAreaInsets?.bottom || 0) - height - 8
-    const x = Math.max(8, Math.min(left + dx, right))
-    const y = Math.max(drawerSafeTop + 8, Math.min(top + dy, bottom))
-    const edge = x + width / 2 < windowWidth / 2 ? 8 : right
+    const x = Math.max(minX, Math.min(left + dx, right))
+    const y = Math.max(drawerSafeTop.value + 8, Math.min(top + dy, bottom))
+    const edge = x < (minX + right) / 2 ? minX : right
     clockStyle.value = { position: 'fixed', left: (released ? edge : x) + 'px', top: y + 'px' }
   }
   if (!released) return
@@ -229,10 +237,16 @@ watch(clockButton, (button, _, onCleanup) => {
   onCleanup(() => controller.abort())
 })
 // #endif
-onResize(() => {
-  cancelClockPress()
-  clockStyle.value = undefined
-})
+function refreshWindow() {
+  const previous = windowInfo.value
+  const next = uni.getWindowInfo()
+  windowInfo.value = next
+  if (previous.windowWidth !== next.windowWidth || previous.windowHeight !== next.windowHeight) {
+    cancelClockPress()
+    clockStyle.value = undefined
+  }
+}
+onResize(refreshWindow)
 
 function beginSwipe(event: Gesture) {
   const first = event.touches[0]
@@ -276,6 +290,7 @@ onLoad(() => {
 
 onShow(() => {
   stopClock()
+  refreshWindow()
   ignoreClockClick = false
   updateClock()
   timeTimer = setInterval(updateClock, 1000)
@@ -299,7 +314,7 @@ onBackPress(() => {
 </script>
 
 <template>
-  <view class="lab-page home-page" :style="shellStyle" @touchstart="beginSwipe" @touchend="finishSwipe">
+  <view class="lab-page home-page" :style="homeStyle" @touchstart="beginSwipe" @touchend="finishSwipe">
     <view class="home-main" :class="{ shifted: drawer && prefs.drawerMode === 'following' }">
       <LabHeader :title="tr('功能实验室')" subtitle="JobsUniAppBaseConfigDemo" home menu
         @drawer="drawer = true; menu = false" @menu="menu = !menu">
@@ -488,9 +503,9 @@ onBackPress(() => {
 .catalog-bottom { min-height: 76px; }
 .float-actions {
   position: fixed;
-  right: max(10px, calc((100% - var(--lab-content-width)) / 2 + 10px));
-  bottom: max(50px, calc(16px + env(safe-area-inset-bottom)));
-  left: max(15px, calc((100% - var(--lab-content-width)) / 2 + 15px));
+  right: max(calc(var(--lab-right) + 10px), calc((100% - var(--lab-content-width)) / 2 + 10px));
+  bottom: max(50px, calc(16px + var(--lab-bottom)));
+  left: max(calc(var(--lab-left) + 15px), calc((100% - var(--lab-content-width)) / 2 + 15px));
   display: flex;
   justify-content: space-between;
   pointer-events: none;
@@ -534,6 +549,7 @@ onBackPress(() => {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: calc(52px + env(safe-area-inset-top, 0px)) 0 max(18px, env(safe-area-inset-bottom, 0px));
+  padding-left: var(--lab-left);
   background: var(--bg);
 }
 .drawer-header {
@@ -590,5 +606,8 @@ onBackPress(() => {
 }
 .splash { position: fixed; inset: 0; z-index: 20; background: var(--bg); }
 .splash-media { position: absolute; width: 100%; height: 100%; }
-.skip { position: absolute; top: calc(20px + env(safe-area-inset-top)); right: 17px; }
+.skip { position: absolute; top: calc(20px + env(safe-area-inset-top)); right: calc(17px + var(--lab-right)); }
+@media (any-pointer: coarse) {
+  .home-page { --lab-content-width: 100%; }
+}
 </style>

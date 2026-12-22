@@ -5,6 +5,7 @@ import BarcodeDemo from './src/Sections/utilities/BarcodeDemo.vue';
 import BusinessLab from './src/Sections/shared/BusinessLab.vue';
 import ContainerLab from './src/Sections/micro-apps/ContainerLab.vue';
 import NetworkLab from './src/Sections/networking/NetworkLab.vue';
+import RemoteKits from './src/Sections/networking/RemoteKits.vue';
 import ToolsLab from './src/Sections/utilities/ToolsLab.vue';
 import UtilityExamples from './src/Sections/shared/UtilityExamples.vue';
 import Controls from './src/Sections/shared/Controls.vue';
@@ -24,6 +25,7 @@ const kind = computed(() => supportsDemo(props.entry.id) ? demoRoutes[props.entr
 <template>
   <Timers v-if="kind === 'timers'" :key="entry.id" :id="entry.id" />
   <TimingGames v-else-if="kind === 'timingGames'" :key="entry.id" :id="entry.id" />
+  <RemoteKits v-else-if="kind === 'remoteKits'" />
   <MobileDB v-else-if="kind === 'mobileDB'" />
   <StorageLab v-else-if="kind === 'storage'" :key="entry.id" :id="entry.id" />
   <InputLabs v-else-if="kind === 'input'" :key="entry.id" :id="entry.id" />

@@ -6,6 +6,7 @@ const byKind = {
     'JobsProgressDemoVC', 'FTDashboadDemoVC',
   ],
   input: ['JobsHandwritingDemoVC', 'JobsSwiftSearcherDemoVC'],
+  remoteKits: ['JobsRemoteKitsDemo'],
   mobileDB: ['JobsMobileDBDemo'],
   storage: ['UniIndexedDBDemo', 'UniAppSQLiteDemo', 'UniStorageDemo'],
   network: [
