@@ -19,7 +19,7 @@
 - [business.ts](<business.ts>)
 - [timing.ts](<timing.ts>)
 - [timing.css](<timing.css>)
-- [controlTouch.ts](<controlTouch.ts>)
+- [触点与命中判断](../../../../JobsUniTouch/README.md)
 - [SocialLab.vue](<SocialLab.vue>)
 - [BusinessLab.vue](<BusinessLab.vue>)
 - [business-media.ts](<business-media.ts>)

@@ -73,19 +73,19 @@ export const catalog: readonly CatalogEntry[] = [
         id: "UniIndexedDBDemo",
         title: "IndexedDB · H5 数据库",
         icon: "cylinder",
-        source: "JobsByUniPackages/JobsUniDemos/src/Sections/database/IndexedDatabase.ts",
+        source: "JobsByUniPackages/JobsUniStorage/src/IndexedDatabase.ts",
       },
       {
         id: "UniAppSQLiteDemo",
         title: "SQLite · App 本地数据库",
         icon: "cylinder.fill",
-        source: "JobsByUniPackages/JobsUniDemos/src/Sections/database/AppSQLiteDatabase.ts",
+        source: "JobsByUniPackages/JobsUniStorage/src/AppSQLiteDatabase.ts",
       },
       {
         id: "UniStorageDemo",
         title: "uni Storage · 键值存储",
         icon: "externaldrive",
-        source: "JobsByUniPackages/JobsUniDemos/src/UniStorageDatabase.ts",
+        source: "JobsByUniPackages/JobsUniStorage/src/UniStorageDatabase.ts",
       },
       {
         id: "JobsMobileDBDemo",

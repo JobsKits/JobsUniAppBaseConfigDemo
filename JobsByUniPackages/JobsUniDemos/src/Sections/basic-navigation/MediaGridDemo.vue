@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { shellStyle } from '@jobs-uni/shell';
 import { computed, nextTick, ref } from 'vue';
 import { JobsMediaGrid, type MediaGridItem } from '@jobs-uni/media-grid';
 import picture from '../../business-assets/avatar-02.png';
@@ -59,16 +60,16 @@ function send(post: typeof feed.value[number]) {
 
 <template>
   <view v-if="gridDemo" class="media-lab">
-    <view class="media-mode"><text>{{ bt('编辑模式') }}</text><switch :checked="editing" @change="changeEditing" /></view>
+    <view class="media-mode"><text>{{ bt('编辑模式') }}</text><switch :color="shellStyle['--switch']" :checked="editing" @change="changeEditing" /></view>
     <JobsMediaGrid :items="selection" :editing="editing" :translate="bt" @change="selection = $event" />
   </view>
   <view v-else class="media-lab" @tap="openMenu = 0" @touchmove="openMenu = 0">
     <view v-for="post in feed" :key="post.id" class="media-post">
-      <text class="media-initial">{{ Array.from(post.author)[0] }}</text>
+      <text class="media-initial">{{ Array.from(bt(post.author))[0] }}</text>
       <view class="media-content">
-        <text class="media-name">{{ post.author }}</text>
+        <text class="media-name">{{ bt(post.author) }}</text>
         <view v-if="post.body" class="media-body">
-          <text>{{ post.id === 1 && !expanded.includes(post.id) ? post.body.slice(0, 62) + '…' : post.body }}</text>
+          <text>{{ post.id === 1 && !expanded.includes(post.id) ? bt(post.body).slice(0, 62) + '…' : bt(post.body) }}</text>
           <text v-if="post.id === 1" class="media-expand" @tap.stop="toggleBody(post.id)">{{ expanded.includes(post.id) ? bt('收起') : bt('显示') }}</text>
         </view>
         <JobsMediaGrid v-if="post.items.length" :items="post.items" :translate="bt" />
@@ -93,14 +94,15 @@ function send(post: typeof feed.value[number]) {
 <style scoped>
 .media-lab {padding:12px 16px;color:var(--text,#181b22);}
 .media-mode {display:flex;align-items:center;gap:10px;margin-bottom:12px;}
-.media-post {display:flex;align-items:flex-start;gap:10px;padding:14px 0;border-bottom:1px solid var(--line,#7775);}
-.media-initial {display:grid;place-items:center;flex:0 0 38px;height:38px;color:#fff;border-radius:8px;background:#25566a;}
+.media-post {display:flex;align-items:flex-start;gap:10px;padding:14px 0;border-bottom:1px solid var(--border,#7775);}
+.media-initial {display:grid;place-items:center;flex:0 0 38px;height:38px;color:var(--accent-text,#fff);border-radius:8px;background:var(--accent,#25566a);}
 .media-content {width:0;flex:1;}.media-name {font-weight:700;}.media-body {margin:7px 0;line-height:1.5;}
 .media-expand {color:var(--accent,#23639d);padding:2px;}
 .media-footer {display:flex;align-items:center;justify-content:space-between;position:relative;min-height:44px;font-size:13px;color:var(--muted,inherit);}
 .media-more {margin:0;width:44px;min-height:44px;color:var(--text,#181b22);background:transparent;border:0;line-height:44px;padding:0;font-size:23px;}
 .media-actions {display:flex;align-items:center;position:absolute;right:48px;top:4px;width:208px;max-width:calc(100% - 85px);height:36px;background:var(--surface,#e9ecf0);border-radius:8px;}
 .media-actions button {width:50%;min-height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--text,#181b22);font-size:13px;}
-.media-actions button + button {border-left:1px solid #8884;}.media-heart {color:#e04050;}
-.media-comment {margin-bottom:6px;}.media-input {display:flex;gap:6px;align-items:center;}.media-input input {min-width:0;flex:1;}
+.media-actions button + button {border-left:1px solid var(--border,#8884);}.media-heart {color:var(--danger,#e04050);}
+.media-comment {margin-bottom:6px;}.media-input {display:flex;gap:6px;align-items:center;}.media-input input {min-width:0;flex:1;color:var(--text);background:var(--surface);padding:8px;border-radius:8px;}
+.media-input button {color:var(--accent-text);background:var(--accent);}
 </style>

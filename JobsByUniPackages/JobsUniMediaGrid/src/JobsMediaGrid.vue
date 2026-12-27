@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from 'vue';
 import { JobsMediaSourceSheet, type JobsMediaSource } from '@jobs-uni/media-source-sheet';
+import { eventPoint } from '@jobs-uni/touch';
 import type { MediaGridItem } from './index';
 
 const props = withDefaults(defineProps<{
@@ -28,8 +29,7 @@ let bin: Box | null = null;
 type Touch = { clientX: number; clientY: number };
 type TouchInput = { touches?: ArrayLike<Touch>; changedTouches?: ArrayLike<Touch> };
 function point(event: TouchInput) {
-  const touch = event.changedTouches?.[0] ?? event.touches?.[0];
-  return touch ? { x: touch.clientX, y: touch.clientY } : null;
+  return eventPoint(event, true) ?? null;
 }
 function open(index: number) {
   muted.value = true;
@@ -204,8 +204,8 @@ onBeforeUnmount(() => {
 .jum-badge {position:absolute;right:6px;bottom:6px;color:#fff;border-radius:12px;background:#192532c9;padding:1px 5px;}
 .jum-add {border:1px solid currentColor;background:transparent;font-size:30px;}
 .jum-ghost {position:fixed;z-index:601;pointer-events:none;transform:translate(-50%,-50%);width:84px;height:84px;
-  border-radius:8px;overflow:hidden;background:#273955;color:white;text-align:center;}
-.jum-bin {position:fixed;z-index:600;left:0;bottom:0;right:0;background:#a9192c;color:white;padding:18px 10px;text-align:center;}
+  border-radius:8px;overflow:hidden;background:var(--raised,#273955);color:var(--text,white);text-align:center;}
+.jum-bin {position:fixed;z-index:600;left:0;bottom:0;right:0;background:var(--danger,#a9192c);color:var(--danger-text,white);padding:18px 10px;text-align:center;}
 .jum-drag .jum-asset {animation:jum-shake 170ms ease-in-out infinite alternate;}
 .jum-drag .jum-asset:nth-child(2n) {animation-delay:-95ms;}
 @media (prefers-reduced-motion:reduce) {.jum-drag .jum-asset {animation:none;}}

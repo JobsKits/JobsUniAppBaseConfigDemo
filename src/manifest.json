@@ -7,6 +7,12 @@
   "transformPx": false,
   "vueVersion": "3",
   "app-plus": {
+    "darkmode": true,
+    "themeLocation": "theme.json",
+    "distribute": {
+      "android": { "defaultNightMode": "auto" },
+      "ios": { "UIUserInterfaceStyle": "Automatic" }
+    },
     "usingComponents": true,
     "nvueStyleCompiler": "uni-app",
     "modules": {

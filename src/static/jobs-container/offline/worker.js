@@ -1,11 +1,11 @@
 const scope = self.registration.scope;
 const cacheName = 'jobs-uni-container-offline-v1:' + scope;
-const resources = ['index.html', 'note.txt'].map(path => new URL(path, scope).href);
+const resources = ['index.html', 'note.txt', '../theme.js'].map(path => new URL(path, scope).href);
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    await cache.addAll(resources);
+    await cache.addAll(resources.map(url => new Request(url, { cache: 'reload' })));
     await self.skipWaiting();
   })());
 });

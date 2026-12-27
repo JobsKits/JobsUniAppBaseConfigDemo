@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { tr } from '@jobs-uni/shell';
 import type { CatalogEntry } from '@jobs-uni/catalog';
 import BarcodeDemo from './src/Sections/utilities/BarcodeDemo.vue';
 import BusinessLab from './src/Sections/shared/BusinessLab.vue';
@@ -39,7 +40,7 @@ const kind = computed(() => supportsDemo(props.entry.id) ? demoRoutes[props.entr
   <MoreControls v-else-if="kind === 'moreControls'" :key="entry.id" :id="entry.id" />
   <MediaGridDemo v-else-if="kind === 'mediaGrid'" :key="entry.id" :id="entry.id" />
   <view v-else class="missing-demo">
-    <text>此 Demo 待移植</text>
+    <text>{{ tr('此 Demo 待移植') }}</text>
     <text class="source">{{ entry.swiftType || entry.id }}</text>
   </view>
 </template>

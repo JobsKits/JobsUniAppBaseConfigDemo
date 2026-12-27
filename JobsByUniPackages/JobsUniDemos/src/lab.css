@@ -45,7 +45,7 @@
 }
 .lab button.danger {
   background: var(--danger, #b82432);
-  color: #fff;
+  color: var(--danger-text, #fff);
 }
 .lab button[disabled] {
   opacity: .6;

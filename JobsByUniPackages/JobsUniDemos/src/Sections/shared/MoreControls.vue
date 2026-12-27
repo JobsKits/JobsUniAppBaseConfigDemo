@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { darkColors, lightColors, scheme } from '@jobs-uni/shell';
+import { bt } from './business';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import DirectionalPush from './DirectionalPush.vue';
 import MoreGestureControls from './MoreGestureControls.vue';
@@ -19,42 +21,38 @@ const orientation = computed(() => orientations[rotation.value] ?? orientations[
 const windowWidth = ref(0);
 const pixelRatio = ref(1);
 const systemDirection = ref<'rtl' | 'ltr'>('ltr');
-const systemAppearance = ref<'dark' | 'light'>('light');
 const gamut = ref('');
-const demoAppearance = ref<'system' | 'dark' | 'light'>('system');
+const demoAppearance = ref<'app' | 'dark' | 'light'>('app');
 const demoSize = ref<'system' | 'compact' | 'regular'>('system');
 const demoRTL = ref<boolean>();
 const fontSizes = [15, 18, 22, 28];
 const fontSizeIndex = ref(1);
 const wide = computed(() => demoSize.value === 'system' ? windowWidth.value >= 600 : demoSize.value === 'regular');
-const dark = computed(() => (demoAppearance.value === 'system' ? systemAppearance.value : demoAppearance.value) === 'dark');
+const dark = computed(() => (demoAppearance.value === 'app' ? scheme.value : demoAppearance.value) === 'dark');
+// 只覆盖示例卡片，模拟外观不写入全局偏好。
+const traitStyle = computed(() => ({
+  ...(dark.value ? darkColors : lightColors),
+  fontSize: fontSizes[fontSizeIndex.value] + 'px',
+}));
 const rtl = computed(() => demoRTL.value ?? systemDirection.value === 'rtl');
-let mediaTheme: MediaQueryList | undefined;
 let mediaGamut: MediaQueryList | undefined;
 
 function updateSystemTraits() {
   const view = uni.getWindowInfo();
   windowWidth.value = view.windowWidth;
   pixelRatio.value = view.pixelRatio;
-  const appearance = uni.getAppBaseInfo?.()?.theme;
-  systemAppearance.value = appearance === 'dark' ? 'dark' : 'light';
   let language = uni.getLocale?.() || '';
   // #ifdef H5
-  systemAppearance.value = mediaTheme?.matches ? 'dark' : 'light';
   gamut.value = mediaGamut?.matches ? 'P3' : 'sRGB';
   language = window.navigator.language;
   // #endif
   systemDirection.value = /^(ar|fa|he|ur)(-|_|$)/i.test(language) ? 'rtl' : 'ltr';
 }
 
-function themeChange(event: { theme: string }) {
-  systemAppearance.value = event.theme === 'dark' ? 'dark' : 'light';
-}
-
 function cycleAppearance() {
-  if (demoAppearance.value === 'system') demoAppearance.value = 'light';
+  if (demoAppearance.value === 'app') demoAppearance.value = 'light';
   else if (demoAppearance.value === 'light') demoAppearance.value = 'dark';
-  else demoAppearance.value = 'system';
+  else demoAppearance.value = 'app';
 }
 
 function cycleSize() {
@@ -64,7 +62,7 @@ function cycleSize() {
 }
 
 function resetTraits() {
-  demoAppearance.value = 'system';
+  demoAppearance.value = 'app';
   demoSize.value = 'system';
   demoRTL.value = undefined;
   fontSizeIndex.value = 1;
@@ -73,26 +71,21 @@ function resetTraits() {
 onMounted(() => {
   if (props.id !== 'TraitChangeDemoVC') return;
   // #ifdef H5
-  mediaTheme = window.matchMedia('(prefers-color-scheme: dark)');
   mediaGamut = window.matchMedia('(color-gamut: p3)');
-  mediaTheme.addEventListener('change', updateSystemTraits);
   mediaGamut.addEventListener('change', updateSystemTraits);
   window.addEventListener('languagechange', updateSystemTraits);
   // #endif
   updateSystemTraits();
   uni.onWindowResize?.(updateSystemTraits);
-  uni.onThemeChange?.(themeChange);
 });
 
 onUnmounted(() => {
   if (props.id !== 'TraitChangeDemoVC') return;
   // #ifdef H5
-  mediaTheme?.removeEventListener('change', updateSystemTraits);
   mediaGamut?.removeEventListener('change', updateSystemTraits);
   window.removeEventListener('languagechange', updateSystemTraits);
   // #endif
   uni.offWindowResize?.(updateSystemTraits);
-  uni.offThemeChange?.(themeChange);
 });
 
 const layouts = [
@@ -121,35 +114,35 @@ function navAction(action: string) {
 
   <view v-else class="lab">
     <template v-if="id === 'JobsLabelRotationDemoVC'">
-      <input v-model="rotationText" maxlength="36" placeholder="输入的内容" aria-label="旋转文字" />
+      <input v-model="rotationText" maxlength="36" :placeholder="bt('输入的内容')" :aria-label="bt('旋转文字')" />
       <view class="lab-row">
         <button v-for="(option, index) in orientations" :key="option.title" :class="{ secondary: index !== rotation }"
-          :aria-pressed="index === rotation" @tap="rotation = index">{{ option.title }}</button>
+          :aria-pressed="index === rotation" @tap="rotation = index">{{ bt(option.title) }}</button>
       </view>
       <view class="lab-card rotation-stage">
         <text class="rotate-label" :style="{ transform: 'rotate(' + orientation?.angle + 'deg)' }">
-          {{ rotationText || '输入的内容' }}
+          {{ rotationText || bt('输入的内容') }}
         </text>
       </view>
-      <text class="lab-caption" aria-live="polite">文字方向 · {{ orientation?.title }}</text>
+      <text class="lab-caption" aria-live="polite">{{ bt('文字方向') }} · {{ bt(orientation?.title ?? '') }}</text>
     </template>
 
     <template v-else-if="id === 'TraitChangeDemoVC'">
-      <view class="lab-card trait-card" :class="{ dark, wide, rtl }" :style="{ '--demo-font': fontSizes[fontSizeIndex] + 'px' }">
-        <view class="trait-swatch">{{ dark ? '深色外观' : '浅色外观' }}</view>
+      <view class="lab-card trait-card" :class="{ dark, wide, rtl }" :style="traitStyle">
+        <view class="trait-swatch">{{ bt(dark ? '深色外观' : '浅色外观') }}</view>
         <view class="trait-layout">
-          <view class="trait-box">布局 · {{ wide ? '常规' : '紧凑' }}<text>{{ windowWidth }} px · {{ rtl ? 'RTL' : 'LTR' }}</text></view>
-          <view class="trait-box">动态文字 <text>{{ fontSizes[fontSizeIndex] }} px · {{ pixelRatio }}×{{ gamut ? ' · ' + gamut : '' }}</text></view>
+          <view class="trait-box">{{ bt('布局') }} · {{ bt(wide ? '常规' : '紧凑') }}<text>{{ windowWidth }} px · {{ rtl ? 'RTL' : 'LTR' }}</text></view>
+          <view class="trait-box">{{ bt('动态文字') }} <text>{{ fontSizes[fontSizeIndex] }} px · {{ pixelRatio }}×{{ gamut ? ' · ' + gamut : '' }}</text></view>
         </view>
       </view>
       <view class="lab-row">
-        <button class="secondary" @tap="cycleAppearance">外观 · {{ demoAppearance === 'system' ? '跟随系统' : dark ? '深色' : '浅色' }}</button>
-        <button class="secondary" @tap="cycleSize">宽度 · {{ demoSize === 'system' ? '跟随窗口' : wide ? '常规' : '紧凑' }}</button>
+        <button class="secondary" @tap="cycleAppearance">{{ bt('外观') }} · {{ bt(demoAppearance === 'app' ? '跟随应用' : dark ? '深色' : '浅色') }}</button>
+        <button class="secondary" @tap="cycleSize">{{ bt('宽度') }} · {{ bt(demoSize === 'system' ? '跟随窗口' : wide ? '常规' : '紧凑') }}</button>
       </view>
       <view class="lab-row">
-        <button class="secondary" @tap="fontSizeIndex = (fontSizeIndex + 1) % fontSizes.length">切换字号</button>
-        <button class="secondary" @tap="demoRTL = !rtl">切换方向</button>
-        <button class="secondary" @tap="resetTraits">恢复默认</button>
+        <button class="secondary" @tap="fontSizeIndex = (fontSizeIndex + 1) % fontSizes.length">{{ bt('切换字号') }}</button>
+        <button class="secondary" @tap="demoRTL = !rtl">{{ bt('切换方向') }}</button>
+        <button class="secondary" @tap="resetTraits">{{ bt('恢复默认') }}</button>
       </view>
     </template>
 
@@ -158,35 +151,35 @@ function navAction(action: string) {
         <view class="layout-stage" :class="[layout.key, { active: layoutFlags[layout.key] }]">
           <view class="layout-marker" />
         </view>
-        <button class="secondary" :aria-pressed="layoutFlags[layout.key]" @tap="layoutFlags[layout.key] = !layoutFlags[layout.key]">{{ layout.name }}</button>
+        <button class="secondary" :aria-pressed="layoutFlags[layout.key]" @tap="layoutFlags[layout.key] = !layoutFlags[layout.key]">{{ bt(layout.name) }}</button>
       </view>
     </template>
 
     <template v-else>
       <view class="lab-card nav-example">
         <view class="nav-strip">
-          <button class="secondary" aria-label="返回" @tap="navAction('已点返回按钮')">‹</button>
+          <button class="secondary" :aria-label="bt('返回')" @tap="navAction('已点返回按钮')">‹</button>
           <view class="nav-title">
             <view v-if="richTitle">
-              <text class="nav-accent">合理</text><text>布局 · </text><text class="nav-highlight">富文本</text>
+              <text class="nav-accent">{{ bt('合理') }}</text><text>{{ bt('布局') }} · </text><text class="nav-highlight">{{ bt('富文本') }}</text>
             </view>
-            <text v-else>系统导航栏 Demo</text>
+            <text v-else>{{ bt('系统导航栏 Demo') }}</text>
             <view v-if="twoLineTitle" class="nav-subtitle">
-              <text v-if="richTitle" class="nav-accent">Jobs · </text><text>双行标题</text>
+              <text v-if="richTitle" class="nav-accent">Jobs · </text><text>{{ bt('双行标题') }}</text>
             </view>
           </view>
-          <button class="secondary" aria-label="导航操作" :aria-expanded="menuVisible" @tap="menuVisible = !menuVisible">⋯</button>
+          <button class="secondary" :aria-label="bt('导航操作')" :aria-expanded="menuVisible" @tap="menuVisible = !menuVisible">⋯</button>
         </view>
         <view v-if="menuVisible" class="lab-row nav-menu">
-          <button class="secondary" @tap="navAction('已点通知')">通知</button>
+          <button class="secondary" @tap="navAction('已点通知')">{{ bt('通知') }}</button>
           <button class="secondary" @tap="navAction('已点 hi')">hi</button>
         </view>
       </view>
       <view class="lab-row">
         <button v-for="(option, index) in titleModes" :key="option" :class="{ secondary: index !== titleMode }"
-          :aria-pressed="index === titleMode" @tap="titleMode = index">{{ option }}</button>
+          :aria-pressed="index === titleMode" @tap="titleMode = index">{{ bt(option) }}</button>
       </view>
-      <text v-if="navFeedback" class="lab-caption" aria-live="polite">{{ navFeedback }}</text>
+      <text v-if="navFeedback" class="lab-caption" aria-live="polite">{{ bt(navFeedback) }}</text>
     </template>
   </view>
 </template>
@@ -195,22 +188,21 @@ function navAction(action: string) {
 <style scoped>
 .rotation-stage { display: flex; min-height: 226px; align-items: center; justify-content: center; overflow: hidden; }
 .rotate-label { display: block; max-width: 204px; max-height: 142px; overflow: hidden; overflow-wrap: anywhere; color: var(--accent); text-align: center; font-size: 19px; font-weight: 650; transition: transform .24s ease-out; }
-.trait-card { --trait-bg: #e9edf8; --trait-text: #152438; --trait-surface: #fafbff; display: flex; flex-direction: column; gap: 12px; background: var(--trait-bg); color: var(--trait-text); font-size: var(--demo-font); }
-.trait-card.dark { --trait-bg: #1d2436; --trait-text: #f4f7ff; --trait-surface: #293650; }
+.trait-card { display: flex; flex-direction: column; gap: 12px; color: var(--text); }
 .trait-card.rtl { direction: rtl; }
 .trait-swatch { padding: 22px 14px; border-radius: 11px; color: #fff; font-weight: 650; background: linear-gradient(95deg,#2258ac,#6544a6); }
 .trait-card.dark .trait-swatch { background: linear-gradient(95deg,#0d3972,#4a2675); }
 .trait-layout { display: flex; flex-direction: column; gap: 8px; }
 .trait-card.wide .trait-layout { flex-direction: row; }
-.trait-box { flex: 1; min-width: 0; padding: 12px; border-radius: 9px; background: var(--trait-surface); overflow-wrap: anywhere; }
+.trait-box { flex: 1; min-width: 0; padding: 12px; border-radius: 9px; background: var(--raised); overflow-wrap: anywhere; }
 .trait-box text { display: block; margin-top: 5px; font-size: .75em; }
 .layout-card { display: flex; flex-direction: column; gap: 8px; }
 .layout-stage { position: relative; height: 68px; overflow: hidden; border-radius: 9px; background: var(--bg); }
 .layout-marker { position: absolute; width: 44px; height: 32px; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 9px; background: var(--accent); transition: width .36s, height .36s, left .36s, transform .36s; }
 .layout-stage.position.active .layout-marker { left: 77%; }
-.layout-stage.size .layout-marker { width: 58px; height: 28px; background: #00857e; }
+.layout-stage.size .layout-marker { width: 58px; height: 28px; background: var(--success); }
 .layout-stage.size.active .layout-marker { width: 126px; height: 48px; }
-.layout-stage.alignment .layout-marker { width: 104px; left: 9px; transform: translate(0, -50%); background: #6254c7; }
+.layout-stage.alignment .layout-marker { width: 104px; left: 9px; transform: translate(0, -50%); background: var(--danger); }
 .layout-stage.alignment.active .layout-marker { left: calc(100% - 113px); }
 .nav-example { padding: 9px; }
 .nav-strip { display: flex; align-items: center; gap: 6px; min-height: 60px; border-radius: 10px; background: var(--bg); }

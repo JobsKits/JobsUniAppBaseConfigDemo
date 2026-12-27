@@ -12,7 +12,7 @@
 
 ## 一、<span id="details">示例与源码</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-本组实现或页面文件有 [ToolsLab.vue](<ToolsLab.vue>)、[BarcodeDemo.vue](<BarcodeDemo.vue>)、[textArchive.ts](<textArchive.ts>)。
+本组实现或页面文件有 [ToolsLab.vue](<ToolsLab.vue>)、[BarcodeDemo.vue](<BarcodeDemo.vue>)、[文本压缩](../../../../JobsUniTextArchive/README.md)、[条码编码](../../../../JobsUniBarcode/README.md)和[输入校验](../../../../JobsUniValidation/README.md)。
 | 应用内入口 | 路由 ID | 源码或分派 |
 | --- | --- | --- |
 | 🪲 JobsDebugPanel 调试面板与环境切换 | `JobsDebugPanelDemoVC` | 由本平台演示入口分派，支持状态以入口为准 |

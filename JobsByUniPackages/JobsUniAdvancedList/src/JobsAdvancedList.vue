@@ -222,7 +222,7 @@ function runAction(action: JobsListAction) {
   line-height: 1;
 }
 .advanced-list-body button::after { border: 0; }
-.advanced-list-body button.advanced-delete { color: #fff; background: #b3261e; }
+.advanced-list-body button.advanced-delete { color: var(--danger-text, #fff); background: var(--danger, #b3261e); }
 .advanced-list-body button.advanced-delete:disabled { opacity: .55; }
 .advanced-list-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .advanced-list-cells {

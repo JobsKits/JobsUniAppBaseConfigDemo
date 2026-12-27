@@ -1,4 +1,4 @@
-import type { DatabaseBackend, DatabaseRecord } from './DatabaseTypes';
+import { checkedDatabase, type DatabaseBackend, type DatabaseRecord } from './DatabaseTypes';
 
 const name = 'jobsUniAppSQLite';
 const path = '_doc/jobs-uni-database.db';
@@ -42,7 +42,7 @@ export function createAppSQLiteDatabase(sqlite: PlusSqlite): DatabaseBackend {
     return pending;
   }
 
-  return {
+  return checkedDatabase({
     list(minimumAge) {
       const condition = minimumAge === undefined ? '' : ' WHERE age >= ' + minimumAge;
       return withDatabase(() => select<DatabaseRecord>(
@@ -67,5 +67,5 @@ export function createAppSQLiteDatabase(sqlite: PlusSqlite): DatabaseBackend {
     clear() {
       return withDatabase(() => execute(['DELETE FROM people']));
     },
-  };
+  });
 }

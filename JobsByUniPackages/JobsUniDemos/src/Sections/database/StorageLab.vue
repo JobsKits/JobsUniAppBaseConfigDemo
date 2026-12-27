@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { labText as t } from '../labText';
 import { legacyStorageDemoIds } from '@jobs-uni/catalog';
-import { tr } from '@jobs-uni/shell';
-import { onMounted, ref } from 'vue';
-import { createAppSQLiteDatabase } from './AppSQLiteDatabase';
-import type { DatabaseBackend, DatabaseRecord } from './DatabaseTypes';
-import { createIndexedDatabase } from './IndexedDatabase';
-import { createUniStorageDatabase } from '../../UniStorageDatabase';
+import { computed, onMounted, ref } from 'vue';
+import {
+  createAppSQLiteDatabase,
+  createIndexedDatabase,
+  createUniStorageDatabase,
+  type DatabaseBackend,
+  type DatabaseRecord,
+} from '@jobs-uni/storage';
 
 const props = defineProps<{ id: string }>();
 
@@ -47,7 +50,9 @@ const age = ref('');
 const minimum = ref('');
 const activeMinimum = ref<number>();
 const selected = ref('');
-const message = ref('');
+type Feedback = () => string;
+const feedback = ref<Feedback>(() => '');
+const message = computed(() => feedback.value());
 const busy = ref(false);
 
 function parseAge(value: string) {
@@ -63,7 +68,7 @@ async function run(operation: string, work: (backend: DatabaseBackend) => Promis
     await work(database);
   } catch (error) {
     const detail = error instanceof Error ? error.message : '';
-    message.value = operation + '失败。' + detail;
+    feedback.value = () => [t(operation), t('操作失败'), t(detail)].filter(Boolean).join(' · ');
   } finally {
     busy.value = false;
   }
@@ -78,21 +83,21 @@ async function showResults(backend: DatabaseBackend, threshold?: number) {
 function query(filtered = false) {
   const threshold = filtered ? parseAge(minimum.value) : undefined;
   if (filtered && threshold === undefined) {
-    message.value = '请输入 0 到 150 之间的年龄下限。';
+    feedback.value = () => t('请输入 0 到 150 之间的年龄下限。');
     return;
   }
   return run('查询', async backend => {
     await showResults(backend, threshold);
-    message.value = '查到 ' + rows.value.length + ' 条记录';
+    feedback.value = () => t('查到 {0} 条记录', rows.value.length);
   });
 }
 
-async function refreshAfterWrite(backend: DatabaseBackend, feedback: string) {
+async function refreshAfterWrite(backend: DatabaseBackend, result: Feedback) {
   try {
     await showResults(backend, activeMinimum.value);
-    message.value = feedback;
+    feedback.value = result;
   } catch {
-    message.value = feedback + '，结果暂未刷新。请重新查询。';
+    feedback.value = () => result() + ' · ' + t('结果暂未刷新。请重新查询。');
   }
 }
 
@@ -100,7 +105,7 @@ function change(update: boolean) {
   const person = name.value.trim();
   const years = parseAge(age.value);
   if (!person || person.includes('\0') || years === undefined) {
-    message.value = '请输入姓名和 0 到 150 之间的整数年龄。';
+    feedback.value = () => t('请输入姓名和 0 到 150 之间的整数年龄。');
     return;
   }
   if (update && !selected.value) return;
@@ -112,7 +117,7 @@ function change(update: boolean) {
     };
     if (update) await backend.update(record);
     else await backend.insert(record);
-    await refreshAfterWrite(backend, update ? '已修改 ' + person : '已写入 ' + person);
+    await refreshAfterWrite(backend, () => t(update ? '已修改 {0}' : '已写入 {0}', person));
   });
 }
 
@@ -125,8 +130,10 @@ function clearForm() {
 function confirmRemoval(all: boolean, visibleName: string) {
   return new Promise<boolean>((resolve, reject) => {
     uni.showModal({
-      title: all ? '清空所有记录？' : '删除选中记录？',
-      content: all ? '只会清空此 Demo 的记录，包括当前筛选未显示的条目。' : visibleName,
+      title: t(all ? '清空所有记录？' : '删除选中记录？'),
+      cancelText: t('取消'),
+      confirmText: t('确定'),
+      content: all ? t('只会清空此 Demo 的记录，包括当前筛选未显示的条目。') : visibleName,
       success: result => resolve(result.confirm),
       fail: reject,
     });
@@ -142,7 +149,7 @@ function remove(all: boolean) {
     if (all) await backend.clear();
     else await backend.remove(id);
     clearForm();
-    await refreshAfterWrite(backend, all ? '已清空' : '已删除');
+    await refreshAfterWrite(backend, () => t(all ? '已清空' : '已删除'));
   });
 }
 
@@ -157,37 +164,37 @@ onMounted(() => query());
 
 <template>
   <view class="lab storage-lab">
-    <text class="lab-caption database-description">{{ description }}</text>
+    <text class="lab-caption database-description">{{ t(description) }}</text>
     <view v-if="!database" class="lab-card database-unavailable">
-      <text class="lab-headline">当前平台不可运行</text>
-      <text class="lab-caption">{{ unavailable }}</text>
+      <text class="lab-headline">{{ t('当前平台不可运行') }}</text>
+      <text class="lab-caption">{{ t(unavailable) }}</text>
     </view>
     <template v-else>
       <view class="database-fields">
-        <input v-model="name" :disabled="busy" aria-label="姓名" placeholder="输入姓名" />
-        <input v-model="age" :disabled="busy" type="number" aria-label="年龄" placeholder="输入年龄" />
+        <input v-model="name" :disabled="busy" :aria-label="t('姓名')" :placeholder="t('输入姓名')" />
+        <input v-model="age" :disabled="busy" type="number" :aria-label="t('年龄')" :placeholder="t('输入年龄')" />
       </view>
       <view class="storage-actions">
-        <button :disabled="busy" @tap="change(false)">新增</button>
-        <button class="secondary" :disabled="busy || !selected" @tap="change(true)">修改选中项</button>
-        <button class="danger" :disabled="busy || !selected" @tap="remove(false)">删除选中项</button>
-        <button class="secondary" :disabled="busy" @tap="clearForm">{{ tr('清空输入') }}</button>
+        <button :disabled="busy" @tap="change(false)">{{ t('新增') }}</button>
+        <button class="secondary" :disabled="busy || !selected" @tap="change(true)">{{ t('修改选中项') }}</button>
+        <button class="danger" :disabled="busy || !selected" @tap="remove(false)">{{ t('删除选中项') }}</button>
+        <button class="secondary" :disabled="busy" @tap="clearForm">{{ t('清空输入') }}</button>
       </view>
       <view class="database-query">
-        <input v-model="minimum" :disabled="busy" type="number" aria-label="年龄下限" placeholder="年龄下限（含）" />
-        <button class="secondary" :disabled="busy" @tap="query(true)">按年龄筛选</button>
+        <input v-model="minimum" :disabled="busy" type="number" :aria-label="t('年龄下限（含）')" :placeholder="t('年龄下限（含）')" />
+        <button class="secondary" :disabled="busy" @tap="query(true)">{{ t('按年龄筛选') }}</button>
       </view>
       <view class="storage-actions">
-        <button class="secondary" :disabled="busy" @tap="query()">查询全部</button>
-        <button class="danger" :disabled="busy || (!rows.length && activeMinimum === undefined)" @tap="remove(true)">清空全部</button>
+        <button class="secondary" :disabled="busy" @tap="query()">{{ t('查询全部') }}</button>
+        <button class="danger" :disabled="busy || (!rows.length && activeMinimum === undefined)" @tap="remove(true)">{{ t('清空全部') }}</button>
       </view>
       <view class="lab-card storage-results">
-        <text class="lab-headline">{{ rows.length ? rows.length + ' 条记录' : tr('暂无数据') }}</text>
+        <text class="lab-headline">{{ rows.length ? t('{0} 条记录', rows.length) : t('暂无数据') }}</text>
         <button v-for="item in rows" :key="item.id" class="record" :class="{ selected: selected === item.id }"
           :disabled="busy" :aria-pressed="selected === item.id" @tap="select(item)">
           <text>{{ item.name }} · {{ item.age }}</text>
         </button>
-        <text v-if="busy || message" class="lab-caption" aria-live="polite">{{ busy ? '处理中…' : message }}</text>
+        <text v-if="busy || message" class="lab-caption" aria-live="polite">{{ busy ? t('处理中…') : message }}</text>
       </view>
     </template>
   </view>

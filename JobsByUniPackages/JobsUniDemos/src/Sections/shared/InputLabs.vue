@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, onMounted, ref } from 'vue';
+import { shellStyle } from '@jobs-uni/shell';
+import { bt } from './business';
+import { computed, getCurrentInstance, onMounted, ref, watch } from 'vue';
 
 const props = defineProps<{ id: string }>();
 type Point = { x: number; y: number };
@@ -16,7 +18,7 @@ const history = ref<string[]>([]);
 const topics = ['手势解锁', '倒计时按钮', 'JobsNetworking', '数据库', '白天与黑夜', 'JobsSwiftTimer', '系统剪贴板'];
 const results = computed(() => {
   const key = search.value.trim().toLocaleLowerCase();
-  return key ? topics.filter(topic => topic.toLocaleLowerCase().includes(key)) : [];
+  return key ? topics.filter(topic => bt(topic).toLocaleLowerCase().includes(key) || topic.toLocaleLowerCase().includes(key)) : [];
 });
 let current: Stroke | undefined;
 let box: { left: number; top: number } | undefined;
@@ -46,7 +48,7 @@ function point(event: unknown): Point | undefined {
 function paint() {
   if (!instance?.proxy) return;
   const canvas = uni.createCanvasContext('jobs-uni-paper', instance.proxy);
-  canvas.setStrokeStyle('#145DAF');
+  canvas.setStrokeStyle(shellStyle.value['--accent']);
   canvas.setLineWidth(3);
   canvas.setLineCap('round');
   canvas.setLineJoin('round');
@@ -65,6 +67,10 @@ function paint() {
   }
   canvas.draw();
 }
+
+watch(shellStyle, () => {
+  if (props.id === 'JobsHandwritingDemoVC' && strokes.value.length) paint();
+});
 
 function begin(event: unknown) {
   const head = point(event);
@@ -135,36 +141,36 @@ onMounted(() => {
       <canvas id="jobs-uni-paper" canvas-id="jobs-uni-paper" class="drawing-paper" :style="{ height: padHeight + 'px' }"
         @touchstart.stop.prevent="begin" @touchmove.stop.prevent="move" @touchend="end" @touchcancel="end" />
       <view class="lab-row">
-        <button :disabled="!strokes.length" @tap="save">保存笔迹</button>
-        <button class="secondary" :disabled="!strokes.length" @tap="clear">清空画布</button>
+        <button :disabled="!strokes.length" @tap="save">{{ bt('保存笔迹') }}</button>
+        <button class="secondary" :disabled="!strokes.length" @tap="clear">{{ bt('清空画布') }}</button>
       </view>
     </template>
     <template v-else>
-      <input v-model="search" placeholder="输入关键词搜索" confirm-type="search" @confirm="addHistory()" />
+      <input v-model="search" :placeholder="bt('输入关键词搜索')" confirm-type="search" @confirm="addHistory()" />
       <view class="lab-row">
-        <button @tap="addHistory()">搜索</button>
-        <button class="secondary" @tap="search = ''">清空输入</button>
+        <button @tap="addHistory()">{{ bt('搜索') }}</button>
+        <button class="secondary" @tap="search = ''">{{ bt('清空输入') }}</button>
       </view>
       <view v-if="search.trim()" class="lab-card">
-        <text v-if="!results.length" class="lab-caption">没有搜索结果</text>
-        <view v-for="item in results" :key="item" class="search-row" @tap="addHistory()">{{ item }}</view>
+        <text v-if="!results.length" class="lab-caption">{{ bt('没有搜索结果') }}</text>
+        <view v-for="item in results" :key="item" class="search-row" @tap="addHistory()">{{ bt(item) }}</view>
       </view>
       <view v-else class="lab-card">
-        <view class="lab-row"><text>搜索历史</text><button class="secondary" @tap="clearHistory">清空历史</button></view>
+        <view class="lab-row"><text>{{ bt('搜索历史') }}</text><button class="secondary" @tap="clearHistory">{{ bt('清空历史') }}</button></view>
         <view v-for="item in history" :key="item" class="search-row">
           <text class="keyword" @tap="addHistory(item)">{{ item }}</text>
-          <button class="danger" @tap="removeHistory(item)">删除</button>
+          <button class="danger" @tap="removeHistory(item)">{{ bt('删除') }}</button>
         </view>
-        <text v-if="!history.length" class="lab-caption">暂无记录</text>
+        <text v-if="!history.length" class="lab-caption">{{ bt('暂无记录') }}</text>
       </view>
     </template>
-    <text v-if="feedback" class="lab-caption">{{ feedback }}</text>
+    <text v-if="feedback" class="lab-caption">{{ bt(feedback) }}</text>
   </view>
 </template>
 
 <style src="../../lab.css"></style>
 <style scoped>
-.drawing-paper { width: 100%; background: #e8f1ff; border: 1px solid var(--border, #dadde4); border-radius: 12px; touch-action: none; }
+.drawing-paper { width: 100%; background: var(--surface, #e8f1ff); border: 1px solid var(--border, #dadde4); border-radius: 12px; touch-action: none; }
 .search-row { padding: 8px 0; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--border, #dadde4); }
 .keyword { flex: 1; }
 </style>

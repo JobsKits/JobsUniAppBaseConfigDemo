@@ -29,7 +29,7 @@ const emit = defineEmits<{ choose: [source: 'gallery' | 'camera']; dismiss: [] }
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: #0000007a;
+  background: var(--overlay, #0000007a);
 }
 .source-sheet {
   width: calc(100% - 24px);
@@ -58,7 +58,7 @@ const emit = defineEmits<{ choose: [source: 'gallery' | 'camera']; dismiss: [] }
 }
 .source-action::after { border: 0; }
 .source-group .source-action + .source-action { border-top: .5px solid var(--border, #aaa); }
-.source-sheet .source-cancel { margin-top: 10px; border-radius: 16px; background: #b51f2e; color: #fff; }
+.source-sheet .source-cancel { margin-top: 10px; border-radius: 16px; background: var(--danger, #b51f2e); color: var(--danger-text, #fff); }
 .source-icon {
   position: relative;
   flex: 0 0 20px;

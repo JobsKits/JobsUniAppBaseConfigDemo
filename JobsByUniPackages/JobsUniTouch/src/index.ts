@@ -1,6 +1,7 @@
 export type Point = { x: number; y: number };
 
-export function eventPoint(event: unknown): Point | undefined {
+export function eventPoint(event: unknown, preferChanged = false): Point | undefined {
+  if (!event || typeof event !== 'object') return;
   const input = event as {
     touches?: ArrayLike<{ clientX?: number; clientY?: number; pageX?: number; pageY?: number; x?: number; y?: number }>;
     changedTouches?: ArrayLike<{ clientX?: number; clientY?: number; pageX?: number; pageY?: number; x?: number; y?: number }>;
@@ -8,10 +9,12 @@ export function eventPoint(event: unknown): Point | undefined {
     clientX?: number;
     clientY?: number;
   };
-  const touch = input.touches?.[0] ?? input.changedTouches?.[0];
+  const active = input.touches?.[0];
+  const changed = input.changedTouches?.[0];
+  const touch = preferChanged ? changed ?? active : active ?? changed;
   const x = touch?.clientX ?? touch?.pageX ?? touch?.x ?? input.clientX ?? input.detail?.x;
   const y = touch?.clientY ?? touch?.pageY ?? touch?.y ?? input.clientY ?? input.detail?.y;
-  if (typeof x === 'number' && typeof y === 'number') return { x, y };
+  if (typeof x === 'number' && typeof y === 'number' && Number.isFinite(x) && Number.isFinite(y)) return { x, y };
 }
 
 export function clamp(value: number, min: number, max: number) {

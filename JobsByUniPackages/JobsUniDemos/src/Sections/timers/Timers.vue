@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { shellStyle } from '@jobs-uni/shell';
+import { bt } from '../shared/business';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 const props = defineProps<{ id: string }>();
@@ -12,8 +14,16 @@ const mode = computed(() => {
 
 const from = ref('7');
 const until = ref('0');
-const prefix = ref('倒计时');
-const suffix = ref('秒后再次发送验证码');
+function editableLabel(key: string) {
+  const custom = ref<string>();
+  return computed({
+    get: () => custom.value ?? bt(key),
+    set: (value: string) => { custom.value = value; },
+  });
+}
+
+const prefix = editableLabel('倒计时');
+const suffix = editableLabel('秒后再次发送验证码');
 const state = ref<'ready' | 'running' | 'completed' | 'paused'>('ready');
 const now = ref(Date.now());
 const duration = ref(0);
@@ -39,7 +49,7 @@ const format = (seconds: number) => {
 };
 const status = computed(() => {
   if (state.value === 'running') return `${prefix.value} ${current.value} ${suffix.value}`;
-  return state.value === 'completed' ? '重新发送验证码' : '开始倒计时';
+  return bt(state.value === 'completed' ? '重新发送验证码' : '开始倒计时');
 });
 
 function tick() {
@@ -109,33 +119,34 @@ onUnmounted(() => { clearInterval(repeat); clearTimeout(delayed); });
 <template>
   <view class="lab timer" :class="{ 'countdown-lab': mode === 'countdown', 'native-timer-layout': id === 'TimerDemoVC' }">
     <template v-if="mode === 'countdown'">
-      <text class="countdown-intro">设置只在当前页面有效。倒计时期间无法重复点击。</text>
+      <text class="countdown-intro">{{ bt('设置只在当前页面有效。倒计时期间无法重复点击。') }}</text>
       <view class="countdown-settings">
         <view class="form-label">
-          <text>前缀</text>
-          <input v-model="prefix" aria-label="前缀" :disabled="state === 'running'" placeholder="倒计时" />
+          <text>{{ bt('前缀') }}</text>
+          <input v-model="prefix" :aria-label="bt('前缀')" :disabled="state === 'running'" :placeholder="bt('倒计时')" />
         </view>
         <view class="form-label">
-          <text>后缀</text>
-          <input v-model="suffix" aria-label="后缀" :disabled="state === 'running'" placeholder="秒后再次发送验证码" />
+          <text>{{ bt('后缀') }}</text>
+          <input v-model="suffix" :aria-label="bt('后缀')" :disabled="state === 'running'" :placeholder="bt('秒后再次发送验证码')" />
         </view>
         <view class="countdown-seconds">
-          <text>起始秒数</text>
-          <input v-model="from" type="number" aria-label="起始秒数" :disabled="state === 'running'" />
+          <text>{{ bt('起始秒数') }}</text>
+          <input v-model="from" type="number" :aria-label="bt('起始秒数')" :disabled="state === 'running'" />
         </view>
         <view class="countdown-seconds">
-          <text>结束秒数</text>
-          <input v-model="until" type="number" aria-label="结束秒数" :disabled="state === 'running'" />
+          <text>{{ bt('结束秒数') }}</text>
+          <input v-model="until" type="number" :aria-label="bt('结束秒数')" :disabled="state === 'running'" />
         </view>
       </view>
-      <text v-if="error" class="lab-caption lab-error">{{ error }}</text>
+      <text v-if="error" class="lab-caption lab-error">{{ bt(error) }}</text>
       <button id="jobs-uni-countdown" :disabled="state === 'running'" @tap="startCountdown">{{ status }}</button>
-      <progress v-if="id === 'JobsCountdownLayerDemoVC'" :percent="Math.max(0, 100 - Math.abs(current - finishCount) * 100 / Math.max(1, Math.abs(startCount - finishCount)))" stroke-width="6" />
+      <progress v-if="id === 'JobsCountdownLayerDemoVC'" :percent="Math.max(0, 100 - Math.abs(current - finishCount) * 100 / Math.max(1, Math.abs(startCount - finishCount)))" stroke-width="6"
+        :active-color="shellStyle['--accent']" :background-color="shellStyle['--control-track']" />
     </template>
     <template v-else-if="mode === 'clock'">
       <view class="lab-card dial">
         <text>{{ format(new Date(now).getHours() * 3600 + new Date(now).getMinutes() * 60 + new Date(now).getSeconds()) }}</text>
-        <text class="lab-caption">当前本地时间</text>
+        <text class="lab-caption">{{ bt('当前本地时间') }}</text>
       </view>
       <view v-if="id === 'JobsImageRotationDemoVC'" class="lab-row">
         <view class="clock-hand" :style="{ transform: 'rotate(' + now / 6000 * 360 % 360 + 'deg)' }">↑</view>
@@ -145,26 +156,28 @@ onUnmounted(() => { clearInterval(repeat); clearTimeout(delayed); });
     <template v-else-if="mode === 'progress'">
       <view class="lab-card dial">
         <text>{{ step }}%</text>
-        <progress :percent="direction ? 100 - step : step" stroke-width="9" activeColor="#0069d9" />
+        <progress :percent="direction ? 100 - step : step" stroke-width="9"
+          :active-color="shellStyle['--accent']" :background-color="shellStyle['--control-track']" />
       </view>
-      <slider :value="step" :show-value="true" @change="setProgress" />
-      <button class="secondary" @tap="direction = !direction">方向 {{ direction ? '反向' : '正向' }}</button>
+      <slider :value="step" :show-value="true" :active-color="shellStyle['--accent']" :background-color="shellStyle['--control-track']" :block-color="shellStyle['--accent']"
+        @change="setProgress" />
+      <button class="secondary" @tap="direction = !direction">{{ bt('方向') }} {{ bt(direction ? '反向' : '正向') }}</button>
     </template>
     <template v-else-if="mode === 'worker'">
-      <input :value="input" placeholder="输入后观察节流、防抖" @input="workerEvent" />
+      <input :value="input" :placeholder="bt('输入后观察节流、防抖')" @input="workerEvent" />
       <view class="lab-card">
-        <text class="lab-headline">输入 {{ immediate }} 次 · 节流触发 {{ throttled }} 次</text>
-        <text class="lab-output">最后一次防抖输出 {{ debounced }}</text>
+        <text class="lab-headline">{{ bt('输入 %d 次 · 节流触发 %d 次', immediate, throttled) }}</text>
+        <text class="lab-output">{{ bt('最后一次防抖输出') }} {{ debounced }}</text>
       </view>
     </template>
     <template v-else>
       <view class="lab-card dial stopwatch">
-        <text class="lab-caption stopwatch-label">{{ state === 'running' ? '计时中' : '正计时' }}</text>
+        <text class="lab-caption stopwatch-label">{{ bt(state === 'running' ? '计时中' : '正计时') }}</text>
         <text>{{ format(duration / 1000) }}</text>
       </view>
       <view class="lab-row stopwatch-actions">
-        <button @tap="toggleStopwatch">{{ state === 'running' ? '暂停' : state === 'paused' ? '继续' : '开始' }}</button>
-        <button class="secondary" @tap="state = 'ready'; duration = 0">重置</button>
+        <button @tap="toggleStopwatch">{{ bt(state === 'running' ? '暂停' : state === 'paused' ? '继续' : '开始') }}</button>
+        <button class="secondary" @tap="state = 'ready'; duration = 0">{{ bt('重置') }}</button>
       </view>
     </template>
   </view>
@@ -172,6 +185,9 @@ onUnmounted(() => { clearInterval(repeat); clearTimeout(delayed); });
 
 <style src="../../lab.css"></style>
 <style scoped>
+/* #ifdef H5 */
+.timer :deep(.uni-slider-value) { color: var(--text); }
+/* #endif */
 .countdown-lab { padding: 22px 24px calc(24px + env(safe-area-inset-bottom)); }
 .countdown-intro { font-size: 17px; margin-bottom: 2px; }
 .countdown-settings, .form-label { display: flex; flex-direction: column; gap: 10px; }

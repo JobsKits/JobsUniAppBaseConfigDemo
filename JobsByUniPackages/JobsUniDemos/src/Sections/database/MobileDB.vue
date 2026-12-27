@@ -2,41 +2,36 @@
 // #ifdef H5
 import { onBeforeUnmount, onMounted, watch } from 'vue';
 import { locale } from '@jobs-uni/shell';
-import { loadMobileDB } from './MobileDB';
+import { loadMobileDB, mountLocalizedDatabase } from './MobileDB';
 
-let host: HTMLElement | undefined;
-let mount: Awaited<ReturnType<typeof loadMobileDB>> | undefined;
-let dispose: (() => void) | undefined;
+let view: ReturnType<typeof mountLocalizedDatabase> | undefined;
+let disposed = false;
 
-function render() {
-  if (!host || !mount) return;
-  dispose?.();
-  dispose = mount(host, 'UniApp', locale.value);
-}
 onMounted(async () => {
   const container = document.getElementById('jobs-mobile-db');
   if (!container) return;
-  host = document.createElement('div');
-  container.append(host);
   try {
-    mount = await loadMobileDB();
-    render();
+    const mount = await loadMobileDB();
+    if (!disposed) view = mountLocalizedDatabase(container, mount, locale.value);
   } catch (error) {
-    if (host) host.textContent = 'JobsMobileDB · ' + String(error);
+    if (!disposed) container.textContent = 'JobsMobileDB · ' + String(error);
   }
 });
-watch(locale, render);
+watch(locale, tag => view?.setLanguage(tag));
 onBeforeUnmount(() => {
-  dispose?.();
-  host = undefined;
+  disposed = true;
+  view?.close();
 });
+// #endif
+// #ifndef H5
+import { labText as t } from '../labText';
 // #endif
 </script>
 
 <template>
   <view id="jobs-mobile-db">
     <!-- #ifndef H5 -->
-    <text>JobsMobileDB · H5 only · WebAssembly JSPI + Web Locks + OPFS</text>
+    <text>{{ t('当前平台不可运行') }} · JobsMobileDB · H5 · WebAssembly JSPI + Web Locks + OPFS</text>
     <!-- #endif -->
   </view>
 </template>

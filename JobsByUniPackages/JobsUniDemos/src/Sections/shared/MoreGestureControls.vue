@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { bt } from './business';
 import { computed, getCurrentInstance, onMounted, onUnmounted, ref } from 'vue';
 // #ifndef MP-WEIXIN
 import likeTone from '../../more-assets/like.wav';
 // #endif
-import { clamp, containsPoint, eventPoint, type Point } from './controlTouch';
+import { clamp, containsPoint, eventPoint, type Point } from '@jobs-uni/touch';
 
 const props = defineProps<{ id: string }>();
 const instance = getCurrentInstance();
@@ -149,7 +150,7 @@ function selectShape(index: number) {
 
 function recordShapeHit() {
   hits.value += 1;
-  shapeResult.value = '命中 · ' + hits.value + ' 次';
+  shapeResult.value = '命中 · %d 次';
 }
 
 function testShape(event: unknown) {
@@ -230,59 +231,59 @@ onUnmounted(() => {
 <template>
   <view class="lab">
     <template v-if="id === 'JobsLongPressLikeDemoVC'">
-      <text class="lab-caption">轻点切换点赞状态，长按持续冒泡。</text>
+      <text class="lab-caption">{{ bt('轻点切换点赞状态，长按持续冒泡。') }}</text>
       <view class="lab-card like-stage">
         <text v-for="bubble in bubbles" :key="bubble.id" class="like-bubble" :style="{ '--drift': bubble.drift + 'px' }" aria-hidden="true">♥</text>
-        <button class="like-button" :class="{ liked, holding }" :aria-pressed="liked" :aria-label="liked ? '取消点赞' : '点赞'"
+        <button class="like-button" :class="{ liked, holding }" :aria-pressed="liked" :aria-label="bt(liked ? '取消点赞' : '点赞')"
           @tap="toggleLike" @touchstart="startLike" @touchend="finishLike()" @touchcancel="finishLike(false)"
           @mousedown="startLike" @mouseup="finishLike()" @mouseleave="finishLike(false)">{{ liked ? '♥' : '♡' }}</button>
       </view>
-      <text class="lab-caption" aria-live="polite">{{ liked ? '已点赞' : '未点赞' }}</text>
+      <text class="lab-caption" aria-live="polite">{{ bt(liked ? '已点赞' : '未点赞') }}</text>
     </template>
 
     <template v-else-if="id === 'SphereDemoVC'">
-      <text class="lab-caption">拖动球面旋转，点选标签查看编号。</text>
+      <text class="lab-caption">{{ bt('拖动球面旋转，点选标签查看编号。') }}</text>
       <view class="sphere-stage" @touchstart="startSphere" @touchmove.stop.prevent="moveSphere" @touchend="finishSphere"
         @touchcancel="finishSphere" @mousedown="startSphere" @mousemove="moveSphere" @mouseup="finishSphere" @mouseleave="finishSphere">
         <button v-for="tag in sphereItems" :key="tag.id" class="sphere-tag" :class="{ selected: selectedTag === tag.id }"
-          :style="tag.style" :aria-label="'标签 ' + tag.id" @tap="chooseTag(tag.id)">{{ tag.id }}</button>
+          :style="tag.style" :aria-label="bt('标签 %d', tag.id)" @tap="chooseTag(tag.id)">{{ tag.id }}</button>
       </view>
       <view class="lab-row">
-        <button class="secondary" @tap="autoRotate = !autoRotate">{{ autoRotate ? '暂停旋转' : '继续旋转' }}</button>
+        <button class="secondary" @tap="autoRotate = !autoRotate">{{ bt(autoRotate ? '暂停旋转' : '继续旋转') }}</button>
       </view>
-      <text v-if="selectedTag" class="lab-caption" aria-live="polite">已选标签 {{ selectedTag }}</text>
+      <text v-if="selectedTag" class="lab-caption" aria-live="polite">{{ bt('已选标签 %d', selectedTag) }}</text>
     </template>
 
     <template v-else-if="id === 'IrregularButtonDemoVC'">
       <view class="lab-row">
         <button v-for="(name, index) in shapeNames" :key="name" :class="{ secondary: shapeIndex !== index }"
-          :aria-pressed="shapeIndex === index" @tap="selectShape(index)">{{ name }}</button>
+          :aria-pressed="shapeIndex === index" @tap="selectShape(index)">{{ bt(name) }}</button>
       </view>
-      <text class="lab-caption">点按色块检测命中，空白角不触发按钮。</text>
-      <view class="hit-stage" role="button" tabindex="0" :aria-label="shapeNames[shapeIndex]"
+      <text class="lab-caption">{{ bt('点按色块检测命中，空白角不触发按钮。') }}</text>
+      <view class="hit-stage" role="button" tabindex="0" :aria-label="bt(shapeNames[shapeIndex])"
         @keydown.enter.prevent="recordShapeHit" @keydown.space.prevent="recordShapeHit"
         @tap="testShape" @touchend="touchTarget = eventPoint($event)" @touchstart="touchTarget = undefined">
         <view class="hit-shape" :style="{ clipPath: shapeStyles[shapeIndex] }" />
       </view>
-      <text v-if="shapeResult" class="lab-caption" aria-live="polite">{{ shapeResult }}</text>
+      <text v-if="shapeResult" class="lab-caption" aria-live="polite">{{ bt(shapeResult, hits) }}</text>
     </template>
 
     <template v-else>
-      <text class="lab-caption">向上或向下拖动绿色面板，松手后吸附到对应的边界。</text>
+      <text class="lab-caption">{{ bt('向上或向下拖动绿色面板，松手后吸附到对应的边界。') }}</text>
       <view class="lab-card">
-        <text class="lab-caption">最高点</text>
+        <text class="lab-caption">{{ bt('最高点') }}</text>
         <view class="dock-stage">
           <view class="dock-panel" :class="{ dragging: docking }" :style="{ transform: 'translateY(' + dockOffset + 'px)' }"
             @touchstart="startDock" @touchmove.stop.prevent="moveDock" @touchend="finishDock()" @touchcancel="finishDock(true)"
-            @mousedown="startDock" @mousemove="moveDock" @mouseup="finishDock()" @mouseleave="finishDock(true)">按住并上下拖动</view>
+            @mousedown="startDock" @mousemove="moveDock" @mouseup="finishDock()" @mouseleave="finishDock(true)">{{ bt('按住并上下拖动') }}</view>
         </view>
-        <text class="lab-caption">最低点</text>
+        <text class="lab-caption">{{ bt('最低点') }}</text>
       </view>
       <view class="lab-row">
-        <button class="secondary" @tap="snapDock(true)">吸附顶部</button>
-        <button class="secondary" @tap="snapDock(false)">吸附底部</button>
+        <button class="secondary" @tap="snapDock(true)">{{ bt('吸附顶部') }}</button>
+        <button class="secondary" @tap="snapDock(false)">{{ bt('吸附底部') }}</button>
       </view>
-      <text class="lab-caption" aria-live="polite">{{ dockFeedback }}</text>
+      <text class="lab-caption" aria-live="polite">{{ bt(dockFeedback) }}</text>
     </template>
   </view>
 </template>
@@ -300,11 +301,11 @@ onUnmounted(() => {
 }
 .sphere-stage { position: relative; width: 100%; max-width: 297px; height: 285px; align-self: center; border: 1px solid var(--border); border-radius: 50%; background: radial-gradient(circle at 40% 30%, var(--raised), var(--surface)); touch-action: none; }
 .lab .sphere-tag { position: absolute; width: 39px; height: 35px; min-height: 35px; padding: 4px; border-radius: 15px; background: var(--accent); color: var(--accent-text); touch-action: none; }
-.lab .sphere-tag.selected { background: var(--danger); color: var(--bg); }
+.lab .sphere-tag.selected { background: var(--danger); color: var(--danger-text); }
 .hit-stage { position: relative; width: 190px; height: 154px; align-self: center; cursor: pointer; background: var(--surface); }
 .hit-shape { position: absolute; inset: 0; background: var(--accent); pointer-events: none; }
 .dock-stage { height: 222px; overflow: hidden; }
-.dock-panel { display: flex; height: 64px; justify-content: center; align-items: center; border-radius: 12px; background: var(--success, #126834); color: var(--bg); font-weight: 650; transition: transform .28s cubic-bezier(.2,.75,.3,1); touch-action: none; cursor: ns-resize; }
+.dock-panel { display: flex; height: 64px; justify-content: center; align-items: center; border-radius: 12px; background: var(--success, #126834); color: var(--success-text); font-weight: 650; transition: transform .28s cubic-bezier(.2,.75,.3,1); touch-action: none; cursor: ns-resize; }
 .dock-panel.dragging { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .like-bubble { animation-name: fade; }

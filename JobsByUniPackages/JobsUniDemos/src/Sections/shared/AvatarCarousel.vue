@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { shellStyle } from '@jobs-uni/shell';
 import { JobsMediaSourceSheet, type JobsMediaSource } from '@jobs-uni/media-source-sheet';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import avatarOne from '../../business-assets/avatar-01.png';
@@ -147,6 +148,7 @@ function removeCurrentPage() {
   const item = media.value[page.value];
   if (!item || item.id === current.value.id) return;
   uni.showModal({
+    confirmText: bt('确定'), cancelText: bt('取消'),
     title: bt('删除头像'),
     content: bt('从头像历史移除这张图片或视频？'),
     success: result => {
@@ -166,7 +168,8 @@ function removeCurrentPage() {
     <button v-if="!expanded" class="avatar-trigger" :aria-label="bt('编辑头像')" @tap="openMenu">
       <image class="large-avatar" :src="current.video ? current.poster || avatarOne : current.src" mode="aspectFill" />
     </button>
-    <swiper v-else class="history-pages" indicator-dots :current="page" :autoplay="autoPage" :interval="5000" @change="page = $event.detail.current">
+    <swiper v-else class="history-pages" indicator-dots :indicator-color="shellStyle['--control-track']" :indicator-active-color="shellStyle['--accent']"
+      :current="page" :autoplay="autoPage" :interval="5000" @change="page = $event.detail.current">
       <swiper-item v-for="item in media" :key="item.id">
         <video v-if="activeVideo?.id === item.id" class="avatar-video" :src="item.src" :muted="muted"
           :controls="false" :show-center-play-btn="false" autoplay loop object-fit="cover"

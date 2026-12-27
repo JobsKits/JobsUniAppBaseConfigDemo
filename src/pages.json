@@ -21,8 +21,11 @@
   ],
   "globalStyle": {
     "navigationStyle": "custom",
-    "navigationBarTitleText": "功能实验室",
-    "navigationBarBackgroundColor": "#FFFFFF",
-    "backgroundColor": "#FFFFFF"
+    // #ifndef H5
+    "navigationBarBackgroundColor": "@navigationBarBackgroundColor",
+    "navigationBarTextStyle": "@navigationBarTextStyle",
+    "backgroundColor": "@backgroundColor",
+    // #endif
+    "navigationBarTitleText": ""
   }
 }

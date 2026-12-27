@@ -3,7 +3,15 @@ import { languages, prefs, rowTextModes, setPreference, shellStyle, themeModes, 
 import { ref } from 'vue'
 import LabHeader from '../../components/LabHeader.vue'
 import { switchValue, backToCatalog } from '../../routeUi'
+import { useWindowTheme } from '../../windowTheme'
 
+useWindowTheme()
+
+const themeLabel = {
+  system: '主题切换：跟随系统',
+  light: '主题切换：白天',
+  dark: '主题切换：黑夜',
+}
 const openLanguage = ref(false)
 const openRowModes = ref(false)
 
@@ -32,7 +40,7 @@ function cycleTheme() {
           <text class="shell-disclosure" aria-hidden="true" />
         </button>
         <button class="shell-row" @click="cycleTheme">
-          <text class="shell-row-label">{{ tr('主题切换：' + themeModes.find(([mode]) => mode === prefs.theme)?.[2]) }}</text>
+          <text class="shell-row-label">{{ tr(themeLabel[prefs.theme]) }}</text>
         </button>
         <button class="shell-row" @click="setPreference('drawerMode', prefs.drawerMode === 'following' ? 'overlay' : 'following')">
           <text class="shell-row-label">{{ tr(prefs.drawerMode === 'following' ? '侧滑菜单：内容跟随' : '侧滑菜单：内容固定') }}</text>
@@ -40,7 +48,7 @@ function cycleTheme() {
         </button>
         <view class="shell-row">
           <text class="shell-row-label">{{ tr('返回首页时收缩分组') }}</text>
-          <switch :checked="prefs.collapseOnReturn" :aria-label="tr('返回首页时收缩分组')" color="#30C559"
+          <switch :checked="prefs.collapseOnReturn" :aria-label="tr('返回首页时收缩分组')" :color="shellStyle['--switch']"
             @change="setPreference('collapseOnReturn', switchValue($event))" />
         </view>
       </view>
@@ -50,7 +58,7 @@ function cycleTheme() {
           <text class="settings-action">{{ tr(openLanguage ? '收起' : '展开') }}</text>
         </button>
         <view v-if="openLanguage" class="language-options">
-          <button v-for="[value, flag, label] in languages" :key="value" class="shell-row" @click="setPreference('language', value)">
+          <button v-for="[value, flag, label] in languages" :key="value" class="shell-row" :aria-pressed="prefs.language === value" :aria-label="tr(label)" @click="setPreference('language', value)">
             <text>{{ flag }}</text><text class="shell-row-label">{{ tr(label) }}</text>
             <text v-if="value === prefs.language" class="shell-row-icon">✓</text>
           </button>

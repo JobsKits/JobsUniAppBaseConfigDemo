@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { shellStyle } from '@jobs-uni/shell';
+import { bt } from './business';
 import { computed, onUnmounted, ref } from 'vue';
-import { clamp, eventPoint, type Point } from './controlTouch';
+import { clamp, eventPoint, type Point } from '@jobs-uni/touch';
 
 const props = defineProps<{ safe: boolean }>();
 const directions = [
@@ -64,7 +66,7 @@ function open(direction: Direction) {
 
 function close(item?: string) {
   if (phase.value !== 'open') return;
-  if (item) result.value = '回来了 · ' + item;
+  if (item) result.value = item;
   phase.value = 'closing';
   origin = undefined;
   dragging.value = false;
@@ -107,37 +109,39 @@ onUnmounted(() => clearTimeout(queued));
 <template>
   <view class="lab">
     <template v-if="safe">
-      <text class="lab-caption">选择进入方向，返回时沿原路退出。连续触发只打开一次。</text>
+      <text class="lab-caption">{{ bt('选择进入方向，返回时沿原路退出。连续触发只打开一次。') }}</text>
       <view class="lab-row">
         <button v-for="direction in directions" :key="direction.key" class="secondary" :disabled="phase !== 'closed'"
-          @tap="open(direction)">从{{ direction.title }}方打开</button>
+          @tap="open(direction)">{{ bt('从%@方打开', bt(direction.title)) }}</button>
       </view>
     </template>
     <template v-else>
       <view class="lab-row">
         <button v-for="direction in directions" :key="direction.key" :aria-pressed="selection.key === direction.key"
-          :class="{ secondary: selection.key !== direction.key }" @tap="selection = direction">{{ direction.title }}</button>
+          :class="{ secondary: selection.key !== direction.key }" @tap="selection = direction">{{ bt(direction.title) }}</button>
       </view>
-      <text class="lab-caption">覆盖比例 {{ coverage }}%</text>
-      <slider :value="coverage" :min="25" :max="100" :step="1" active-color="#0069d9" @change="setCoverage" @changing="setCoverage" />
+      <text class="lab-caption">{{ bt('覆盖比例') }} {{ coverage }}%</text>
+      <slider :value="coverage" :min="25" :max="100" :step="1"
+        :active-color="shellStyle['--accent']" :background-color="shellStyle['--control-track']" :block-color="shellStyle['--accent']"
+        @change="setCoverage" @changing="setCoverage" />
       <button :disabled="phase !== 'closed'" @tap="open(selection)">Push BView</button>
-      <text class="lab-caption">沿进入方向拖动面板，或轻点露出的底层区域返回。</text>
+      <text class="lab-caption">{{ bt('沿进入方向拖动面板，或轻点露出的底层区域返回。') }}</text>
     </template>
 
     <view class="push-stage">
       <view class="push-base">
-        <text class="lab-headline">{{ safe ? '原页面' : 'AView' }}</text>
-        <text v-if="result" class="lab-caption" aria-live="polite">{{ result }}</text>
+        <text class="lab-headline">{{ safe ? bt('原页面') : 'AView' }}</text>
+        <text v-if="result" class="lab-caption" aria-live="polite">{{ bt('回来了 · %@', bt(result)) }}</text>
       </view>
       <view v-if="activeDirection" class="push-scrim" :class="{ visible: entered }" @tap="close()" />
       <view v-if="activeDirection" class="push-panel" :class="{ dragging, compact }" :style="panelStyle"
         @touchstart="startDrag" @touchmove.stop.prevent="moveDrag" @touchend="endDrag()" @touchcancel="endDrag(true)"
         @mousedown="startDrag" @mousemove="moveDrag" @mouseup="endDrag()" @mouseleave="endDrag(true)">
-        <text v-if="!compact" class="lab-headline">{{ safe ? '从' + activeDirection.title + '方进入' : 'BView' }}</text>
+        <text v-if="!compact" class="lab-headline">{{ safe ? bt('从%@方进入', bt(activeDirection.title)) : 'BView' }}</text>
         <view v-if="safe" class="lab-row options">
-          <button v-for="item in optionLabels" :key="item" class="secondary" @tap="close(item)">{{ item }}</button>
+          <button v-for="item in optionLabels" :key="item" class="secondary" @tap="close(item)">{{ bt(item) }}</button>
         </view>
-        <button @tap="close()">{{ compact ? '返回' : '原路返回' }}</button>
+        <button @tap="close()">{{ bt(compact ? '返回' : '原路返回') }}</button>
       </view>
     </view>
   </view>

@@ -1,6 +1,7 @@
 const weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
 
 export function identityChecksum(body: string) {
+  if (!/^\d{17}$/.test(body)) throw new Error('身份证号码主体必须为 17 位数字');
   const total = weights.reduce((sum, weight, index) => sum + Number(body[index]) * weight, 0);
   return '10X98765432'[total % 11];
 }
@@ -45,6 +46,12 @@ export const captchaOptions = Array.from({ length: allMasks }, (_, index) => {
 export type CaptchaOption = typeof captchaOptions[number];
 
 export function createCaptcha(option: CaptchaOption, length: number) {
+  if (!option.groups.length || option.groups.some(group => !group.glyphs)) {
+    throw new Error('验证码字符组不能为空');
+  }
+  if (!Number.isInteger(length) || length < option.groups.length || length > 8) {
+    throw new RangeError('验证码长度必须覆盖全部字符组且不超过 8 位');
+  }
   const pick = (glyphs: string) => glyphs[Math.floor(Math.random() * glyphs.length)];
   const combined = option.groups.map(group => group.glyphs).join('');
   const result = option.groups.map(group => pick(group.glyphs));

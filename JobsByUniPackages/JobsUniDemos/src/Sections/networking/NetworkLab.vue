@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue';
+import { locale } from '@jobs-uni/shell';
+import { label } from './labels';
 
 const props = defineProps<{ id: string }>();
 const echo = 'https://httpbin.org';
@@ -7,7 +9,16 @@ type Method = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS' |
 type Action = { id: string; name: string; method: Method; path: string; origin?: string; prior?: string; count?: number; fixture?: boolean };
 type Pending = { abort(): void };
 type Run = { cancel: Set<() => void> };
-type FeedLine = { id: number; value: string };
+type Message = string | (() => string);
+type FeedLine = { id: number; time: number; value: Message };
+
+function display(message: Message) {
+  return typeof message === 'function' ? message() : message;
+}
+
+function timestamp(time: number) {
+  return new Date(time).toLocaleTimeString(locale.value);
+}
 
 const publicActions: Action[] = [
   { id: 'requestAPI', name: '请求接口', method: 'GET', path: '/get', prior: '/uuid' },
@@ -50,8 +61,8 @@ const current = computed(() => actions.value.find(item => item.id === selected.v
 const payload = ref('{"name":"Jobs","client":"uni-app"}');
 const testFile = ref('');
 const downloaded = ref('');
-const error = ref('');
-const result = ref('');
+const error = ref<Message>('');
+const result = ref<Message>('');
 const busy = ref(false);
 let activeRun: Run | undefined;
 let disposed = false;
@@ -79,7 +90,7 @@ function pending<T>(run: Run, start: (done: (value: T) => void, fail: (reason: u
     function clear() { run.cancel.delete(cancel); }
     function cancel() {
       clear();
-      reject(new Error('请求已取消'));
+      reject(new Error(label('请求已取消')));
       task?.abort();
     }
     run.cancel.add(cancel);
@@ -98,12 +109,12 @@ function stopRun(showMessage = true) {
   if (!run) return;
   for (const cancel of Array.from(run.cancel)) cancel();
   busy.value = false;
-  if (showMessage) result.value = '请求已取消';
+  if (showMessage) result.value = () => label('请求已取消');
 }
 
 function preview(value: unknown): string {
   const message = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
-  return message?.slice(0, 8000) || '（无响应正文）';
+  return message?.slice(0, 8000) || label('（无响应正文）');
 }
 
 function requiresBody(method: Method) {
@@ -119,8 +130,11 @@ function request(run: Run, url: string, method: Method, data?: string) {
   }));
 }
 
-function fixture(action: Action, fail: boolean): string {
-  if (fail) throw new Error('本地模拟 · HTTP 400 · 请求参数不完整');
+function fixture(action: Action, fail: boolean): Message {
+  if (fail) {
+    error.value = () => label('本地模拟') + ' · HTTP 400 · ' + label('请求参数不完整');
+    return '';
+  }
   const text = payload.value;
   let data: unknown;
   if (requiresBody(action.method)) {
@@ -132,12 +146,12 @@ function fixture(action: Action, fail: boolean): string {
   } else if (action.method === 'UPLOAD') {
     data = { name: 'fixture.txt', characters: text.length };
   } else if (action.method === 'DOWNLOAD') {
-    data = { name: 'fixture.txt', content: '这是 uni-app 下载模拟内容。' };
+    data = { name: 'fixture.txt', get content() { return label('这是 uni-app 下载模拟内容。'); } };
   } else {
     data = { tab: 'overview', client: 'uni-app', totalOrders: 18, fulfilledOrders: 16 };
   }
   const status = action.method === 'POST' ? 201 : 200;
-  return '本地模拟 · HTTP ' + status + '\n' + preview({ method: action.method, path: action.path, data });
+  return () => label('本地模拟') + ' · HTTP ' + status + '\n' + preview({ method: action.method, path: action.path, data });
 }
 
 function endpoint(action: Action) {
@@ -147,8 +161,8 @@ function endpoint(action: Action) {
 const methodNotice = computed(() => {
   if (!current.value || current.value.fixture) return '';
   const method = current.value.method;
-  if (method === 'CONNECT' || method === 'TRACE') return method + ' 不由本页执行。浏览器限制该方法，App 端也没有可用的对应传输接口。';
-  if (method === 'PATCH' && !isH5) return '此端的 uni.request 未声明支持 PATCH。可在 H5 或本地模拟 Demo 验证该交互。';
+  if (method === 'CONNECT' || method === 'TRACE') return label('{0} 不由本页执行。浏览器限制该方法，App 端也没有可用的对应传输接口。', method);
+  if (method === 'PATCH' && !isH5) return label('此端的 uni.request 未声明支持 PATCH。可在 H5 或本地模拟 Demo 验证该交互。');
   return '';
 });
 
@@ -164,7 +178,7 @@ async function execute(simulateError = false) {
     return;
   }
   if (action.method === 'UPLOAD' && !testFile.value) {
-    error.value = '请先选择用于公开回显的测试图片。';
+    error.value = () => label('请先选择用于公开回显的测试图片。');
     return;
   }
 
@@ -188,13 +202,14 @@ async function execute(simulateError = false) {
       result.value = 'GET ' + url + '\nHTTP ' + response.statusCode;
       if (response.statusCode >= 200 && response.statusCode < 300 && response.tempFilePath) {
         downloaded.value = response.tempFilePath;
-        result.value += '\n已取得临时文件。';
+        const responseLine = result.value;
+        result.value = () => responseLine + '\n' + label('已取得临时文件。');
       }
     } else if (action.count) {
       const responses = await Promise.allSettled(Array.from({ length: action.count }, (_, index) =>
         request(run, url + '?index=' + (index + 1), action.method)));
-      if (activeRun === run) result.value = responses.map((item, index) =>
-        '请求 ' + (index + 1) + ' · ' + (item.status === 'fulfilled'
+      if (activeRun === run) result.value = () => responses.map((item, index) =>
+        label('请求') + ' ' + (index + 1) + ' · ' + (item.status === 'fulfilled'
           ? 'HTTP ' + item.value.statusCode + '\n' + preview(item.value.data) : readableError(item.reason))).join('\n\n');
     } else {
       let previous = '';
@@ -249,7 +264,8 @@ function saveDownload() {
     success(response) {
       if (disposed || downloaded.value !== filePath) return;
       downloaded.value = '';
-      result.value += '\n已保存：' + response.savedFilePath;
+      const download = result.value;
+      result.value = () => display(download) + '\n' + label('已保存') + ' · ' + response.savedFilePath;
     },
     fail(reason) { if (!disposed && downloaded.value === filePath) error.value = readableError(reason); },
   });
@@ -266,15 +282,15 @@ let socketTimer: ReturnType<typeof setTimeout> | undefined;
 const effectiveEndpoint = computed(() => address.value.trim() || localAddress);
 const socketNotice = computed(() => {
   if (secureTransportRequired && !effectiveEndpoint.value.startsWith('wss://')) {
-    return '当前宿主要求 WSS，请填写受信任的 wss:// 地址。小程序还需在后台加入 socket 合法域名。';
+    return label('当前宿主要求 WSS，请填写受信任的 wss:// 地址。小程序还需在后台加入 socket 合法域名。');
   }
-  if (!/^wss?:\/\/[^\s/?#@]+(?:\/[^\s#]*)?$/i.test(effectiveEndpoint.value)) return '请输入有效的 ws:// 或 wss:// 地址。';
+  if (!/^wss?:\/\/[^\s/?#@]+(?:\/[^\s#]*)?$/i.test(effectiveEndpoint.value)) return label('请输入有效的 ws:// 或 wss:// 地址。');
   return '';
 });
 
-function log(value: string) {
+function log(value: Message) {
   serial += 1;
-  lines.value = [...lines.value.slice(-79), { id: serial, value: '[' + new Date().toLocaleTimeString() + '] ' + value.slice(0, 1500) }];
+  lines.value = [...lines.value.slice(-79), { id: serial, time: Date.now(), value }];
 }
 
 function closeSocket(next?: SocketState) {
@@ -289,7 +305,7 @@ function connectSocket() {
   if (socket || socketNotice.value) return;
   const url = effectiveEndpoint.value;
   socketState.value = '连接中';
-  log('连接 ' + url);
+  log(() => label('连接') + ' ' + url);
   try {
     let task: UniNamespace.SocketTask | undefined;
     let initialFailure: unknown;
@@ -308,17 +324,24 @@ function connectSocket() {
     socketTimer = setTimeout(() => {
       if (socket !== task) return;
       closeSocket('连接失败');
-      log('连接超时');
+      log(() => label('连接超时'));
     }, 10_000);
     task.onOpen(() => {
       if (socket !== task) return;
       clearTimeout(socketTimer);
       socketState.value = '已连接';
-      log('已连接');
+      log(() => label('已连接'));
     });
     task.onMessage(entry => {
       if (socket !== task) return;
-      log(typeof entry.data === 'string' ? '收到：' + entry.data : '收到 ' + entry.data.byteLength + ' 字节二进制数据');
+      const data = entry.data;
+      if (typeof data === 'string') {
+        const message = data.slice(0, 1500);
+        log(() => label('收到') + ' · ' + message);
+      } else {
+        const bytes = data.byteLength;
+        log(() => label('收到 {0} 字节二进制数据', bytes));
+      }
     });
     task.onError(reason => {
       if (socket !== task) return;
@@ -330,7 +353,7 @@ function connectSocket() {
       socket = undefined;
       clearTimeout(socketTimer);
       socketState.value = '已断开';
-      log('服务端关闭' + (event.code ? ' · ' + event.code : ''));
+      log(() => label('服务端关闭') + (event.code ? ' · ' + event.code : ''));
     });
   } catch (reason) {
     closeSocket('连接失败');
@@ -344,9 +367,14 @@ function sendSocket() {
   if (!active || !message || socketState.value !== '已连接') return;
   active.send({
     data: message,
-    success() { if (socket === active) log('已发送：' + message); },
-    fail(reason) { if (socket === active) log('发送失败：' + readableError(reason)); },
+    success() { if (socket === active) log(() => label('已发送') + ' · ' + message); },
+    fail(reason) { if (socket === active) log(() => label('发送失败') + ' · ' + readableError(reason)); },
   });
+}
+
+function disconnect() {
+  closeSocket('已断开');
+  log(() => label('主动断开'));
 }
 
 watch(() => props.id, () => {
@@ -371,27 +399,27 @@ onUnmounted(() => {
   <view class="lab">
     <template v-if="id === 'JobsWebSocketDemoVC'">
       <view class="lab-card field-stack">
-        <text class="lab-caption">WebSocket 地址</text>
+        <text class="lab-caption">{{ label('WebSocket 地址') }}</text>
         <view data-testid="chat-address">
-          <input v-model="address" :disabled="socketState === '连接中' || socketState === '已连接'" :placeholder="secureTransportRequired ? 'wss://example.com/socket' : 'ws://局域网主机:8765/'" />
+          <input v-model="address" :disabled="socketState === '连接中' || socketState === '已连接'" :placeholder="secureTransportRequired ? 'wss://example.com/socket' : 'ws://localhost:8765/'" />
         </view>
-        <text class="lab-caption">先启动 websocket_chat。如果服务在另一台设备或用了不同端口，填写终端显示的局域网地址。</text>
-        <text class="lab-caption">发送内容</text>
+        <text class="lab-caption">{{ label('先启动 websocket_chat。如果服务在另一台设备或用了不同端口，填写终端显示的局域网地址。') }}</text>
+        <text class="lab-caption">{{ label('发送内容') }}</text>
         <view data-testid="chat-draft">
           <input v-model="draft" :maxlength="2000" confirm-type="send" @confirm="sendSocket" />
         </view>
       </view>
       <text v-if="socketNotice" class="lab-caption lab-error">{{ socketNotice }}</text>
       <view class="lab-row">
-        <button data-testid="chat-connect" :disabled="!!socketNotice || socketState === '连接中' || socketState === '已连接'" @tap="connectSocket">连接</button>
-        <button data-testid="chat-disconnect" class="secondary" :disabled="socketState !== '连接中' && socketState !== '已连接'" @tap="closeSocket('已断开'); log('主动断开')">断开</button>
-        <button data-testid="chat-send" :disabled="socketState !== '已连接' || !draft.trim()" @tap="sendSocket">发送</button>
+        <button data-testid="chat-connect" :disabled="!!socketNotice || socketState === '连接中' || socketState === '已连接'" @tap="connectSocket">{{ label('连接') }}</button>
+        <button data-testid="chat-disconnect" class="secondary" :disabled="socketState !== '连接中' && socketState !== '已连接'" @tap="disconnect">{{ label('断开') }}</button>
+        <button data-testid="chat-send" :disabled="socketState !== '已连接' || !draft.trim()" @tap="sendSocket">{{ label('发送') }}</button>
       </view>
       <view class="lab-card">
-        <text class="lab-headline" data-testid="chat-status">状态 · {{ socketState }}</text>
-        <text v-if="!lines.length" class="lab-caption">尚无消息</text>
+        <text class="lab-headline" data-testid="chat-status">{{ label('状态') }} · {{ label(socketState) }}</text>
+        <text v-if="!lines.length" class="lab-caption">{{ label('尚无消息') }}</text>
         <view data-testid="chat-feed">
-          <text v-for="line in lines" :key="line.id" class="lab-output log-line" selectable>{{ line.value }}</text>
+          <text v-for="line in lines" :key="line.id" class="lab-output log-line" selectable>[{{ timestamp(line.time) }}] {{ display(line.value).slice(0, 1500) }}</text>
         </view>
       </view>
     </template>
@@ -399,42 +427,44 @@ onUnmounted(() => {
     <template v-else-if="current">
       <view v-if="actions.length > 1" class="lab-row">
         <button v-for="action in actions" :key="action.id" :class="{ secondary: current.id !== action.id }" :disabled="busy"
-          @tap="selected = action.id; error = ''; result = ''; downloaded = ''">{{ action.name }}</button>
+          @tap="selected = action.id; error = ''; result = ''; downloaded = ''">{{ label(action.name) }}</button>
       </view>
       <view class="lab-card field-stack">
-        <text class="lab-headline">{{ current.name }}</text>
-        <text class="lab-caption">{{ current.fixture ? '本地模拟' : '真实请求' }} · {{ current.method }}</text>
+        <text class="lab-headline">{{ label(current.name) }}</text>
+        <text class="lab-caption">{{ label(current.fixture ? '本地模拟' : '真实请求') }} · {{ current.method }}</text>
         <text class="lab-output" selectable>{{ current.fixture ? current.path : endpoint(current) }}</text>
         <template v-if="requiresBody(current.method) || (current.fixture && current.method === 'UPLOAD')">
-          <text class="lab-caption">请求内容</text>
+          <text class="lab-caption">{{ label('请求内容') }}</text>
           <textarea v-model="payload" :maxlength="16000" :disabled="busy" auto-height />
         </template>
         <template v-if="!current.fixture && current.method === 'UPLOAD'">
-          <text class="lab-caption">所选图片将发送到公开回显服务，请使用测试素材。</text>
-          <button class="secondary" :disabled="busy" @tap="chooseTestImage">{{ testFile ? '重新选择测试图片' : '选择测试图片' }}</button>
-          <text v-if="testFile" class="lab-caption">已选择测试图片</text>
+          <text class="lab-caption">{{ label('所选图片将发送到公开回显服务，请使用测试素材。') }}</text>
+          <button class="secondary" :disabled="busy" @tap="chooseTestImage">{{ label(testFile ? '重新选择测试图片' : '选择测试图片') }}</button>
+          <text v-if="testFile" class="lab-caption">{{ label('已选择测试图片') }}</text>
         </template>
       </view>
       <text v-if="methodNotice" class="lab-caption lab-error">{{ methodNotice }}</text>
       <view class="lab-row">
-        <button :disabled="busy || !!methodNotice" @tap="execute()">{{ busy ? '执行中…' : current.fixture ? '执行本地模拟' : '开始请求' }}</button>
-        <button v-if="busy" class="danger" @tap="stopRun()">取消请求</button>
-        <button v-else-if="current.fixture" class="secondary" @tap="execute(true)">模拟失败</button>
-        <button v-if="downloaded" class="secondary" @tap="saveDownload">保存下载文件</button>
+        <button :disabled="busy || !!methodNotice" @tap="execute()">{{ label(busy ? '执行中…' : current.fixture ? '执行本地模拟' : '开始请求') }}</button>
+        <button v-if="busy" class="danger" @tap="stopRun()">{{ label('取消请求') }}</button>
+        <button v-else-if="current.fixture" class="secondary" @tap="execute(true)">{{ label('模拟失败') }}</button>
+        <button v-if="downloaded" class="secondary" @tap="saveDownload">{{ label('保存下载文件') }}</button>
       </view>
       <view class="lab-card">
-        <text class="lab-headline">结果</text>
-        <text v-if="error" class="lab-output lab-error" selectable>{{ error }}</text>
-        <text v-else-if="result" class="lab-output" selectable>{{ result }}</text>
-        <text v-else class="lab-caption">{{ busy ? '等待响应…' : '尚未执行请求' }}</text>
+        <text class="lab-headline">{{ label('结果') }}</text>
+        <text v-if="error" class="lab-output lab-error" selectable>{{ display(error) }}</text>
+        <text v-else-if="result" class="lab-output" selectable>{{ display(result) }}</text>
+        <text v-else class="lab-caption">{{ label(busy ? '等待响应…' : '尚未执行请求') }}</text>
       </view>
-      <text v-if="!current.fixture" class="lab-caption">H5 请求遵循跨域规则。小程序需配置合法域名。连接失败时会显示实际错误。</text>
+      <text v-if="!current.fixture" class="lab-caption">{{ label('H5 请求遵循跨域规则。小程序需配置合法域名。连接失败时会显示实际错误。') }}</text>
     </template>
   </view>
 </template>
 
 <style src="../../lab.css"></style>
 <style scoped>
+.lab button { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.lab { overflow-wrap: anywhere; }
 .field-stack { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .log-line { display: block; margin-top: 7px; }
 </style>

@@ -1,0 +1,93 @@
+/* 平台弹层在页面之外，按钮的默认色由 uni 以内联样式写入。 */
+html[data-theme] {
+  --primary-color: var(--accent);
+  accent-color: var(--accent);
+  scrollbar-color: var(--control-track) var(--bg);
+}
+
+html[data-theme] body,
+html[data-theme] uni-page-body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+html .uni-input-placeholder,
+html .uni-textarea-placeholder,
+html .uni-modal__bd,
+html .uni-picker-container .uni-picker-action.uni-picker-action-cancel {
+  color: var(--muted);
+}
+
+html .uni-modal,
+html .uni-actionsheet__action,
+html .uni-actionsheet__menu,
+html .uni-actionsheet__title,
+html .uni-picker-container .uni-picker-custom,
+html .uni-picker-container .uni-picker-content,
+html .uni-selector-select .uni-picker-select {
+  background-color: var(--raised);
+  color: var(--text);
+}
+
+html .uni-modal__btn_default,
+html .uni-actionsheet__cell {
+  color: var(--text) !important;
+}
+
+html .uni-modal__btn_primary {
+  color: var(--accent) !important;
+}
+
+html .uni-picker-container .uni-picker-item {
+  color: var(--text);
+}
+
+html .uni-picker-container .uni-picker-action.uni-picker-action-confirm,
+html .uni-selector-select .uni-picker-item.selected {
+  color: var(--accent);
+}
+
+html .uni-modal__textarea,
+html .uni-modal__btn:active,
+html .uni-actionsheet__cell:active,
+html .uni-selector-select .uni-picker-item:hover {
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+html .uni-modal__ft::after,
+html .uni-modal__btn::after,
+html .uni-actionsheet__cell::before,
+html .uni-actionsheet__title,
+html .uni-picker-container .uni-picker-header::after,
+html .uni-picker-view-indicator::before,
+html .uni-picker-view-indicator::after {
+  border-color: var(--border);
+}
+
+html .uni-picker-view-mask {
+  background-image: linear-gradient(180deg, var(--picker-fade), var(--picker-tint)),
+                    linear-gradient(0deg, var(--picker-fade), var(--picker-tint));
+}
+
+html .uni-switch-input:not(.uni-switch-input-checked),
+html .uni-switch-input:not(.uni-switch-input-checked)::before {
+  border-color: var(--control-track);
+  background: var(--control-track);
+}
+
+html uni-toast .uni-toast,
+html uni-toast .uni-sample-toast {
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: 0 4px 24px var(--overlay);
+}
+
+html uni-toast .uni-toast__content,
+html uni-toast .uni-simple-toast__text {
+  color: inherit;
+}
+
+html uni-toast svg.uni-toast__icon path {
+  fill: var(--text);
+}

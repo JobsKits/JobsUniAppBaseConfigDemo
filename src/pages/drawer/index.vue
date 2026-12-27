@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app'
 import { findCatalogEntry, type CatalogEntry } from '@jobs-uni/catalog'
-import { prefs, setPreference, shellStyle, tr } from '@jobs-uni/shell'
+import { locale, prefs, setPreference, shellStyle, tr } from '@jobs-uni/shell'
 import { computed, ref } from 'vue'
 import LabHeader from '../../components/LabHeader.vue'
-import { clearDiagnostics, readDiagnostics, type Diagnostic } from '../../diagnostics'
+import { clearDiagnostics, readDiagnostics, type Diagnostic } from '@jobs-uni/diagnostics'
 import { switchValue, backToCatalog, displayTitle, openDemo, routeGlyph } from '../../routeUi'
+import { useWindowTheme } from '../../windowTheme'
+
+useWindowTheme()
 
 const drawerTitles = {
   recent: '最近浏览',
@@ -41,9 +44,13 @@ const zones = [
   ['旧金山', 'America/Los_Angeles'], ['悉尼', 'Australia/Sydney'],
 ] as const
 
+function fieldValue(label: string, value: string) {
+  return label === '运行平台' ? tr(value) : value
+}
+
 function zoneTime(zone?: string) {
   try {
-    return clock.value.toLocaleTimeString('zh-CN', { timeZone: zone, hour12: !prefs.worldClock24Hour })
+    return clock.value.toLocaleTimeString(locale.value, { timeZone: zone, hour12: !prefs.worldClock24Hour })
   } catch {
     return '—'
   }
@@ -72,7 +79,7 @@ function openReport(id: string) {
 
 function reportLabel(record: Diagnostic) {
   if (!record.time) return tr('示例日志')
-  return new Date(record.time).toLocaleString()
+  return new Date(record.time).toLocaleString(locale.value)
 }
 
 function requestClearReports() {
@@ -163,8 +170,8 @@ onUnload(stopClock)
             <text class="shell-disclosure section-chevron" :class="{ 'section-open': deviceOpen }" aria-hidden="true" />
           </button>
           <template v-if="deviceOpen">
-            <button v-for="[label, value] in device" :key="label" class="shell-row field-row" @click="copy(tr(label) + ' ' + value)">
-              <text class="field-title">{{ tr(label) }}</text><text class="field-value lab-muted">{{ value }}</text>
+            <button v-for="[label, value] in device" :key="label" class="shell-row field-row" @click="copy(tr(label) + ' ' + fieldValue(label, value))">
+              <text class="field-title">{{ tr(label) }}</text><text class="field-value lab-muted">{{ fieldValue(label, value) }}</text>
             </button>
           </template>
         </view>
@@ -211,15 +218,15 @@ onUnload(stopClock)
         </view>
         <view class="shell-card device-card">
           <view v-for="[label, value] in about" :key="label" class="shell-row field-row">
-            <text class="field-title">{{ tr(label) }}</text><text class="field-value lab-muted">{{ value }}</text>
+            <text class="field-title">{{ tr(label) }}</text><text class="field-value lab-muted">{{ fieldValue(label, value) }}</text>
           </view>
         </view>
       </template>
       <template v-else>
         <view class="shell-card">
           <view class="shell-row">
-            <text class="shell-row-label">24 h</text>
-            <switch :checked="prefs.worldClock24Hour" color="#0069D9" @change="setPreference('worldClock24Hour', switchValue($event))" />
+            <text class="shell-row-label">{{ tr('24 小时制') }}</text>
+            <switch :aria-label="tr('24 小时制')" :checked="prefs.worldClock24Hour" :color="shellStyle['--switch']" @change="setPreference('worldClock24Hour', switchValue($event))" />
           </view>
         </view>
         <view class="shell-card">
@@ -242,7 +249,7 @@ onUnload(stopClock)
 .section-chevron { transform: rotate(45deg); }
 .section-chevron.section-open { transform: rotate(225deg); }
 .field-row { min-height: 52px; font-size: 15px; }
-.field-title { flex: 1; min-width: 0; }
+.field-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .field-value { max-width: 60%; text-align: right; overflow-wrap: anywhere; }
 .recent-empty {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -271,5 +278,5 @@ onUnload(stopClock)
 }
 .about-icon { width: 60px; height: 60px; border-radius: 14px; }
 .zone { display: block; margin-top: 4px; font-size: 12px; }
-.zone-time { font-weight: 650; font-variant-numeric: tabular-nums; }
+.zone-time { flex-shrink: 0; max-width: 60%; overflow-wrap: anywhere; font-weight: 650; font-variant-numeric: tabular-nums; }
 </style>

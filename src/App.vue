@@ -1,12 +1,36 @@
 <script setup lang="ts">
 import { onError, onLaunch, onShow, onUnhandledRejection } from '@dcloudio/uni-app'
-import { initializePreferences, refreshSystemAppearance } from '@jobs-uni/shell'
-import { saveDiagnostic } from './diagnostics'
+import { nextTick, watch, watchEffect } from 'vue'
+import { initializePreferences, locale, prefs, refreshSystemAppearance, scheme, shellStyle, tr } from '@jobs-uni/shell'
+import { saveDiagnostic } from '@jobs-uni/diagnostics'
+
+// #ifndef H5
+import { syncWindowTheme } from './windowTheme'
+// #endif
 
 onLaunch(() => {
   initializePreferences()
+  // #ifndef H5
+  watch(scheme, syncWindowTheme, { flush: 'post' })
+  // 系统切换可能重设状态栏。锁定外观时 scheme 不变，需要重新应用一次。
+  uni.onThemeChange?.(() => {
+    if (prefs.theme !== 'system') nextTick(syncWindowTheme)
+  })
+  // #endif
   // #ifdef H5
   if (typeof window !== 'undefined') {
+    watchEffect(() => {
+      document.documentElement.lang = locale.value
+      document.title = tr('功能实验室')
+    })
+    // uni 的弹窗、选择器等挂在页面树外，必须从文档根继承同一套颜色。
+    watchEffect(() => {
+      const root = document.documentElement
+      root.style.colorScheme = scheme.value
+      root.dataset.theme = scheme.value
+      for (const [name, color] of Object.entries(shellStyle.value)) root.style.setProperty(name, color)
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', shellStyle.value['--bg'])
+    })
     window.addEventListener('error', (event) => saveDiagnostic('error', event.error ?? event.message))
     window.addEventListener('unhandledrejection', (event) => saveDiagnostic('rejection', event.reason))
   }
@@ -19,9 +43,9 @@ onUnhandledRejection(({ reason }) => saveDiagnostic('rejection', reason))
 
 <style>
 page {
-  color: #151518;
-  background: #fff;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Kailasa", "Noto Sans Tibetan", sans-serif;
 }
 
 button {
@@ -90,6 +114,7 @@ button {
 
 .shell-row {
   display: flex;
+  box-sizing: border-box;
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -110,6 +135,7 @@ button {
 }
 
 .shell-row-label {
+  overflow-wrap: anywhere;
   flex: 1;
   min-width: 0;
 }
@@ -149,3 +175,7 @@ button {
   font-size: 32px;
 }
 </style>
+
+<!-- #ifdef H5 -->
+<style src="./h5-theme.css"></style>
+<!-- #endif -->

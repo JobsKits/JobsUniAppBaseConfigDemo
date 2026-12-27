@@ -1,3 +1,4 @@
+import { bt } from './business';
 import { onUnmounted, ref } from 'vue';
 
 export const heartbeatTag = 'jobs.demo.heartbeat';
@@ -29,7 +30,7 @@ export function useTaskSchedule() {
     if (heartbeat.value === '已移除') return;
     heartbeatCount.value += 1;
     note(`heartbeat #${heartbeatCount.value}`);
-    observe(`执行流 [heartbeat] count=${heartbeatCount.value}`);
+    observe(`${bt('执行流')} [heartbeat] count=${heartbeatCount.value}`);
   }
 
   function changeHeartbeat(state: string, reset = false) {
@@ -41,9 +42,9 @@ export function useTaskSchedule() {
       asyncTimer = undefined;
       heartbeatCount.value = 0;
     }
-    if (heartbeat.value !== state) observe(`状态流 [heartbeat] ${heartbeat.value} → ${state}`);
+    if (heartbeat.value !== state) observe(`${bt('状态流')} [heartbeat] ${bt(heartbeat.value)} → ${bt(state)}`);
     heartbeat.value = state;
-    note(`heartbeat · ${state}`);
+    note(`heartbeat · ${bt(state)}`);
     if (state === '运行') {
       fireHeartbeat();
       heartbeatNext.value = Date.now() + 1000;
@@ -63,7 +64,7 @@ export function useTaskSchedule() {
   }
 
   function changeBurst(state: string) {
-    if (burst.value !== state) observe(`状态流 [burst] ${burst.value} → ${state}`);
+    if (burst.value !== state) observe(`${bt('状态流')} [burst] ${bt(burst.value)} → ${bt(state)}`);
     burst.value = state;
   }
 
@@ -73,7 +74,7 @@ export function useTaskSchedule() {
     burstNext.value = 0;
     burstCount.value = 0;
     changeBurst(state);
-    note(`burst · ${state}`);
+    note(`burst · ${bt(state)}`);
   }
 
   function scheduleBurst(delay: number) {
@@ -82,7 +83,7 @@ export function useTaskSchedule() {
       burstTimer = undefined;
       burstCount.value += 1;
       note(`burst #${burstCount.value}`);
-      observe(`执行流 [burst] count=${burstCount.value}`);
+      observe(`${bt('执行流')} [burst] count=${burstCount.value}`);
       if (burstCount.value === 3) {
         burstNext.value = 0;
         changeBurst('已完成');
@@ -103,7 +104,7 @@ export function useTaskSchedule() {
 
   function toggleObserving() {
     observing.value = !observing.value;
-    note(observing.value ? '已开启状态流和任务执行流' : '已停止观察');
+    note(bt(observing.value ? '已开启状态流和任务执行流' : '已停止观察'));
   }
 
   onUnmounted(() => {

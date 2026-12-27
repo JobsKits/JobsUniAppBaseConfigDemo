@@ -1,12 +1,20 @@
 <script setup lang="ts">
+import { shellStyle } from '@jobs-uni/shell';
+import { labText as t, archiveError } from '../labText';
 import { computed, onUnmounted, ref, watch } from 'vue';
-import { compressString, decompressString } from './textArchive';
+import { compressString, decompressString } from '@jobs-uni/text-archive';
 
 const props = defineProps<{ id: string }>();
-const output = ref('');
+const output = ref<() => string>(() => '');
+const result = computed(() => output.value());
 const error = ref('');
 let disposed = false;
 let revision = 0;
+
+const feedback = computed(() => {
+  if (!error.value) return result.value;
+  return props.id === 'JobsStringCompressionDemoVC' ? archiveError(error.value) : t(error.value);
+});
 
 const active = (request: number) => !disposed && request === revision;
 function describe(reason: unknown) {
@@ -14,13 +22,17 @@ function describe(reason: unknown) {
   if (reason && typeof reason === 'object' && 'errMsg' in reason) return String(reason.errMsg);
   return String(reason);
 }
-function show(value: string) {
-  output.value = value;
+function show(value: string | (() => string)) {
+  output.value = typeof value === 'function' ? value : () => t(value);
   error.value = '';
 }
 
 const unpack = ref(false);
-const plain = ref('这是一个需要压缩的字符串');
+const modifiedText = ref<string>();
+const plain = computed({
+  get: () => modifiedText.value ?? t('这是一个需要压缩的字符串'),
+  set: (value: string) => { modifiedText.value = value; },
+});
 const packed = ref('');
 const decodeInput = ref('');
 const decoded = ref('');
@@ -32,6 +44,7 @@ function archive() {
       decoded.value = decompressString(decodeInput.value);
     } else {
       packed.value = compressString(plain.value);
+      modifiedText.value ??= plain.value;
       if (!decodeInput.value || decodeInput.value === previousPacked) {
         decodeInput.value = packed.value;
         decoded.value = '';
@@ -45,12 +58,12 @@ function archive() {
   }
 }
 
-const sampleText = '财神到，四季发财！！！！';
+const sampleText = computed(() => t('财神到，四季发财！！！！'));
 const clipboard = ref('');
 function copy(value: string) {
   const request = ++revision;
   if (typeof uni.setClipboardData !== 'function') {
-    error.value = '当前宿主未提供剪贴板 API，可长按文本手动复制。';
+    error.value = '剪贴板暂不可用';
     return;
   }
   uni.setClipboardData({
@@ -62,7 +75,7 @@ function copy(value: string) {
 function paste() {
   const request = ++revision;
   if (typeof uni.getClipboardData !== 'function') {
-    error.value = '当前宿主未提供读取剪贴板 API，可在下方手动粘贴。';
+    error.value = '剪贴板暂不可用';
     return;
   }
   uni.getClipboardData({
@@ -100,39 +113,39 @@ function decodeJSON(sample?: typeof dirty | typeof clean) {
     const raw: unknown = JSON.parse(jsonInput.value);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('根节点须为 JSON 对象');
     const fields = raw as Record<string, unknown>;
-    const notices: string[] = [];
+    const notices: Array<() => string> = [];
     const numberValue = (key: string, integer = false) => {
       const input = fields[key];
       const numeric = typeof input === 'number' ? input : typeof input === 'string' && input.trim() ? Number(input) : Number.NaN;
       if (!Number.isFinite(numeric) || (integer && !Number.isSafeInteger(numeric))) {
-        notices.push(key + '：使用默认值 0');
+        notices.push(() => key + ' · ' + t('使用默认值') + ' 0');
         return 0;
       }
-      if (typeof input === 'string') notices.push(key + '：字符串转数字');
+      if (typeof input === 'string') notices.push(() => key + ' · String → Number');
       return numeric;
     };
     function textValue() {
       const value = fields.name;
       if (typeof value === 'string') return value;
       if (typeof value === 'number' || typeof value === 'boolean') {
-        notices.push('name：转换为字符串');
+        notices.push(() => 'name → String');
         return String(value);
       }
-      notices.push('name：使用默认空字符串');
+      notices.push(() => 'name · ' + t('使用默认值') + ' ""');
       return '';
     }
     const value = fields.vip;
     const flag = typeof value === 'boolean' ? value : ['true', '1'].includes(String(value).trim().toLowerCase());
-    if (typeof value !== 'boolean') notices.push('vip：转换为布尔值，未知值使用 false');
+    if (typeof value !== 'boolean') notices.push(() => 'vip → Boolean · ' + t('使用默认值') + ' false');
     const timestamp = fields.createdAt;
     const date = typeof timestamp === 'number' ? new Date(timestamp * 1000)
       : typeof timestamp === 'string' ? new Date(timestamp.replace(' ', 'T')) : new Date(Number.NaN);
-    if (Number.isNaN(+date)) notices.push('createdAt：使用 Unix 纪元');
-    else if (typeof timestamp === 'string') notices.push('createdAt：字符串转日期');
+    if (Number.isNaN(+date)) notices.push(() => 'createdAt → 1970-01-01 UTC');
+    else if (typeof timestamp === 'string') notices.push(() => 'createdAt · String → Date');
     const urlValue = (key: string, fallback: string | null) => {
       const item = fields[key];
       if (typeof item === 'string' && /^https?:\/\/[^\s/?#@]+(?:[/?#][^\s]*)?$/.test(item)) return item;
-      if (item != null || fallback) notices.push(key + '：无效地址，使用默认值');
+      if (item != null || fallback) notices.push(() => [key, t('无效地址'), t('使用默认值')].join(' · '));
       return fallback;
     };
     const normalized = {
@@ -140,10 +153,10 @@ function decodeJSON(sample?: typeof dirty | typeof clean) {
       createdAt: (Number.isNaN(+date) ? new Date(0) : date).toISOString(),
       homepage: urlValue('homepage', 'about:blank'), avatarURL: urlValue('avatarURL', null),
     };
-    show(JSON.stringify(normalized, null, 2) + (notices.length ? '\n\n转换记录\n' + notices.join('\n') : ''));
+    show(() => [JSON.stringify(normalized, null, 2), ...(notices.length ? ['', t('转换记录'), ...notices.map(describe => describe())] : [])].join('\n'));
   } catch (reason) {
     error.value = describe(reason);
-    output.value = '';
+    output.value = () => '';
   }
 }
 
@@ -158,10 +171,15 @@ function stopSnowflake() {
   clearTimeout(tick);
   snowflakeRunning.value = false;
 }
+function cancelSnowflake() {
+  stopSnowflake();
+  const count = progress.value;
+  show(() => t('已取消') + ' · ' + t('已生成 {0} 个 ID', count));
+}
 function startSnowflake() {
   if (snowflakeRunning.value) return;
   if (typeof BigInt !== 'function') {
-    error.value = '当前宿主不支持精确的 64 位整数运算。';
+    error.value = '不支持 64 位整数运算';
     return;
   }
   let last = '';
@@ -180,7 +198,7 @@ function startSnowflake() {
       const now = Date.now();
       if (now < previousTime) {
         stopSnowflake();
-        error.value = '系统时钟回退，已停止生成以免出现重复 ID。';
+        error.value = '时钟回退，已停止生成';
         return;
       }
       if (now === previousTime && sequence >= 4095) break;
@@ -194,7 +212,8 @@ function startSnowflake() {
       return;
     }
     stopSnowflake();
-    show('生成 ' + snowflakeCount + ' 个 ID\n耗时：' + ((Date.now() - started) / 1000).toFixed(3) + ' s\n最后一个 ID：' + last);
+    const seconds = ((Date.now() - started) / 1000).toFixed(3);
+    show(() => [t('已生成 {0} 个 ID', snowflakeCount), t('耗时') + ' ' + seconds + ' s', t('最后一个 ID') + ' ' + last].join('\n'));
   }
   tick = setTimeout(next, 0);
 }
@@ -244,7 +263,7 @@ function openAddress() {
   });
   // #endif
   // #ifdef MP
-  error.value = '小程序访问外部网站需要配置业务域名，可复制链接后打开。';
+  error.value = '小程序需配置业务域名，请复制链接。';
   // #endif
 }
 
@@ -263,38 +282,38 @@ onUnmounted(() => {
   <view class="lab">
     <template v-if="id === 'JobsStringCompressionDemoVC'">
       <view class="lab-row">
-        <button :class="{ secondary: unpack }" @tap="unpack = false; error = ''">字符串压缩</button>
-        <button :class="{ secondary: !unpack }" @tap="unpack = true; error = ''">字符串解压</button>
+        <button :class="{ secondary: unpack }" @tap="unpack = false; error = ''">{{ t('字符串压缩') }}</button>
+        <button :class="{ secondary: !unpack }" @tap="unpack = true; error = ''">{{ t('字符串解压') }}</button>
       </view>
       <view class="lab-card tool-fields">
-        <text class="lab-caption">{{ unpack ? '压缩后字符串' : '原始字符串' }}</text>
+        <text class="lab-caption">{{ t(unpack ? '压缩后字符串' : '原始字符串') }}</text>
         <textarea v-if="unpack" v-model="decodeInput" :maxlength="2000000" auto-height />
         <textarea v-else v-model="plain" :maxlength="2000000" auto-height />
-        <button @tap="archive">{{ unpack ? '开始解压' : '开始压缩' }}</button>
+        <button @tap="archive">{{ t(unpack ? '开始解压' : '开始压缩') }}</button>
       </view>
       <view class="lab-card">
-        <text class="lab-headline">{{ unpack ? '原始字符串' : '压缩后字符串' }}</text>
-        <text class="lab-output" selectable>{{ (unpack ? decoded : packed) || '（空）' }}</text>
+        <text class="lab-headline">{{ t(unpack ? '原始字符串' : '压缩后字符串') }}</text>
+        <text class="lab-output" selectable>{{ (unpack ? decoded : packed) || t('（空）') }}</text>
       </view>
     </template>
 
     <template v-else-if="id === 'JobsClipboardCueDemoVC'">
       <view class="lab-card tool-fields">
-        <text class="lab-caption">复制示例</text>
+        <text class="lab-caption">{{ t('复制示例') }}</text>
         <text selectable>{{ sampleText }}</text>
-        <button @tap="copy(sampleText)" @longpress="copy(sampleText)">复制示例</button>
+        <button @tap="copy(sampleText)" @longpress="copy(sampleText)">{{ t('复制示例') }}</button>
       </view>
       <view class="lab-card tool-fields">
-        <text class="lab-caption">粘贴内容</text>
-        <textarea v-model="clipboard" placeholder="长按粘贴，或点击下方读取剪贴板" auto-height />
-        <button class="secondary" @tap="paste">读取剪贴板</button>
+        <text class="lab-caption">{{ t('粘贴内容') }}</text>
+        <textarea v-model="clipboard" :placeholder="t('长按粘贴，或点击下方读取剪贴板')" auto-height />
+        <button class="secondary" @tap="paste">{{ t('读取剪贴板') }}</button>
       </view>
     </template>
 
     <template v-else-if="id === 'JobsRandomNumberDemoVC'">
-      <button @tap="numbers = ranges.map(roll)">重新生成随机数</button>
+      <button @tap="numbers = ranges.map(roll)">{{ t('重新生成随机数') }}</button>
       <button v-for="(range, index) in ranges" :key="range[0]" class="secondary random-row"
-        :aria-label="range[0] + '，重新生成该随机数'" @tap="numbers[index] = roll(range)">
+        :aria-label="range[0] + ' · ' + t('重新生成该随机数')" @tap="numbers[index] = roll(range)">
         <view class="random-label">
           <text>{{ range[0] }}</text>
           <text class="lab-caption">{{ range[1] }} ≤ n {{ range[3] ? '≤' : '<' }} {{ range[2] }}</text>
@@ -305,38 +324,39 @@ onUnmounted(() => {
 
     <template v-else-if="id === 'SafeCodableDemoVC'">
       <view class="lab-card tool-fields">
-        <text class="lab-caption">输入 JSON</text>
+        <text class="lab-caption">{{ t('输入 JSON') }}</text>
         <textarea v-model="jsonInput" :maxlength="16000" auto-height />
       </view>
       <view class="lab-row">
-        <button @tap="decodeJSON(dirty)">脏数据</button>
-        <button class="secondary" @tap="decodeJSON(clean)">规范数据</button>
-        <button class="secondary" @tap="decodeJSON()">解码当前输入</button>
+        <button @tap="decodeJSON(dirty)">{{ t('脏数据') }}</button>
+        <button class="secondary" @tap="decodeJSON(clean)">{{ t('规范数据') }}</button>
+        <button class="secondary" @tap="decodeJSON()">{{ t('解码当前输入') }}</button>
       </view>
     </template>
 
     <template v-else-if="id === 'SnowflakeDemoVC'">
       <view class="lab-card">
-        <text class="lab-headline">雪花算法</text>
-        <text class="lab-caption">当前进程内生成 {{ snowflakeCount }} 个精确 ID。</text>
-        <progress v-if="snowflakeRunning" :percent="progress * 100 / snowflakeCount" />
+        <text class="lab-headline">{{ t('雪花算法') }}</text>
+        <text class="lab-caption">{{ t('当前进程内生成 {0} 个精确 ID。', snowflakeCount) }}</text>
+        <progress v-if="snowflakeRunning" :percent="progress * 100 / snowflakeCount"
+          :active-color="shellStyle['--accent']" :background-color="shellStyle['--control-track']" />
         <text v-if="snowflakeRunning" class="lab-output">{{ progress }} / {{ snowflakeCount }}</text>
       </view>
       <view class="lab-row">
-        <button :disabled="snowflakeRunning" @tap="startSnowflake">开始生成</button>
-        <button v-if="snowflakeRunning" class="danger" @tap="stopSnowflake(); show('已取消 · 已生成 ' + progress + ' 个')">取消</button>
+        <button :disabled="snowflakeRunning" @tap="startSnowflake">{{ t('开始生成') }}</button>
+        <button v-if="snowflakeRunning" class="danger" @tap="cancelSnowflake">{{ t('取消') }}</button>
       </view>
     </template>
 
     <template v-else-if="id === 'PhotoAlbumDemoVC'">
       <view class="lab-row">
-        <button @tap="choosePhoto('camera')">拍照</button>
-        <button class="secondary" @tap="choosePhoto('album')">从相册选择</button>
-        <button class="secondary" :disabled="!photos.length" @tap="photos = []">清空列表</button>
+        <button @tap="choosePhoto('camera')">{{ t('拍照') }}</button>
+        <button class="secondary" @tap="choosePhoto('album')">{{ t('从相册选择') }}</button>
+        <button class="secondary" :disabled="!photos.length" @tap="photos = []">{{ t('清空列表') }}</button>
       </view>
       <view class="lab-card">
-        <text class="lab-headline">照片预览</text>
-        <text v-if="!photos.length" class="lab-caption">暂无照片，请拍照或从相册选择。</text>
+        <text class="lab-headline">{{ t('照片预览') }}</text>
+        <text v-if="!photos.length" class="lab-caption">{{ t('暂无照片，请拍照或从相册选择。') }}</text>
         <view v-else class="photo-grid">
           <image v-for="photo in photos" :key="photo" :src="photo" mode="aspectFill" @tap="viewPhoto(photo)" />
         </view>
@@ -345,18 +365,18 @@ onUnmounted(() => {
 
     <template v-else-if="id === 'JobsOpenDemoVC'">
       <view class="lab-card tool-fields">
-        <text class="lab-caption">网页链接</text>
+        <text class="lab-caption">{{ t('网页链接') }}</text>
         <input v-model="address" placeholder="https://www.apple.com/" @confirm="openAddress" />
       </view>
       <view class="lab-row">
-        <button @tap="openAddress">打开链接</button>
-        <button class="secondary" :disabled="!urlSupported" @tap="copy(address.trim())">复制链接</button>
+        <button @tap="openAddress">{{ t('打开链接') }}</button>
+        <button class="secondary" :disabled="!urlSupported" @tap="copy(address.trim())">{{ t('复制链接') }}</button>
       </view>
     </template>
 
-    <view v-if="error || output" class="lab-card">
-      <text class="lab-headline">结果</text>
-      <text class="lab-output" :class="{ 'lab-error': !!error }" selectable>{{ error || output }}</text>
+    <view v-if="error || result" class="lab-card">
+      <text class="lab-headline">{{ t('结果') }}</text>
+      <text class="lab-output" :class="{ 'lab-error': !!error }" selectable>{{ feedback }}</text>
     </view>
   </view>
 </template>

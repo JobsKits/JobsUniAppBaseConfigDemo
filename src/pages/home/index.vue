@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { onBackPress, onHide, onLoad, onPageScroll, onPullDownRefresh, onResize, onShow, onUnload } from '@dcloudio/uni-app'
 import { catalog, findCatalogEntry, type CatalogEntry } from '@jobs-uni/catalog'
-import { initializePreferences, prefs, setPreference, shellStyle, tr } from '@jobs-uni/shell'
+import { initializePreferences, locale, prefs, setPreference, shellStyle, tr } from '@jobs-uni/shell'
 import { computed, ref, watch } from 'vue'
 import LabHeader from '../../components/LabHeader.vue'
 import PreferenceMenu from '../../components/PreferenceMenu.vue'
 import { displayTitle, openDemo, routeGlyph } from '../../routeUi'
+import { useWindowTheme } from '../../windowTheme'
+
+useWindowTheme()
 
 const expanded = ref<string[]>(catalog[0] ? [catalog[0].id] : [])
 const menu = ref(false)
 const drawer = ref(false)
 const splash = ref(false)
 const countdown = ref(5)
-const timeText = ref('')
+const clockInstant = ref(new Date())
+const timeText = computed(() => clockInstant.value.toLocaleTimeString(locale.value, { hour12: false }))
 const spin = ref(0)
 const spinning = ref(true)
 const reorder = ref(false)
@@ -45,9 +49,7 @@ const drawerItems = [
 const installationDate = computed(() => {
   if (!prefs.installDate) return ''
   const date = new Date(prefs.installDate)
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('.')
-    + ' ' + [date.getHours(), date.getMinutes(), date.getSeconds()].map(pad).join(':')
+  return date.toLocaleString(locale.value)
 })
 
 const ordered = computed(() => {
@@ -119,7 +121,7 @@ function finishSplash() {
 }
 
 function updateClock() {
-  if (prefs.showClock) timeText.value = new Date().toLocaleTimeString('zh-CN', { hour12: false })
+  if (prefs.showClock) clockInstant.value = new Date()
   if (spinning.value) spin.value = (spin.value + 1) % 100
 }
 
@@ -335,7 +337,7 @@ onBackPress(() => {
         </view>
       </LabHeader>
 
-      <view class="lab-wrap catalog-list">
+      <view class="lab-wrap catalog-list" :class="{ 'with-clock': prefs.showClock && !clockStyle }">
         <button v-if="reorder" class="lab-icon-button order-done" @click="reorder = false">{{ tr('完成') }}</button>
         <view v-if="pinned.length" class="shell-card">
           <view class="group-head">
@@ -436,8 +438,8 @@ onBackPress(() => {
   margin: 0;
   padding: 10px 16px;
   border-radius: 10px;
-  color: #fff;
-  background: #1565c0;
+  color: var(--accent-text);
+  background: var(--accent);
   text-align: center;
   font-size: 18px;
   line-height: 1.22;
@@ -450,6 +452,7 @@ onBackPress(() => {
   padding-top: 16px;
   padding-inline: clamp(20px, 6.47vw, 28px);
 }
+.catalog-list.with-clock { padding-top: 80px; }
 .group-head {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 64px; margin: 0; padding: 11px 16px 10px;
   color: var(--text); background: transparent; text-align: left; line-height: 1.25;
@@ -511,11 +514,11 @@ onBackPress(() => {
   pointer-events: none;
 }
 .float-button {
-  width: 50px; height: 50px; margin: 0; padding: 0; border-radius: 50%; color: #fff;
+  width: 50px; height: 50px; margin: 0; padding: 0; border-radius: 50%; color: var(--accent-text);
   font-size: 17px; line-height: 50px; text-align: center; pointer-events: auto;
 }
-.fly { background: #a422b7; }
-.spin { background: #ff8d28; color: #251203; font-size: 22px; font-variant-numeric: tabular-nums; }
+.fly { width: auto; min-width: 50px; padding-inline: 10px; border-radius: 25px; background: var(--jump); }
+.spin { background: var(--counter); color: var(--counter-text); font-size: 22px; font-variant-numeric: tabular-nums; }
 .rolling { animation: spin 14s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .menu-mask, .drawer-mask { position: fixed; inset: 0; z-index: 12; }
@@ -539,7 +542,7 @@ onBackPress(() => {
   background: var(--raised); box-shadow: 0 7px 25px #00000030;
 }
 .preference-actions { justify-content: flex-end; padding: 5px 8px; border-bottom: 1px solid var(--border); }
-.function-menu > .shell-row { min-height: 48px; font-size: 16px; }
+.function-menu > .shell-row { min-height: 48px; font-size: 16px; overflow-wrap: anywhere; }
 .drawer-panel {
   position: fixed;
   z-index: 13;

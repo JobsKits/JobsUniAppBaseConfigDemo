@@ -6,6 +6,9 @@ import { rememberVisit, shellStyle, tr } from '@jobs-uni/shell'
 import { ref } from 'vue'
 import LabHeader from '../../components/LabHeader.vue'
 import { backToCatalog, displayTitle, openDemo, routeGlyph } from '../../routeUi'
+import { useWindowTheme } from '../../windowTheme'
+
+useWindowTheme()
 
 const entry = ref<CatalogEntry>()
 onLoad((query) => {

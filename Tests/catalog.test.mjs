@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import ts from 'typescript';
+import { loadPackage } from './load-package.mjs';
 
 async function loadSource(path) {
   const file = new URL(path, import.meta.url);
@@ -13,7 +14,7 @@ async function loadSource(path) {
 
 const { canonicalCatalogId, catalog, legacyStorageDemoIds } = await loadSource('../JobsByUniPackages/JobsUniCatalog/src/catalog.ts');
 const { demoRoutes } = await loadSource('../JobsByUniPackages/JobsUniDemos/src/index.ts');
-const { createUniStorageDatabase } = await loadSource('../JobsByUniPackages/JobsUniDemos/src/UniStorageDatabase.ts');
+const { createUniStorageDatabase } = await loadPackage('@jobs-uni/storage');
 
 function flatten(items) {
   return items.flatMap(item => [item, ...(item.children ? flatten(item.children) : [])]);

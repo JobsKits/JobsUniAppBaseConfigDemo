@@ -52,6 +52,7 @@ const advancedLabels = computed(() => ({
 }));
 function openAdvancedMessage(item: JobsListItem) {
   uni.showModal({
+    confirmText: bt('确定'), cancelText: bt('取消'),
     title: bt(item.title, Number(item.id)), content: bt(item.detail ?? '', Number(item.id)),
     showCancel: false,
   });
@@ -97,6 +98,7 @@ function selectAllMessages() {
 
 function removeMessages() {
   uni.showModal({
+    confirmText: bt('确定'), cancelText: bt('取消'),
     title: bt('删除'),
     content: bt('删除选中的消息？'),
     success: result => {
@@ -113,7 +115,7 @@ function refreshMessages() {
   readMessages.value = [];
 }
 
-type Reply = { id: string; name: string; body: string; replies: Reply[] };
+type Reply = { id: string; name: string; body: string; userText?: boolean; replies: Reply[] };
 type CommentMode = 'netEase' | 'weibo' | 'douyin';
 const commentModes: { key: CommentMode; title: string; subtitle: string }[] = [
   { key: 'netEase', title: '网易云音乐模式', subtitle: '独立楼层与回复页' },
@@ -155,7 +157,7 @@ function openReply(item: Reply) {
 function addComment(to: Reply[], value: string) {
   const text = value.trim();
   if (!text) return false;
-  to.push({ id: newId(), name: bt('我'), body: text, replies: [] });
+  to.push({ id: newId(), name: '我', body: text, userText: true, replies: [] });
   uni.hideKeyboard();
   return true;
 }
@@ -295,17 +297,17 @@ function openDiscussion(post: Post) {
         <button class="secondary" @tap="thread ? thread = undefined : commentMode = undefined">{{ bt('返回') }}</button>
       </view>
       <view v-if="thread" class="lab-card social-stack">
-        <text class="lab-headline">{{ bt('%@ 的回复', thread.name) }}</text>
-        <text>{{ thread.body }}</text>
-        <view v-for="reply in thread.replies" :key="reply.id" class="reply-row"><text class="accent">{{ reply.name }}</text><text>{{ reply.body }}</text></view>
+        <text class="lab-headline">{{ bt('%@ 的回复', bt(thread.name)) }}</text>
+        <text>{{ thread.userText ? thread.body : bt(thread.body) }}</text>
+        <view v-for="reply in thread.replies" :key="reply.id" class="reply-row"><text class="accent">{{ bt(reply.name) }}</text><text>{{ reply.userText ? reply.body : bt(reply.body) }}</text></view>
       </view>
       <view v-else class="lab-card social-stack">
         <view v-for="comment in comments" :key="comment.id" class="comment-row">
-          <text class="accent">{{ comment.name }}</text>
-          <text>{{ comment.body }}</text>
+          <text class="accent">{{ bt(comment.name) }}</text>
+          <text>{{ comment.userText ? comment.body : bt(comment.body) }}</text>
           <button class="secondary compact" @tap="openReply(comment)">{{ bt(expandedReplies.includes(comment.id) ? '收起' : '回复') }} {{ comment.replies.length }}</button>
           <view v-if="expandedReplies.includes(comment.id)" class="nested-replies" :class="{ spoken: commentMode === 'douyin' }">
-            <view v-for="reply in visibleReplies(comment)" :key="reply.id" class="reply-row"><text class="accent">{{ reply.name }}</text><text>{{ reply.body }}</text></view>
+            <view v-for="reply in visibleReplies(comment)" :key="reply.id" class="reply-row"><text class="accent">{{ bt(reply.name) }}</text><text>{{ reply.userText ? reply.body : bt(reply.body) }}</text></view>
             <button v-if="visibleReplies(comment).length < comment.replies.length" class="secondary compact" @tap="replyLimits[comment.id] = (replyLimits[comment.id] ?? 1) + 2">{{ bt('显示更多') }}</button>
             <view class="compose-row">
               <input :placeholder="bt('写下回复')" :maxlength="300" v-model="replyDrafts[comment.id]" @confirm="sendReply(comment)" />
@@ -326,10 +328,10 @@ function openDiscussion(post: Post) {
     <view v-for="post in posts" :key="post.id" class="lab-card social-stack post" :class="{ 'post-compact': isTexture }">
       <view class="post-header">
         <image :src="post.avatar" class="social-avatar" mode="aspectFill" />
-        <view class="post-heading"><text class="accent">{{ post.name }}</text><text class="lab-caption">{{ bt('动态 %d', post.id) }}</text></view>
+        <view class="post-heading"><text class="accent">{{ bt(post.name) }}</text><text class="lab-caption">{{ bt('动态 %d', post.id) }}</text></view>
       </view>
-      <text :class="{ 'post-excerpt': post.text.length > 40 && !expandedPosts.includes(post.id) }">{{ post.text }}</text>
-      <button v-if="post.text.length > 40" class="secondary compact" @tap="togglePost(post.id)">{{ bt(expandedPosts.includes(post.id) ? '收起' : '全文') }}</button>
+      <text :class="{ 'post-excerpt': bt(post.text).length > 40 && !expandedPosts.includes(post.id) }">{{ bt(post.text) }}</text>
+      <button v-if="bt(post.text).length > 40" class="secondary compact" @tap="togglePost(post.id)">{{ bt(expandedPosts.includes(post.id) ? '收起' : '全文') }}</button>
       <view class="photo-grid">
         <image v-for="photo in post.photos" :key="photo" :src="photo" mode="aspectFill" @tap="showPictures(post.photos, photo)" />
         <button v-if="post.video" class="secondary" @tap="showClip = true">▶ {{ bt('视频') }}</button>
@@ -346,7 +348,7 @@ function openDiscussion(post: Post) {
         <template v-if="discussion">
           <text class="lab-headline">{{ bt('评论') }}</text>
           <scroll-view scroll-y class="discussion-list">
-            <view v-for="comment in discussion.comments" :key="comment.id" class="reply-row"><text class="accent">{{ comment.name }}</text><text>{{ comment.body }}</text></view>
+            <view v-for="comment in discussion.comments" :key="comment.id" class="reply-row"><text class="accent">{{ bt(comment.name) }}</text><text>{{ comment.userText ? comment.body : bt(comment.body) }}</text></view>
           </scroll-view>
           <view class="compose-row">
             <input v-model="commentDraft" :placeholder="bt('写下回复')" :maxlength="300" confirm-type="send" @confirm="sendComment(discussion.comments)" />

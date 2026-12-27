@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { labText as t } from '../labText';
 import { getCurrentInstance, nextTick, onMounted, ref } from 'vue';
-import JsBarcode from 'jsbarcode';
-import createQRCode from 'qrcode-generator';
+import { encodeCode128, encodeQRCode } from '@jobs-uni/barcode';
 
 const component = getCurrentInstance()?.proxy;
 const content = {
@@ -15,10 +15,8 @@ const barWidth = 260;
 const barHeight = 100;
 
 function renderQR(id: string, value: string, correction: 'M' | 'H') {
-  const code = createQRCode(0, correction);
-  code.addData(value);
-  code.make();
-  const modules = code.getModuleCount();
+  const matrix = encodeQRCode(value, correction);
+  const modules = matrix.length;
   const unit = Math.floor(qrSize / (modules + 8));
   const offset = Math.floor((qrSize - unit * modules) / 2);
   const context = uni.createCanvasContext(id, component);
@@ -27,27 +25,25 @@ function renderQR(id: string, value: string, correction: 'M' | 'H') {
   context.setFillStyle('#000000');
   for (let row = 0; row < modules; row += 1) {
     for (let column = 0; column < modules; column += 1) {
-      if (code.isDark(row, column)) context.fillRect(offset + column * unit, offset + row * unit, unit, unit);
+      if (matrix[row][column]) context.fillRect(offset + column * unit, offset + row * unit, unit, unit);
     }
   }
   context.draw();
 }
 
 function renderBarcode() {
-  const output: { encodings?: { data: string }[] } = {};
-  JsBarcode(output, content.barcode, { format: 'CODE128' });
-  const bits = output.encodings?.map(encoding => encoding.data).join('');
-  if (!bits) throw new Error('条形码生成失败');
-  const unit = (barWidth - 40) / bits.length;
+  const bits = encodeCode128(content.barcode);
+  // 逐条取整会改变条空比例，统一用整数码元，两侧各留至少十个码元。
+  const unit = Math.floor(barWidth / (bits.length + 20));
+  if (unit < 1) throw new Error('画布宽度不足以绘制条形码');
+  const offset = Math.floor((barWidth - bits.length * unit) / 2);
   const context = uni.createCanvasContext('jobs-uni-barcode', component);
   context.setFillStyle('#ffffff');
   context.fillRect(0, 0, barWidth, barHeight);
   context.setFillStyle('#000000');
   for (let index = 0; index < bits.length; index += 1) {
     if (bits[index] !== '1') continue;
-    const start = Math.round(20 + index * unit);
-    const end = Math.round(20 + (index + 1) * unit);
-    context.fillRect(start, 6, end - start, 72);
+    context.fillRect(offset + index * unit, 6, unit, 72);
   }
   context.setFontSize(13);
   context.setTextAlign('center');
@@ -76,25 +72,25 @@ function copy(value: string) {
 
 <template>
   <view class="lab barcode-lab">
-    <text v-if="errorText" class="lab-error">{{ errorText }}</text>
+    <text v-if="errorText" class="lab-error">{{ t(errorText) }}</text>
     <view class="lab-card symbol-card">
-      <view class="symbol" role="button" tabindex="0" aria-label="复制二维码内容" @tap="copy(content.plain)" @keydown.enter="copy(content.plain)">
+      <view class="symbol" role="button" tabindex="0" :aria-label="t('复制二维码内容')" @tap="copy(content.plain)" @keydown.enter="copy(content.plain)">
         <canvas id="jobs-uni-qr" canvas-id="jobs-uni-qr" class="qr" />
       </view>
       <text>{{ content.plain }}</text>
     </view>
     <view class="lab-card symbol-card">
-      <view class="symbol" role="button" tabindex="0" aria-label="复制带 Logo 的二维码内容" @tap="copy(content.logo)" @keydown.enter="copy(content.logo)">
+      <view class="symbol" role="button" tabindex="0" :aria-label="t('复制带 Logo 的二维码内容')" @tap="copy(content.logo)" @keydown.enter="copy(content.logo)">
         <canvas id="jobs-uni-logo-qr" canvas-id="jobs-uni-logo-qr" class="qr" />
         <image class="logo" src="/static/jobs.png" mode="aspectFit" />
       </view>
-      <text>带中心 Logo 的二维码</text>
+      <text>{{ t('带中心 Logo 的二维码') }}</text>
     </view>
     <view class="lab-card symbol-card">
-      <view class="symbol" role="button" tabindex="0" aria-label="复制条形码内容" @tap="copy(content.barcode)" @keydown.enter="copy(content.barcode)">
+      <view class="symbol" role="button" tabindex="0" :aria-label="t('复制条形码内容')" @tap="copy(content.barcode)" @keydown.enter="copy(content.barcode)">
         <canvas id="jobs-uni-barcode" canvas-id="jobs-uni-barcode" class="barcode" />
       </view>
-      <text>Code128 条形码</text>
+      <text>{{ t('Code128 条形码') }}</text>
     </view>
   </view>
 </template>

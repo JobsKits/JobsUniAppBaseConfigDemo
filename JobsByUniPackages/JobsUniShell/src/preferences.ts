@@ -1,6 +1,6 @@
 import { darkColors, lightColors } from './theme-colors'
 import { computed, reactive, ref } from 'vue'
-import { canonicalCatalogId } from '@jobs-uni/catalog'
+import { canonicalCatalogId, resolveLanguage } from '@jobs-uni/catalog'
 import translations from './translations.json'
 
 export const languages = [
@@ -75,16 +75,8 @@ export const shellStyle = computed(() => scheme.value === 'dark' ? darkColors : 
 export const locale = computed(() => prefs.language === 'system' ? systemLanguage.value : prefs.language)
 
 export function tr(key: string) {
-  return appTranslations[locale.value]?.[key] ?? key
-}
-
-function matchLocale(tag: string): ActualLanguage {
-  const normalized = tag.toLowerCase().replace(/_/g, '-')
-  const code = normalized.split('-')[0]
-  if (code === 'zh') return /hant|-(tw|hk|mo)(-|$)/.test(normalized) ? 'zh-Hant' : 'zh-Hans'
-  if (code === 'fil') return 'tl'
-  const language = languages.find(([id]) => id === code && id !== 'system')
-  return language && language[0] !== 'system' ? language[0] : 'en'
+  const messages = appTranslations[locale.value]
+  return messages && Object.prototype.hasOwnProperty.call(messages, key) ? messages[key] : key
 }
 
 function savePreferences() {
@@ -112,7 +104,7 @@ export function rememberSearch(term: string) {
 }
 
 type ThemeRuntime = {
-  getAppBaseInfo?: () => { theme?: string; language?: string }
+  getAppBaseInfo?: () => { theme?: string; hostTheme?: string; language?: string }
   onThemeChange?: (change: (event: { theme: string }) => void) => void
   getLocale?: () => string
 }
@@ -120,12 +112,14 @@ type ThemeRuntime = {
 export function refreshSystemAppearance() {
   const platform = uni as typeof uni & ThemeRuntime
   const appearance = platform.getAppBaseInfo?.()
-  systemDark.value = appearance?.theme === 'dark'
-  systemLanguage.value = matchLocale(appearance?.language || platform.getLocale?.() || 'zh-Hans')
+  // 微信提供 theme，App 通过 hostTheme 提供宿主外观。缺席时保留最近一次系统通知。
+  const nativeTheme = appearance?.theme || appearance?.hostTheme
+  if (nativeTheme === 'light' || nativeTheme === 'dark') systemDark.value = nativeTheme === 'dark'
+  systemLanguage.value = resolveLanguage(appearance?.language, platform.getLocale?.())
   // #ifdef H5
   if (typeof window !== 'undefined') {
-    systemDark.value = window.matchMedia('(prefers-color-scheme: dark)').matches
-    systemLanguage.value = matchLocale(window.navigator.language)
+    systemDark.value = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
+    systemLanguage.value = resolveLanguage(...(window.navigator.languages ?? []), window.navigator.language)
   }
   // #endif
 }
@@ -162,12 +156,19 @@ export function initializePreferences() {
   if (!prefs.installDate) setPreference('installDate', Date.now())
   refreshSystemAppearance()
   const platform = uni as typeof uni & ThemeRuntime
+  // #ifndef H5
+  platform.onLocaleChange?.(({ locale: tag }) => {
+    systemLanguage.value = resolveLanguage(tag, platform.getAppBaseInfo?.().language, platform.getLocale?.())
+  })
+  // #endif
   platform.onThemeChange?.(({ theme }) => {
     systemDark.value = theme === 'dark'
   })
   // #ifdef H5
   if (typeof window !== 'undefined') {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshSystemAppearance)
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)')
+    if (media?.addEventListener) media.addEventListener('change', refreshSystemAppearance)
+    else media?.addListener(refreshSystemAppearance)
     window.addEventListener('languagechange', refreshSystemAppearance)
   }
   // #endif

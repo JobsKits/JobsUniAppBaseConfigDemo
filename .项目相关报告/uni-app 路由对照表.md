@@ -2,13 +2,17 @@
 
 ## 🔥 前言
 
-> 当前总行数：214（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：216（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
-共用目录以 Swift UIKit Demo 和 RN 同源数据为基准。2026-12-20 登记 19 组、145 个一级项及 25 个二级项。数据库分组按 uni-app 平台能力独立登记。App 主导航见 [骨架资产盘点](./uni-app%20App%20骨架资产盘点.md)。
+共用目录以 Swift UIKit Demo 和 RN 同源数据为基准。2026-12-26 重新核对并登记 19 组、145 个一级项及 25 个二级项。数据库分组按 uni-app 平台能力独立登记。App 主导航见 [骨架资产盘点](./uni-app%20App%20骨架资产盘点.md)。
 
 ## 一、接入状态
 
 已接入 118 个可操作页面、6 个子目录，另有 2 个部分实现和 44 个待移植。平台专属 Demo 需在表中声明的平台运行。
+
+2026-12-26 使用[多语言回归脚本](../Tests/h5-locales.mjs)在 H5 对每种语言逐项核对本表 170 个 ID、标题、进入与返回。11 种语言全部通过。子目录核对子项，待移植项核对本地化提示，部分实现仍按原平台限制验收。此轮未改变接入状态。
+
+2026-12-27 使用[主题回归脚本](../Tests/h5-themes.mjs)在 H5 为每个 ID 检查白天、黑夜和跟随系统。每种模式核对 170 个入口，跟随系统在当前页执行浅色、深色、再回浅色。待移植提示与部分实现仍按本表分类。详见[骨架资产盘点](<./uni-app App 骨架资产盘点.md>)。
 
 「已接入」表示可以从目录打开并执行相应的跨端演示。各类控件与系统能力的行为差异见骨架盘点。部分实现包括 HTTP CONNECT 与 TRACE 的限制说明和本地演示路径。
 
@@ -29,9 +33,9 @@
 
 | uni-app 入口 | 路由 ID | 平台与行为 | 源码 |
 | --- | --- | --- | --- |
-| IndexedDB · H5 数据库 | `UniIndexedDBDemo` | H5 对象仓、年龄索引、读写事务及增删改查 | [IndexedDatabase.ts](../JobsByUniPackages/JobsUniDemos/src/Sections/database/IndexedDatabase.ts) |
-| SQLite · App 本地数据库 | `UniAppSQLiteDemo` | 启用 SQLite 模块的 iOS 或 Android App，操作本地 SQL 表 | [AppSQLiteDatabase.ts](../JobsByUniPackages/JobsUniDemos/src/Sections/database/AppSQLiteDatabase.ts) |
-| uni Storage · 键值存储 | `UniStorageDemo` | H5、App、微信小程序，使用 uni API 演示本地键值持久化、筛选和增删改查 | [UniStorageDatabase.ts](../JobsByUniPackages/JobsUniDemos/src/UniStorageDatabase.ts) |
+| IndexedDB · H5 数据库 | `UniIndexedDBDemo` | H5 对象仓、年龄索引、读写事务及增删改查 | [IndexedDatabase.ts](../JobsByUniPackages/JobsUniStorage/src/IndexedDatabase.ts) |
+| SQLite · App 本地数据库 | `UniAppSQLiteDemo` | 启用 SQLite 模块的 iOS 或 Android App，操作本地 SQL 表 | [AppSQLiteDatabase.ts](../JobsByUniPackages/JobsUniStorage/src/AppSQLiteDatabase.ts) |
+| uni Storage · 键值存储 | `UniStorageDemo` | H5、App、微信小程序，使用 uni API 演示本地键值持久化、筛选和增删改查 | [UniStorageDatabase.ts](../JobsByUniPackages/JobsUniStorage/src/UniStorageDatabase.ts) |
 | JobsMobileDB · [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html) | `JobsMobileDBDemo` | [**WebAssembly**](https://webassembly.org/) 共享核心与 [**OPFS**](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) 持久化，其他宿主显示适用范围 | [页面](../JobsByUniPackages/JobsUniDemos/src/Sections/database/MobileDB.vue) · [加载器](../JobsByUniPackages/JobsUniDemos/src/Sections/database/MobileDB.ts) |
 
 原 Core Data、FMDB、Realm、WCDB、ObjectBox 链接仍指向 uni Storage。首次读取会合并旧 Demo 记录，原存储键保留。H5 和小程序进入 SQLite 时展示 App 运行条件。
@@ -220,12 +224,12 @@
 | 🔥 JobsSwiftPatch | `JobsSwiftPatchDemoVC` | 待移植 | — | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@JobsSwiftPatch/JobsSwiftPatchDemoVC.swift>) |
 | 🕹️ ControlEvents | `JobsControlEventsDemoVC` | 已接入 | [Controls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/Controls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@其他/Demo@控制层回调.swift>) |
 | ➕ 数字步进输入 | `JobsSwiftNumberStepperDemoVC` | 已接入 | [Controls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/Controls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@JobsSwiftNumberStepper/JobsSwiftNumberStepperDemoVC.swift>) |
-| 图形验证码 | `JobsSwiftGraphicCaptchaDemoVC` | 已接入 | [UtilityExamples.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/UtilityExamples.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@JobsSwiftGraphicCaptcha/JobsSwiftGraphicCaptchaDemoVC.swift>) |
+| 图形验证码 | `JobsSwiftGraphicCaptchaDemoVC` | 已接入 | [UtilityExamples.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/UtilityExamples.vue) · [Validation](../JobsByUniPackages/JobsUniValidation/README.md) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@JobsSwiftGraphicCaptcha/JobsSwiftGraphicCaptchaDemoVC.swift>) |
 | 🌍 JobsTabBarCtrl | `TabBarDemoVC` | 已接入 | [Controls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/Controls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@自定义TabBar/Demo@自定义TabBar.swift>) |
 | 🏷️ Toast | `ToastDemoVC` | 已接入 | [Controls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/Controls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@其他/Demo@弹出提示.swift>) |
 | ⚠️ 系统的弹出框 | `UIAlertDemoVC` | 已接入 | [Controls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/Controls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@其他/Demo@系统弹出框.swift>) |
-| 🐎 二维码/条形码 | `QRCodeDemoVC` | 已接入 | [BarcodeDemo.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/utilities/BarcodeDemo.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@其他/Demo@生成二维码和条形码.swift>) |
-| 👮 中国大陆公民身份证号码校验 | `CNIDDemoVC` | 已接入 | [UtilityExamples.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/UtilityExamples.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@中国大陆居民身份证验证/Demo@中国大陆居民身份证验证.swift>) |
+| 🐎 二维码/条形码 | `QRCodeDemoVC` | 已接入 | [BarcodeDemo.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/utilities/BarcodeDemo.vue) · [Barcode](../JobsByUniPackages/JobsUniBarcode/README.md) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@其他/Demo@生成二维码和条形码.swift>) |
+| 👮 中国大陆公民身份证号码校验 | `CNIDDemoVC` | 已接入 | [UtilityExamples.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/UtilityExamples.vue) · [Validation](../JobsByUniPackages/JobsUniValidation/README.md) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@中国大陆居民身份证验证/Demo@中国大陆居民身份证验证.swift>) |
 | 🧧 TraitChange | `TraitChangeDemoVC` | 已接入 | [MoreControls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/MoreControls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@其他/Demo@测试UITraitChange.swift>) |
 | 🚀 JobsOpen | `JobsOpenDemoVC` | 已接入 | [ToolsLab.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/utilities/ToolsLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@其他/Demo@打开模块.swift>) |
 | SnapKit 约束动画 | `SnapKitAnimationDemoVC` | 已接入 | [MoreControls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/MoreControls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@其他/SnapKitAnimationDemoVC.swift>) |
@@ -255,13 +259,13 @@
 | 📚 Markdown 文档浏览器 | `JobsMarkdownDocumentsDemoVC` | 待移植 | — | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@富文本／普通文本处理/Demo@JobsSwiftMarkdown/JobsMarkdownDocumentsDemoVC.swift>) |
 | 🌋 富文本 | `RichTextDemoVC` | 已接入 | [Controls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/Controls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@富文本／普通文本处理/Demo@富文本/Demo@富文本.swift>) |
 | 🌋 普通文本和富文本的融合数据类型 | `JobsTextDemoVC` | 已接入 | [Controls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/Controls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@实用工具集/Demo@其他/Demo@JobsText.swift>) |
-| 🗜️ 字符串压缩、解压 | `JobsStringCompressionDemoVC` | 已接入 | [ToolsLab.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/utilities/ToolsLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@Label/Demo@双端功能对齐/JobsOCParityStringCompressionDemoVC/JobsOCParityStringCompressionDemoVC.swift>) |
+| 🗜️ 字符串压缩、解压 | `JobsStringCompressionDemoVC` | 已接入 | [ToolsLab.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/utilities/ToolsLab.vue) · [TextArchive](../JobsByUniPackages/JobsUniTextArchive/README.md) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@Label/Demo@双端功能对齐/JobsOCParityStringCompressionDemoVC/JobsOCParityStringCompressionDemoVC.swift>) |
 
 ### 2.17、安全推页面（高度自定义）
 
 | UIKit 目录 | 控制器 ID | 状态 | uni-app 源码 | UIKit 源码 |
 | --- | --- | --- | --- | --- |
-| 🧩 UIView支持上下左右Push和原路返回 | `JobsViewPushDemoVC` | 已接入 | [MoreControls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/MoreControls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@安全推页面（高度自定义）/Demo@JobsViewPush/JobsViewPushDemoVC.swift>) |
+| 🧩 UIView支持上下左右Push和原路返回 | `JobsViewPushDemoVC` | 已接入 | [MoreControls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/MoreControls.vue) · [Touch](../JobsByUniPackages/JobsUniTouch/README.md) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@安全推页面（高度自定义）/Demo@JobsViewPush/JobsViewPushDemoVC.swift>) |
 | 🗂️ 侧滑抽屉：方向、比例与跟随模式 | `JobsSideDrawerDemoVC` | 已接入 | [Controls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/Controls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@安全推页面（高度自定义）/Demo@JobsSideDrawer/JobsSideDrawerDemoVC.swift>) |
 | ⛑️ 支持上下左右安全Push和原路返回 | `SafetyPushDemoVC` | 已接入 | [MoreControls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/MoreControls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@安全推页面（高度自定义）/Demo@推出页面/Demo@安全Push/Demo@支持上下左右安全Push和原路返回.swift>) |
 | ⛑️ 安全Present | `SafetyPresentDemoVC` | 已接入 | [Controls.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/Controls.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@安全推页面（高度自定义）/Demo@推出页面/Demo@安全Present/Demo@安全Present.swift>) |
@@ -278,7 +282,7 @@
 
 | 入口 | 路由 ID | 状态 | uni-app 源码 |
 | --- | --- | --- | --- |
-| 九宫格 | `JobsMediaGridDemoVC` | 已接入，编辑和只读共用跨端组件 | [MediaGridDemo.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/basic-navigation/MediaGridDemo.vue) |
+| 九宫格 | `JobsMediaGridDemoVC` | 已接入，编辑和只读共用跨端组件 | [MediaGridDemo.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/basic-navigation/MediaGridDemo.vue) · [MediaGrid](../JobsByUniPackages/JobsUniMediaGrid/README.md) |
 | 朋友圈 | `JobsMediaGridMomentsDemoVC` | 已接入，样例动态复用只读九宫格 | [MediaGridDemo.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/basic-navigation/MediaGridDemo.vue) |
 
 <a id="🔚" href="#前言">返回首页</a>

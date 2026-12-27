@@ -24,6 +24,7 @@ const toggle = (mode: 'theme' | 'language') => {
       <button class="lab-icon-button quick-button" :aria-label="tr('语言切换')" :aria-expanded="modes === 'language'" @click="toggle('language')">🌐</button>
       <scroll-view v-if="modes === 'language'" class="quick-options" scroll-y>
         <button v-for="[value, flag, label] in languages" :key="value" class="shell-row option"
+          :aria-pressed="prefs.language === value" :aria-label="tr(label)"
           :class="{ 'option-selected': prefs.language === value }" @click="setPreference('language', value); modes = null">
           <text>{{ flag }}</text><text class="shell-row-label">{{ tr(label) }}</text>
           <text v-if="prefs.language === value">✓</text>
@@ -62,6 +63,8 @@ const toggle = (mode: 'theme' | 'language') => {
   background: var(--raised);
   box-shadow: 0 8px 24px #00000026;
 }
+
+.option .shell-row-label { overflow-wrap: anywhere; }
 
 .option {
   min-height: 44px;

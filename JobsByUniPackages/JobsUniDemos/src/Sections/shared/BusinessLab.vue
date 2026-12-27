@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import SocialLab from './SocialLab.vue';
-import { bt, getStored } from './business';
+import { bt, displayDate, getStored } from './business';
 import { closeMediaPreview, removeSavedMedia, restoreMedia, savePickedMedia } from './business-media';
 import type { MediaKind, MediaPreview, SavedMedia } from './business-media';
 
@@ -63,7 +63,7 @@ onMounted(async () => {
       else closeMediaPreview(attachment);
     }
   } catch {
-    feedback(bt('读取本地媒体失败'), true);
+    feedback('读取本地媒体失败', true);
   } finally {
     if (mounted) ready.value = true;
   }
@@ -84,9 +84,9 @@ function storeDraft(text = draft.value.text, attachments = media.value) {
 function saveDraft() {
   try {
     storeDraft();
-    feedback(bt('草稿已保存'));
+    feedback('草稿已保存');
   } catch {
-    feedback(bt('保存草稿失败'), true);
+    feedback('保存草稿失败', true);
   }
 }
 
@@ -98,14 +98,15 @@ function discardDraft(publish: boolean) {
     media.value = [];
     preview.value = undefined;
     void Promise.allSettled(current.map(removeSavedMedia));
-    feedback(bt(publish ? '已完成本地发布演示' : '草稿已清除'));
+    feedback(publish ? '已完成本地发布演示' : '草稿已清除');
   } catch {
-    feedback(bt('无法清除草稿'), true);
+    feedback('无法清除草稿', true);
   }
 }
 
 function confirmDiscard() {
   uni.showModal({
+    confirmText: bt('确定'), cancelText: bt('取消'),
     title: bt('清除草稿'),
     content: bt('清除文字和本次选择的附件？'),
     success: result => { if (result.confirm) discardDraft(false); },
@@ -164,10 +165,10 @@ async function chooseDraftMedia(kind: MediaKind) {
     const attachments = [...media.value, ...added].slice(0, 9);
     storeDraft(draft.value.text, attachments);
     media.value = attachments;
-    feedback(bt('草稿已保存'));
+    feedback('草稿已保存');
   } catch (cause: unknown) {
     await Promise.allSettled(added.map(removeSavedMedia));
-    if (!isPickerCanceled(cause)) feedback(bt('无法保存所选媒体'), true);
+    if (!isPickerCanceled(cause)) feedback('无法保存所选媒体', true);
   } finally {
     busy.value = false;
   }
@@ -180,7 +181,7 @@ function removeAttachment(attachment: MediaPreview) {
     media.value = attachments;
     void removeSavedMedia(attachment).catch(() => {});
   } catch {
-    feedback(bt('保存草稿失败'), true);
+    feedback('保存草稿失败', true);
   }
 }
 
@@ -195,7 +196,7 @@ function openAttachment(item: MediaPreview) {
 function updateProfile(next: Profile) {
   uni.setStorageSync(profileKey, next);
   profile.value = next;
-  feedback(bt('资料已保存'));
+  feedback('资料已保存');
 }
 
 async function chooseAvatar() {
@@ -216,7 +217,7 @@ async function chooseAvatar() {
     if (previous) void removeSavedMedia(previous).catch(() => {});
   } catch (cause: unknown) {
     if (saved) await removeSavedMedia(saved).catch(() => {});
-    if (!isPickerCanceled(cause)) feedback(bt('无法保存所选媒体'), true);
+    if (!isPickerCanceled(cause)) feedback('无法保存所选媒体', true);
   } finally {
     busy.value = false;
   }
@@ -230,14 +231,14 @@ function changeGender() {
       const gender = genders[result.tapIndex];
       if (!gender) return;
       try { updateProfile({ ...profile.value, gender }); }
-      catch { feedback(bt('保存资料失败'), true); }
+      catch { feedback('保存资料失败', true); }
     },
   });
 }
 
 function dateChanged(event: { detail: { value: string | number } }) {
   try { updateProfile({ ...profile.value, birthday: String(event.detail.value) }); }
-  catch { feedback(bt('保存资料失败'), true); }
+  catch { feedback('保存资料失败', true); }
 }
 
 const authVariant = ref<'rail' | 'cards'>('rail');
@@ -264,41 +265,41 @@ function submitAuth() {
   const account = username.value.trim();
   const secret = password.value;
   if (!account || secret.length < 6) {
-    feedback(bt('请输入账号和至少 6 位密码'), true);
+    feedback('请输入账号和至少 6 位密码', true);
     return;
   }
   if (authMode.value !== 'login' && secret !== confirmPassword.value) {
-    feedback(bt('两次密码输入不一致'), true);
+    feedback('两次密码输入不一致', true);
     return;
   }
   if (authMode.value === 'register') {
     if (users.has(account)) {
-      feedback(bt('账号已存在'), true);
+      feedback('账号已存在', true);
       return;
     }
     users.set(account, secret);
     changeAuthMode('login');
-    feedback(bt('注册成功'));
+    feedback('注册成功');
     return;
   }
   if (authMode.value === 'reset') {
     if (!users.has(account)) {
-      feedback(bt('请先注册该演示账号'), true);
+      feedback('请先注册该演示账号', true);
       return;
     }
     users.set(account, secret);
     changeAuthMode('login');
-    feedback(bt('密码已更新'));
+    feedback('密码已更新');
     return;
   }
   if (users.get(account) !== secret) {
-    feedback(bt('账号或密码不正确'), true);
+    feedback('账号或密码不正确', true);
     return;
   }
   session.value = account;
   password.value = '';
   uni.hideKeyboard();
-  feedback(bt('登录成功'));
+  feedback('登录成功');
 }
 </script>
 
@@ -328,7 +329,7 @@ function submitAuth() {
         <button class="secondary" @tap="preview = undefined">{{ bt('关闭') }}</button>
       </view>
     </view>
-    <text v-if="notice" class="lab-caption" :class="{ 'lab-error': error }">{{ notice }}</text>
+    <text v-if="notice" class="lab-caption" :class="{ 'lab-error': error }">{{ bt(notice) }}</text>
   </view>
 
   <view v-else-if="id === 'LGOEditProfileDemoVC'" class="lab">
@@ -338,7 +339,7 @@ function submitAuth() {
         <image v-if="avatar" class="profile-avatar" :src="avatar.src" mode="aspectFill" />
         <text v-else class="lab-caption">{{ bt('选择图片') }} ›</text>
       </button>
-      <button class="secondary profile-row" @tap="feedback(bt('等级达到2级才能修改昵称'))">
+      <button class="secondary profile-row" @tap="feedback('等级达到2级才能修改昵称')">
         <text>{{ bt('昵称') }}</text><text class="lab-caption">{{ profile.nickname }} ›</text>
       </button>
       <button class="secondary profile-row" @tap="changeGender">
@@ -346,11 +347,11 @@ function submitAuth() {
       </button>
       <picker mode="date" :value="profile.birthday || lastBirthday" :end="lastBirthday" @change="dateChanged">
         <view class="profile-row profile-picker">
-          <text>{{ bt('生日') }}</text><text class="lab-caption">{{ profile.birthday || bt('选择年月日') }} ›</text>
+          <text>{{ bt('生日') }}</text><text class="lab-caption">{{ profile.birthday ? displayDate(profile.birthday) : bt('选择年月日') }} ›</text>
         </view>
       </picker>
     </view>
-    <text v-if="notice" class="lab-caption" :class="{ 'lab-error': error }">{{ notice }}</text>
+    <text v-if="notice" class="lab-caption" :class="{ 'lab-error': error }">{{ bt(notice) }}</text>
   </view>
 
   <view v-else-if="id === 'JobsAppDoorDemoVC'" class="lab">
@@ -381,7 +382,7 @@ function submitAuth() {
         </view>
       </view>
     </view>
-    <text v-if="notice" class="lab-caption" :class="{ 'lab-error': error }">{{ notice }}</text>
+    <text v-if="notice" class="lab-caption" :class="{ 'lab-error': error }">{{ bt(notice) }}</text>
   </view>
 
   <SocialLab v-else :id="id" />

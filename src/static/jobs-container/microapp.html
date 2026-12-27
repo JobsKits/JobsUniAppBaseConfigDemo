@@ -5,10 +5,12 @@
 <title>教学微应用</title>
 <style>
   :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
-  body { margin: 14px; }
+  body { margin: 14px; color: var(--text, CanvasText); background: var(--surface, Canvas); }
   h1 { margin: 0 0 8px; font-size: 18px; }
   .fields { display: grid; gap: 8px; }
   input, button { box-sizing: border-box; min-height: 42px; padding: 8px 10px; font: inherit; }
+  input { color: inherit; border: 1px solid var(--border, ButtonBorder); background: var(--raised, Field); border-radius: 8px; }
+  button { color: var(--accent-text, ButtonText); background: var(--accent, ButtonFace); border: 0; border-radius: 8px; }
   output { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
 <h1>教学微应用</h1>
@@ -18,11 +20,14 @@
   <button id="save" type="button">保存草稿</button>
   <output aria-live="polite">等待宿主调用</output>
 </div>
+<script src="theme.js"></script>
 <script>
   const protocol = 'JobsUniMicroApp.v1';
   const host = new URL(location.href).searchParams.get('host');
   const draft = document.querySelector('#draft');
   const output = document.querySelector('output');
+  let edited = false;
+  draft.addEventListener('input', () => { edited = true; });
   function request(action, payload) {
     if (!host || parent === window) return;
     parent.postMessage({ protocol, kind: 'request', action, payload }, host);
@@ -37,6 +42,16 @@
   addEventListener('message', event => {
     if (event.source !== parent || event.origin !== host || event.data?.protocol !== protocol) return;
     const message = event.data;
+    if (message.kind === 'language') {
+      applyHostTheme(message);
+      document.documentElement.lang = message.language;
+      document.title = message.title;
+      document.querySelector('h1').textContent = message.title;
+      document.querySelector('label').textContent = message.field;
+      document.querySelector('#save').textContent = message.save;
+      if (!edited && draft.value !== message.draft) draft.value = message.draft;
+      output.textContent = message.status;
+    }
     if (message.kind === 'invoke') request(message.action, message.payload);
     if (message.kind === 'result') output.textContent = message.message;
   });

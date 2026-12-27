@@ -5,11 +5,12 @@
 <title>账户 Web 会话</title>
 <style>
   :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
-  body { margin: 14px; }
+  body { margin: 14px; color: var(--text, CanvasText); background: var(--surface, Canvas); }
   h1 { margin: 0 0 8px; font-size: 18px; }
 </style>
 <h1>Web 会话</h1>
 <p aria-live="polite">本次会话还没有草稿。</p>
+<script src="theme.js"></script>
 <script>
   const params = new URL(location.href).searchParams;
   const account = params.get('account');
@@ -19,6 +20,14 @@
   addEventListener('message', event => {
     const data = event.data;
     if (event.source !== parent || event.origin !== host || data?.protocol !== 'JobsUniSession.v1' || data.account !== account) return;
+    if (data.language) {
+      applyHostTheme(data);
+      document.documentElement.lang = data.language;
+      document.title = data.title;
+      document.querySelector('h1').textContent = data.title;
+      output.textContent = data.text;
+      return;
+    }
     output.textContent = Number.isSafeInteger(data.count) ? 'Web 草稿计数 ' + data.count : '本次会话还没有草稿。';
   });
 </script>

@@ -1,4 +1,4 @@
-import type { DatabaseBackend, DatabaseRecord } from './DatabaseTypes';
+import { checkedDatabase, type DatabaseBackend, type DatabaseRecord } from './DatabaseTypes';
 
 const databaseName = 'jobs-uni-indexeddb';
 const storeName = 'people';
@@ -46,7 +46,7 @@ export function createIndexedDatabase(factory: IDBFactory, keys: typeof IDBKeyRa
     }
   }
 
-  return {
+  return checkedDatabase({
     list(minimumAge) {
       return transaction<DatabaseRecord[]>('readonly', store => minimumAge === undefined
         ? store.getAll()
@@ -71,5 +71,5 @@ export function createIndexedDatabase(factory: IDBFactory, keys: typeof IDBKeyRa
     async clear() {
       await transaction('readwrite', store => store.clear());
     },
-  };
+  });
 }

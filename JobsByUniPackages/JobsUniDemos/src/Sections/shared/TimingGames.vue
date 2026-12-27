@@ -63,7 +63,8 @@ const prizes = [
 ];
 const angle = ref(0);
 const spinning = ref(false);
-const wheelStatus = ref('');
+const wheelStatus = ref<string[]>([]);
+const wheelText = computed(() => wheelStatus.value.map(key => bt(key)).join(' · '));
 const wheelCenter = { x: 0, y: 0, ready: false };
 let wheelTimer: ReturnType<typeof setTimeout> | undefined;
 let wheelGesture: { start: number; updated: number; velocity: number; moved: boolean } | undefined;
@@ -85,7 +86,7 @@ function measureWheel() {
 function wheelPrize() {
   const degrees = ((-angle.value % 360) + 360) % 360;
   const prize = prizes[Math.floor((degrees + 45) / 90) % prizes.length];
-  if (prize) wheelStatus.value = `${bt('本次结果')} · ${bt(prize.label)}`;
+  if (prize) wheelStatus.value = ['本次结果', prize.label];
 }
 
 function stopWheel(report = true) {
@@ -99,7 +100,7 @@ function stopWheel(report = true) {
 function spinWheel(delta: number, duration = 3000) {
   stopWheel(false);
   spinning.value = true;
-  wheelStatus.value = bt('转动中');
+  wheelStatus.value = ['转动中'];
   const start = Date.now();
   const from = angle.value % 360;
   function frame() {
@@ -160,7 +161,7 @@ function wheelTouchEnd() {
 
 function choosePrize(label: string, held = false) {
   if (Date.now() < suppressWheelTap || spinning.value) return;
-  wheelStatus.value = `${bt(held ? '长按开始' : '短按扇形')} · ${bt(label)}`;
+  wheelStatus.value = [held ? '长按开始' : '短按扇形', label];
   if (held) wheelHeld = true;
 }
 
@@ -257,8 +258,8 @@ onUnmounted(() => {
     <view class="timing-list">
       <view v-for="row in rows" :key="row.id" class="timing-row">
         <view>
-          <text class="timing-row-label">Row #{{ row.id }}</text>
-          <text class="lab-caption">tick {{ row.interval / 1000 }}s · {{ bt('初始') }} {{ row.duration }}s</text>
+          <text class="timing-row-label">{{ bt('第 %d 行', row.id) }}</text>
+          <text class="lab-caption">{{ bt('间隔') }} {{ row.interval / 1000 }}s · {{ bt('初始') }} {{ row.duration }}s</text>
         </view>
         <text class="timing-countdown" :class="{ elapsed: !row.remaining }">{{ countdown(row.remaining) }}</text>
       </view>
@@ -292,14 +293,14 @@ onUnmounted(() => {
       </view>
       <view class="timing-pointer" />
     </view>
-    <text v-if="wheelStatus" class="timing-result">{{ wheelStatus }}</text>
+    <text v-if="wheelText" class="timing-result">{{ wheelText }}</text>
     <button class="secondary timing-stop" :disabled="!spinning" @tap="stopWheel()">{{ bt('停止转动') }}</button>
   </view>
   <view v-else-if="id === 'RedPacketRainDemoVC'" class="lab timing-rain-lab">
     <view class="timing-rain-field">
-      <text class="timing-rain-count">{{ bt('已抢到') }} {{ caught }} {{ bt('个') }}</text>
+      <text class="timing-rain-count">{{ bt('已抢到 %d 个', caught) }}</text>
       <button v-for="packet in packets" :key="packet.id" class="timing-packet" :style="{ left: `${packet.position}%`, animationDuration: `${packet.duration}ms` }" :aria-label="bt('红包')" @tap="catchPacket(packet.id)">
-        <text class="timing-packet-shape" :style="{ transform: `rotate(${packet.tilt}deg)` }"><text class="timing-packet-seal">福</text></text>
+        <text class="timing-packet-shape" :style="{ transform: `rotate(${packet.tilt}deg)` }"><text class="timing-packet-seal">{{ bt('福') }}</text></text>
       </button>
     </view>
     <button class="timing-rain-toggle" :class="{ danger: raining }" @tap="toggleRain">{{ bt(raining ? '停止红包雨' : '开始红包雨') }}</button>
@@ -307,4 +308,4 @@ onUnmounted(() => {
 </template>
 
 <style src="../../lab.css"></style>
-<style src="JobsByUniPackages/JobsUniDemos/src/Sections/shared/timing.css" scoped></style>
+<style src="./timing.css" scoped></style>

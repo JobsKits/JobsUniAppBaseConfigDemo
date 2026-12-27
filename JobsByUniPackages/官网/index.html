@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>uni-app/JobsByUniPackages</title>
+<script>{
+  let mode
+  try { mode = localStorage.getItem('jobs.uni.docs.theme') } catch {}
+  document.documentElement.dataset.theme = ['light','dark'].includes(mode) ? mode
+    : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}</script>
+<link rel="stylesheet" href="./Site.css">
+<script defer src="./Reader.js"></script>
+</head>
+<body data-key="index">
+<header><div class="top wrap"><a class="brand" href="#top"><i aria-hidden="true"></i><span>uni-app/JobsByUniPackages</span></a>
+<div class="prefs"><select id="theme" aria-label="主题"></select><select id="language" aria-label="语言"></select></div></div>
+<div class="wrap rail"><nav><a href="#directory" data-i18n>组件索引</a><a href="#environment" data-i18n>运行环境</a><a href="#storage" data-i18n>数据库与版本</a></nav></div></header>
+<main id="top"><div class="hero"><div class="wrap spread"><div class="lead"><h1>uni-app<br><span data-i18n>组件目录</span></h1>
+      <p data-i18n>按功能查找私有包、接入示例和测试结果。</p>
+      <a class="go" href="#directory"><span data-i18n>组件索引</span> ↓</a></div>
+<figure><div id="scene"></div><figcaption><span data-i18n>模型为交互示意</span>　←　<span data-i18n>切换模型</span>　→</figcaption></figure>
+</div></div>
+<div class="wrap body"><section id="directory"><h2 data-i18n>组件索引</h2><div class="filters">
+    <span class="ring" style="--one:25%;--two:75%" aria-hidden="true"></span>
+    <div class="categories"><button data-group="全部" aria-pressed="true"><span data-i18n>全部</span> <b>12</b></button><button data-group="界面" aria-pressed="false"><span data-i18n>界面</span> <b>3</b></button><button data-group="基础能力" aria-pressed="false"><span data-i18n>基础能力</span> <b>6</b></button><button data-group="应用" aria-pressed="false"><span data-i18n>应用</span> <b>3</b></button></div>
+    <label>⌕ <input type="search" data-aria="筛选组件" data-placeholder="搜索包名或功能"></label>
+  </div><div class="cards"><a data-card="界面" href="../JobsUniAdvancedList/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/advanced-list</span><strong data-i18n>进阶列表</strong>
+    <span data-summary lang="zh-CN">为消息列表提供多选、置顶、侧滑操作和删除确认。可切换网格并替换单元格与页脚。</span><span class="api">JobsAdvancedListModel <b>↗</b></span>
+  </a><a data-card="基础能力" href="../JobsUniBarcode/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/barcode</span><strong data-i18n>二维码与条形码</strong>
+    <span data-summary lang="zh-CN">将文本转为二维码布尔矩阵或 Code 128 码元串。画布尺寸、留白和标志由调用方决定。</span><span class="api">encodeQRCode <b>↗</b></span>
+  </a><a data-card="应用" href="../JobsUniCatalog/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/catalog</span><strong data-i18n>目录与路由查找</strong>
+    <span data-summary lang="zh-CN">从首页分组查找子目录和叶子，按系统候选或指定语言翻译目录文字，并将五个旧数据库入口归一。</span><span class="api">findCatalogEntry <b>↗</b></span>
+  </a><a data-card="应用" href="../JobsUniDemos/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/demos</span><strong data-i18n>演示页面分发</strong>
+    <span data-summary lang="zh-CN">在同一个详情页内按目录 ID 分发各类实验。页面文案跟随宿主语言，未接入的条目显示来源和待移植提示。</span><span class="api">DemoScreen <b>↗</b></span>
+  </a><a data-card="基础能力" href="../JobsUniDiagnostics/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/diagnostics</span><strong data-i18n>脚本错误记录</strong>
+    <span data-summary lang="zh-CN">把异常和未处理的异步拒绝记录在本机，供侧栏查看、复制和清空。相同首行在一秒内去重。</span><span class="api">saveDiagnostic <b>↗</b></span>
+  </a><a data-card="界面" href="../JobsUniMediaGrid/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/media-grid</span><strong data-i18n>媒体九宫格</strong>
+    <span data-summary lang="zh-CN">以三列展示图片、动图和视频。编辑时可添加、换位与删除，只读时点按预览。</span><span class="api">JobsMediaGrid <b>↗</b></span>
+  </a><a data-card="界面" href="../JobsUniMediaSourceSheet/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/media-source-sheet</span><strong data-i18n>媒体来源菜单</strong>
+    <span data-summary lang="zh-CN">将相册、拍照和取消组合为底部菜单，向宿主返回选择或关闭事件。</span><span class="api">JobsMediaSourceSheet <b>↗</b></span>
+  </a><a data-card="应用" href="../JobsUniShell/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/shell</span><strong data-i18n>主题与偏好</strong>
+    <span data-summary lang="zh-CN">共享语言、主题、首页顺序、浮钟与搜索记录。按路由去重最近使用。通过 scheme 读取生效外观，shellStyle 提供控件配色。</span><span class="api">setPreference <b>↗</b></span>
+  </a><a data-card="基础能力" href="../JobsUniStorage/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/storage</span><strong data-i18n>三端记录存储</strong>
+    <span data-summary lang="zh-CN">通过同一套增删改查和年龄筛选接口，访问键值数据、浏览器对象仓或原生 SQL 表。</span><span class="api">createUniStorageDatabase <b>↗</b></span>
+  </a><a data-card="基础能力" href="../JobsUniTextArchive/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/text-archive</span><strong data-i18n>文本压缩与恢复</strong>
+    <span data-summary lang="zh-CN">压缩多语言文本并还原已有归档，兼容旧版二进制属性列表。遇到损坏或超限数据时给出错误。</span><span class="api">compressString <b>↗</b></span>
+  </a><a data-card="基础能力" href="../JobsUniTouch/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/touch</span><strong data-i18n>触点与命中判断</strong>
+    <span data-summary lang="zh-CN">归一触摸、鼠标和组件事件坐标，限制拖动范围，并用多边形判断命中。</span><span class="api">eventPoint <b>↗</b></span>
+  </a><a data-card="基础能力" href="../JobsUniValidation/官网/index.html" target="_blank" rel="noopener noreferrer">
+    <span class="package">@jobs-uni/validation</span><strong data-i18n>输入校验与验证码</strong>
+    <span data-summary lang="zh-CN">检查证件号码格式、出生日期和校验位，或按字符组生成本地演示验证码。</span><span class="api">createCaptcha <b>↗</b></span>
+  </a></div><p id="empty" hidden data-i18n>未找到匹配组件</p></section>
+<section id="environment"><h2 data-i18n>运行环境</h2><p lang="zh-CN">Node.js >=22.12.0，Vue 3.4.21，TypeScript 5.4.5，uni-app 3.0.0-5030420261029002。其余版本组合未验证。</p><p lang="zh-CN">在工程根目录执行 npm ci，再运行 npm run dev:h5。迁移时复制本包及其依赖的私有包，使用相同的 workspace 名称和版本，由目标工程编译源码。</p><div class="sample"><button type="button" data-aria="复制" data-copy><span data-i18n>复制</span></button>
+  <details open><summary>Shell</summary><pre><code>npm ci
+npm run check:all
+npm run test:h5</code></pre></details></div><p lang="zh-CN">2026-12-27 · MacOS arm64，Node.js 26.15.1。完整工作区 33 项通过，无失败或跳过。独立检出缺少同级 RN 时跳过 1 项目录比对。复测使用 npm run check:all，执行 npm run test:h5 复测 Chrome 159 的触控模拟。npm run test:themes 核对三种主题、弹层与系统外观变化。npm run test:locales 核对 11 种语言下 170 个入口的标题、首屏和读屏文案。</p></section>
+<section id="storage"><h2 data-i18n>数据库与版本</h2><p lang="zh-CN">uni Storage 使用 jobs.uni.db.UniStorageDemo，缺键时按传入的旧 ID 合并且保留源键。H5 使用 jobs-uni-indexeddb v1 的 people 仓。App 使用 _doc/jobs-uni-database.db 的 people 表，操作串行并在结束后关闭连接。引擎版本随宿主变化。</p><p lang="zh-CN">分发不写库。子页分别使用 uni Storage、IndexedDB 或 App SQLite。JobsMobileDB 0.1.0-dev 单独使用 H5 OPFS 和 SQLite 3.53.0，插件仅在 H5 加载。</p>
+       <p lang="zh-CN">文档站仅用 localStorage 记录主题和语言。同一来源的组件目录与子站同步主题，项目依赖图谱和应用各自保存偏好。未选择时跟随系统，存储不可用时只在本页生效。站点不访问应用业务库。</p><a href="../JobsUniStorage/官网/index.html#storage" target="_blank" rel="noopener noreferrer">JobsUniStorage ↗</a></section></div></main>
+<footer class="wrap"><a href="https://github.com/JobsKits/JobsUniAppBaseConfigDemo" target="_blank" rel="noopener noreferrer">JobsUniAppBaseConfigDemo ↗</a> · <a href="https://threejs.org/" target="_blank" rel="noopener noreferrer">Three.js r180 ↗</a> · <a href="https://mermaid.js.org/" target="_blank" rel="noopener noreferrer">Mermaid 11.17.2 ↗</a></footer>
+<aside><button type="button" data-aria="返回页首" data-top>↑</button><button type="button" data-aria="跳至页尾" data-bottom>↓</button></aside>
+</body></html>

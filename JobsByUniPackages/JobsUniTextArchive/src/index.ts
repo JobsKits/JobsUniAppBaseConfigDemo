@@ -124,6 +124,10 @@ function readLegacyData(archive: Uint8Array): Uint8Array {
 export function compressString(input: string): string {
   if (input.length > archiveLimit) throw new Error('文本超出示例大小上限');
   const compressed = deflateRaw(input);
+  // 避免成功生成一份解压入口会因超长而拒绝的 Base64 归档。
+  if (Math.ceil((marker.length + compressed.length) / 3) * 4 > archiveLimit) {
+    throw new Error('归档超出示例大小上限');
+  }
   const archive = new Uint8Array(marker.length + compressed.length);
   archive.set(marker);
   archive.set(compressed, marker.length);

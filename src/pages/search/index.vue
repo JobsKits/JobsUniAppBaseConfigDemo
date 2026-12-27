@@ -4,6 +4,9 @@ import { prefs, rememberSearch, setPreference, shellStyle, tr } from '@jobs-uni/
 import { computed, ref } from 'vue'
 import LabHeader from '../../components/LabHeader.vue'
 import { backToCatalog, displayTitle, openDemo, routeGlyph } from '../../routeUi'
+import { useWindowTheme } from '../../windowTheme'
+
+useWindowTheme()
 
 type SearchEntry = { entry: CatalogEntry; group: string }
 
@@ -23,8 +26,14 @@ const matches = computed(() => {
   const needle = term.value
   if (!needle) return []
   return available.filter(({ entry, group }) =>
-    [entry.id, entry.title, displayTitle(entry.title), entry.subtitle, group, displayTitle(group)]
-      .some((value) => value?.toLocaleLowerCase().includes(needle)),
+    [
+      entry.id,
+      entry.title, displayTitle(entry.title),
+      entry.subtitle, displayTitle(entry.subtitle ?? ''),
+      entry.section, displayTitle(entry.section ?? ''),
+      group, displayTitle(group),
+      ...(entry.keywords ?? []),
+    ].some((value) => value?.toLocaleLowerCase().includes(needle)),
   )
 })
 
@@ -66,11 +75,11 @@ function clearHistory() {
       <view class="input-row">
         <text class="shell-row-icon">⌕</text>
         <input v-model="query" class="search-input" :placeholder="tr('搜索 Demo')" confirm-type="search"
-          @confirm="rememberSearch(query)" aria-label="搜索 Demo" />
+          @confirm="rememberSearch(query)" :aria-label="tr('搜索 Demo')" />
         <button v-if="query" class="lab-icon-button clear" :aria-label="tr('清空输入')" @click="query = ''">×</button>
       </view>
       <template v-if="term">
-        <text class="search-head lab-muted">{{ results.length }} {{ tr('个结果') }}</text>
+        <text class="search-head lab-muted">{{ tr('搜索结果：%@').replace('%@', String(results.length)) }}</text>
         <view v-if="results.length" class="shell-card">
           <button v-for="{ entry, text } in results" :key="entry.id" class="shell-row" @click="select(entry)">
             <text class="shell-row-icon">{{ routeGlyph(entry) }}</text>

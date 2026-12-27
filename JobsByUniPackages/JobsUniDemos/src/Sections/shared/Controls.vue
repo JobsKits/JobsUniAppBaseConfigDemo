@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { scheme, shellStyle } from '@jobs-uni/shell';
+import { bt, displayDate } from './business';
 import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import RefreshDirections from './RefreshDirections.vue';
 
@@ -8,6 +10,14 @@ const value = ref(0);
 const menu = ref(false);
 const selected = ref('');
 const feedback = ref('');
+const feedbackValues = ref<number[]>([]);
+function report(key: string, ...values: number[]) {
+  feedback.value = key;
+  feedbackValues.value = values;
+}
+const feedbackText = computed(() => feedback.value === '已选：%@'
+  ? bt(feedback.value, bt(selected.value))
+  : bt(feedback.value, ...feedbackValues.value));
 const typed = ref('');
 const second = ref('');
 const reveal = ref(false);
@@ -37,7 +47,8 @@ const retainedRows = computed(() => props.id === 'FoldTableDemoVC' && !menu.valu
 const gridRows = computed(() => props.id.includes('Collection') || props.id.endsWith('.collectionView'));
 const imageError = ref(false);
 const today = new Date();
-const pickedDate = ref(today.toISOString().slice(0, 10));
+const pickedDate = ref([today.getFullYear(), today.getMonth() + 1, today.getDate()]
+  .map(value => String(value).padStart(2, '0')).join('-'));
 const pattern = ref<number[]>([]);
 const patternStorage = 'jobs.uni.gesture-demo';
 let dragging = false;
@@ -46,20 +57,21 @@ let rect: { left: number; top: number; width: number; height: number } | undefin
 
 function choose(option: string) {
   selected.value = option;
-  feedback.value = `已选：${option}`;
+  feedback.value = '已选：%@';
   menu.value = false;
 }
 
 function alert() {
   uni.showModal({
-    title: props.id === 'UIAlertDemoVC' ? '系统弹出框' : '确认操作',
-    content: '请选择确定或取消。',
+    confirmText: bt('确定'), cancelText: bt('取消'),
+    title: bt(props.id === 'UIAlertDemoVC' ? '系统弹出框' : '确认操作'),
+    content: bt('请选择确定或取消。'),
     success: result => { feedback.value = result.confirm ? '已确定' : '已取消'; },
   });
 }
 
 function showToast() {
-  uni.showToast({ title: '操作完成', icon: 'success', duration: 1400 });
+  uni.showToast({ title: bt('操作完成'), icon: 'success', duration: 1400 });
 }
 
 function loadRows(extend = false) {
@@ -74,9 +86,9 @@ function loadRows(extend = false) {
 }
 
 function longRow(row: number) {
-  uni.showActionSheet({ itemList: ['选择该行', '删除该行'], success: result => {
+  uni.showActionSheet({ itemList: [bt('选择该行'), bt('删除该行')], success: result => {
     if (result.tapIndex === 0) {
-      feedback.value = `已选第 ${row} 行`;
+      report('已选第 %d 行', row);
       return;
     }
     rows.value = rows.value.filter(item => item !== row);
@@ -165,84 +177,89 @@ onUnmounted(() => clearTimeout(cycle));
 <template>
   <view class="lab">
     <template v-if="mode === 'field'">
-      <text class="lab-headline">{{ id === 'UITextViewDemoVC' ? '多行文本输入' : '普通输入与密码' }}</text>
-      <textarea v-if="id === 'UITextViewDemoVC'" v-model="typed" maxlength="160" placeholder="输入多行文本" auto-height />
-      <input v-else v-model="typed" placeholder="输入文本" confirm-type="next" />
+      <text class="lab-headline">{{ bt(id === 'UITextViewDemoVC' ? '多行文本输入' : '普通输入与密码') }}</text>
+      <textarea v-if="id === 'UITextViewDemoVC'" v-model="typed" maxlength="160" :placeholder="bt('输入多行文本')" auto-height />
+      <input v-else v-model="typed" :placeholder="bt('输入文本')" confirm-type="next" />
       <template v-if="id !== 'UITextViewDemoVC'">
-        <input v-model="second" :password="!reveal" placeholder="输入密码" confirm-type="done" />
-        <button class="secondary" @tap="reveal = !reveal">{{ reveal ? '隐藏密码' : '显示密码' }}</button>
+        <input v-model="second" :password="!reveal" :placeholder="bt('输入密码')" confirm-type="done" />
+        <button class="secondary" @tap="reveal = !reveal">{{ bt(reveal ? '隐藏密码' : '显示密码') }}</button>
       </template>
-      <text class="lab-caption">输入 {{ typed.length }} 个字符</text>
+      <text class="lab-caption">{{ bt('输入 %d 个字符', typed.length) }}</text>
       <view class="lab-row">
-        <button @tap="dismissKeyboard">收起键盘</button>
-        <button class="secondary" @tap="typed = ''; second = ''">清空</button>
+        <button @tap="dismissKeyboard">{{ bt('收起键盘') }}</button>
+        <button class="secondary" @tap="typed = ''; second = ''">{{ bt('清空') }}</button>
       </view>
     </template>
     <template v-else-if="mode === 'overlay'">
       <view v-if="id === 'FSPopoverDemoVC' || id === 'JobsContextMenuDemoVC'" class="dropdown">
-        <button @tap="menu = !menu" @longpress="menu = true">{{ selected || '展开选择' }} ▾</button>
+        <button @tap="menu = !menu" @longpress="menu = true">{{ bt(selected || '展开选择') }} ▾</button>
         <view v-if="menu" class="lab-card dropdown-panel">
-          <button v-for="option in options" :key="option" class="secondary" @tap="choose(option)">{{ option }}</button>
+          <button v-for="option in options" :key="option" class="secondary" @tap="choose(option)">{{ bt(option) }}</button>
         </view>
       </view>
       <template v-else-if="id === 'JobsSideDrawerDemoVC'">
-        <button @tap="menu = !menu">{{ menu ? '关闭抽屉' : '打开抽屉' }}</button>
+        <button @tap="menu = !menu">{{ bt(menu ? '关闭抽屉' : '打开抽屉') }}</button>
         <view class="drawer-preview">
-          <view class="drawer-host" :class="{ shifted: menu }">内容区</view>
-          <view class="drawer-side" :class="{ shown: menu }" @tap="menu = false">侧栏 · 点击收起</view>
+          <view class="drawer-host" :class="{ shifted: menu }">{{ bt('内容区') }}</view>
+          <view class="drawer-side" :class="{ shown: menu }" @tap="menu = false">{{ bt('侧栏 · 点击收起') }}</view>
         </view>
       </template>
-      <button v-else-if="id === 'ToastDemoVC'" @tap="showToast">显示提示</button>
-      <button v-else @tap="alert">{{ id === 'UIAlertDemoVC' ? '弹出确定／取消' : '显示演示弹层' }}</button>
+      <button v-else-if="id === 'ToastDemoVC'" @tap="showToast">{{ bt('显示提示') }}</button>
+      <button v-else @tap="alert">{{ bt(id === 'UIAlertDemoVC' ? '弹出确定／取消' : '显示演示弹层') }}</button>
     </template>
     <RefreshDirections v-else-if="id === 'JobsSwiftRefresherDemoVC'" />
     <template v-else-if="mode === 'list'">
       <view class="lab-row">
-        <button id="jobs-uni-reload" :disabled="refreshing" @tap="loadRows(false)">{{ refreshing ? '加载中' : '重新加载' }}</button>
-        <button class="secondary" :disabled="refreshing || !rows.length" @tap="loadRows(true)">加载更多</button>
-        <button v-if="id === 'FoldTableDemoVC'" class="secondary" @tap="menu = !menu">{{ menu ? '收起' : '展开' }}</button>
-        <button v-else class="secondary" :disabled="refreshing || !rows.length" @tap="rows = []">清空</button>
+        <button id="jobs-uni-reload" :disabled="refreshing" @tap="loadRows(false)">{{ bt(refreshing ? '加载中' : '重新加载') }}</button>
+        <button class="secondary" :disabled="refreshing || !rows.length" @tap="loadRows(true)">{{ bt('加载更多') }}</button>
+        <button v-if="id === 'FoldTableDemoVC'" class="secondary" @tap="menu = !menu">{{ bt(menu ? '收起' : '展开') }}</button>
+        <button v-else class="secondary" :disabled="refreshing || !rows.length" @tap="rows = []">{{ bt('清空') }}</button>
       </view>
-      <scroll-view scroll-y refresher-enabled :refresher-triggered="refreshing" class="list" @refresherrefresh="loadRows(false)">
-        <view v-if="!rows.length" class="lab-card empty">{{ refreshing ? '正在刷新…' : '暂无数据' }}</view>
+      <scroll-view scroll-y refresher-enabled :refresher-background="shellStyle['--bg']"
+        :refresher-default-style="scheme === 'dark' ? 'white' : 'black'" :refresher-triggered="refreshing" class="list" @refresherrefresh="loadRows(false)">
+        <view v-if="!rows.length" class="lab-card empty">{{ bt(refreshing ? '正在刷新…' : '暂无数据') }}</view>
         <view v-else class="rows" :class="{ grid: gridRows }">
-          <view v-for="row in retainedRows" :key="row" class="lab-card" @tap="feedback = '已进入第 ' + row + ' 行'" @longpress="longRow(row)">第 {{ row }} 行</view>
+          <view v-for="row in retainedRows" :key="row" class="lab-card" @tap="report('已进入第 %d 行', row)" @longpress="longRow(row)">{{ bt('第 %d 行', row) }}</view>
         </view>
       </scroll-view>
     </template>
     <template v-else-if="mode === 'date'">
-      <text class="lab-headline">选择日期</text>
+      <text class="lab-headline">{{ bt('选择日期') }}</text>
       <picker mode="date" :value="pickedDate" @change="selectDate">
-        <view class="lab-card">{{ pickedDate }} ▾</view>
+        <view class="lab-card">{{ displayDate(pickedDate) }} ▾</view>
       </picker>
-      <text class="lab-caption">当前选中{{ pickedDate }}</text>
+      <text class="lab-caption">{{ bt('当前选中') }} {{ displayDate(pickedDate) }}</text>
     </template>
     <template v-else-if="mode === 'text'">
-      <view class="lab-row"><button class="secondary" @tap="menu = !menu">{{ menu ? '关闭强调' : '强调文字' }}</button></view>
-      <textarea v-model="typed" placeholder="编辑后实时预览" auto-height />
+      <view class="lab-row"><button class="secondary" @tap="menu = !menu">{{ bt(menu ? '关闭强调' : '强调文字') }}</button></view>
+      <textarea v-model="typed" :placeholder="bt('编辑后实时预览')" auto-height />
       <view class="lab-card lab-output" :class="{ emphasis: menu }" @tap="feedback = '文字预览已点按'">
-        <text>{{ typed || '文字预览 · UniApp Demo' }}</text>
+        <text>{{ typed || bt('文字预览 · UniApp Demo') }}</text>
       </view>
     </template>
     <template v-else-if="mode === 'carousel'">
-      <swiper :current="value" circular indicator-dots :autoplay="id === 'JobsMarqueeDemoVC'" class="cards" @change="carouselChange">
+      <swiper :current="value" circular indicator-dots :indicator-color="shellStyle['--control-track']" :indicator-active-color="shellStyle['--accent']"
+        :autoplay="id === 'JobsMarqueeDemoVC'" class="cards" @change="carouselChange">
         <swiper-item v-for="(image, index) in images" :key="image">
           <view class="lab-card slide">
             <image v-if="id === 'PicLoadDemoVC' && !imageError" :src="image" mode="aspectFill" class="slide-image" @error="imageError = true" />
-            <text v-else>{{ imageError ? '图片加载失败' : '卡片 ' + (index + 1) }}</text>
+            <text v-else>{{ imageError ? bt('图片加载失败') : bt('卡片 %d', index + 1) }}</text>
           </view>
         </swiper-item>
       </swiper>
-      <text class="lab-caption">滑动选择 · 当前 {{ value + 1 }}</text>
+      <text class="lab-caption">{{ bt('滑动选择 · 当前 %d', value + 1) }}</text>
       <view class="lab-row">
-        <button class="secondary" @tap="value = (value + 2) % 3">上一项</button>
-        <button @tap="value = (value + 1) % 3">下一项</button>
+        <button class="secondary" @tap="value = (value + 2) % 3">{{ bt('上一项') }}</button>
+        <button @tap="value = (value + 1) % 3">{{ bt('下一项') }}</button>
       </view>
     </template>
     <template v-else-if="mode === 'gesture'">
       <template v-if="id === 'SlideToUnlockDemoVC'">
-        <view class="lab-card"><slider :value="value" :disabled="feedback === '已解锁'" @change="slide" /></view>
-        <button class="secondary" @tap="value = 0; feedback = ''">重置</button>
+        <view class="lab-card">
+          <slider :value="value" :disabled="feedback === '已解锁'"
+            :active-color="shellStyle['--accent']" :background-color="shellStyle['--control-track']" :block-color="shellStyle['--accent']" @change="slide" />
+        </view>
+        <button class="secondary" @tap="value = 0; feedback = ''">{{ bt('重置') }}</button>
       </template>
       <template v-else>
         <view class="lab-card gesture-grid" @touchstart="acquireGrid" @touchmove.stop.prevent="motion" @touchend="finishGesture">
@@ -250,38 +267,38 @@ onUnmounted(() => clearTimeout(cycle));
             <text class="dot" :class="{ active: pattern.includes(index) }">{{ index }}</text>
           </view>
         </view>
-        <text class="lab-caption">滑动连点或逐点点击，首次输入保存本地演示图案。</text>
+        <text class="lab-caption">{{ bt('滑动连点或逐点点击，首次输入保存本地演示图案。') }}</text>
         <view class="lab-row">
-          <button @tap="verifyPattern">确认图案</button>
-          <button class="secondary" @tap="pattern = []; feedback = ''">清空输入</button>
-          <button class="danger" @tap="resetPattern">重置图案</button>
+          <button @tap="verifyPattern">{{ bt('确认图案') }}</button>
+          <button class="secondary" @tap="pattern = []; feedback = ''">{{ bt('清空输入') }}</button>
+          <button class="danger" @tap="resetPattern">{{ bt('重置图案') }}</button>
         </view>
       </template>
     </template>
     <template v-else-if="mode === 'table'">
-      <text class="lab-caption">横向滚动查看列，首列固定。点按单元格查看坐标。</text>
+      <text class="lab-caption">{{ bt('横向滚动查看列，首列固定。点按单元格查看坐标。') }}</text>
       <scroll-view scroll-x class="table-viewport">
         <view v-for="row in 8" :key="row" class="table-row" :class="{ 'table-header': row === 1 }">
-          <text class="table-cell sticky">{{ row === 1 ? '项目' : '记录 ' + (row - 1) }}</text>
-          <text v-for="col in 8" :key="col" class="table-cell" @tap="feedback = '第 ' + row + ' 行 / 第 ' + (col + 1) + ' 列'">
-            {{ row === 1 ? '字段 ' + col : row * 100 + col }}
+          <text class="table-cell sticky">{{ row === 1 ? bt('项目') : bt('记录 %d', row - 1) }}</text>
+          <text v-for="col in 8" :key="col" class="table-cell" @tap="report('第 %d 行 / 第 %d 列', row, col + 1)">
+            {{ row === 1 ? bt('字段 %d', col) : row * 100 + col }}
           </text>
         </view>
       </scroll-view>
     </template>
     <template v-else-if="mode === 'tabs'">
-      <view class="lab-card tab-preview">{{ ['Demo', '消息', '我的'][value] }}</view>
-      <view class="lab-row"><button v-for="(tab, index) in ['Demo', '消息', '我的']" :key="tab" :class="{ secondary: value !== index }" @tap="value = index">{{ tab }}</button></view>
+      <view class="lab-card tab-preview">{{ bt(['Demo', '消息', '我的'][value]) }}</view>
+      <view class="lab-row"><button v-for="(tab, index) in ['Demo', '消息', '我的']" :key="tab" :class="{ secondary: value !== index }" @tap="value = index">{{ bt(tab) }}</button></view>
     </template>
     <template v-else>
       <view class="lab-card dial">{{ value }}</view>
       <view class="lab-row">
         <button class="secondary" :disabled="value <= 0" @tap="value--">−</button>
-        <button @tap="value++; feedback = '已点按 ' + value + ' 次'" @longpress="feedback = '已长按'">＋</button>
-        <button class="secondary" @tap="value = 0; feedback = '已重置'">重置</button>
+        <button @tap="value++; report('已点按 %d 次', value)" @longpress="feedback = '已长按'">＋</button>
+        <button class="secondary" @tap="value = 0; feedback = '已重置'">{{ bt('重置') }}</button>
       </view>
     </template>
-    <text v-if="feedback" class="lab-caption" role="status">{{ feedback }}</text>
+    <text v-if="feedback" class="lab-caption" role="status">{{ feedbackText }}</text>
   </view>
 </template>
 
@@ -306,7 +323,7 @@ onUnmounted(() => clearTimeout(cycle));
 .dial { text-align: center; font-size: 44px; font-variant-numeric: tabular-nums; }
 .gesture-grid { box-sizing: border-box; display: grid; grid-template-columns: repeat(3, 1fr); width: 260px; height: 260px; max-width: 100%; align-self: center; padding: 0; touch-action: none; }
 .dot-cell { display: flex; align-items: center; justify-content: center; }
-.dot { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 25px; border: 2px solid var(--border, #dadde4); }
+.dot { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 25px; border: 2px solid var(--control-track, #dadde4); }
 .dot.active { border-color: var(--accent, #0069d9); background: var(--accent, #0069d9); color: var(--accent-text, #fff); }
 .table-viewport { width: 100%; border: 1px solid var(--border, #dadde4); }
 .table-row { display: flex; width: 760px; }
