@@ -2,7 +2,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：67（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：68（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 2026-11-28 以 [Swift UIKit App 骨架功能盘点](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/.项目相关报告/App骨架功能盘点.md>)及 [RN 对齐结构](<../../JobsBaseConfig@JobsRNBaseConfigDemo/.项目相关报告/RN App 骨架资产盘点.md>)为基准。全量状态见 [路由对照表](./uni-app%20路由对照表.md)。
 
@@ -10,6 +10,7 @@
 
 | 资产 | 当前行为、默认值和生命周期 | 实现与差异 |
 | --- | --- | --- |
+| 官网两处手机 | [首屏录播旁](../官网/index.html)和[下方交互区](../官网/index.html#lab)分别运行本工程 [**uni-app**](https://uniapp.dcloud.net.cn/) H5 构建，支持搜索、打开、返回与回首页，共 170 条路由（含 25 条子路由）。启动跳过开屏，语言和明暗跟随官网。每部手机独立保留导航、localStorage 和 sessionStorage，刷新即释放。数据库沿用同源浏览器存储，需 HTTPS 或 localhost。 | [路由数据](../官网/Phone/routes.js) · [交互桥](../官网/phone.js) · [构建工具](../官网/Tools/phone.mjs)。保留工程内 44 个待实现入口。限制外联和设备权限。已用本机 Chrome 逐路由检查渲染，抽测计时器、主题语言、微应用和数据库。未验远端和真机。 |
 | 安装 | `npm ci` 安装 12 个本地私有工作区并自动运行 `postinstall`。缺少启动资源、解析到工作区之外或版本不一致时失败。校验通过后离线同步[官网依赖图谱](../Scripts/README.md#dependency-graph)，缺锁或校验失败保留旧数据。隔离副本已通过 `npm ci` 和图谱核验。 | [package.json](../package.json)、[postinstall](../Scripts/Tools/Postinstall/postinstall.mjs) |
 | 启动与开屏 | 默认开启本地图片开屏，自动退出或点按跳过。开屏显隐在设置中保存 | [首页](../src/pages/home/index.vue)、[偏好](../JobsByUniPackages/JobsUniShell/src/preferences.ts)。Swift 的多种开屏素材策略未全部移植 |
 | 首页目录 | 默认展开首组。点按展开，长按进入分组排序或置顶菜单。蓝圈随顺序重排。置顶、排序及最近浏览保存在设备。402 CSS px 视口采用 44 px 导航、26 px 卡片侧边距、64 px 单行分组头、56 px Demo 行和 16 px 卡片间距。窄屏组名可换行 | [首页](../src/pages/home/index.vue)、[共享导航](../src/components/LabHeader.vue)、[目录](../JobsByUniPackages/JobsUniCatalog/src/catalog.ts)。排序入口使用上移、下移和完成 |

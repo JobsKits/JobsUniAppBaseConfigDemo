@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' data: blob:; worker-src 'self' data: blob:; form-action 'none'; base-uri 'none'">
+  <script src="../phone.js" data-phone></script><style>body::after{animation:none!important}</style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <style>html, html body { background: var(--bg, Canvas); color: var(--text, CanvasText) }</style>
+    <script>
+      // 主包加载前只读 uni Storage 的偏好，避免手动模式在首帧闪回系统外观。
+      (() => {
+        // 禁止站点数据时，浏览器读取属性就会抛错。让 uni 在当前文档按无存储启动。
+        for (const key of ['localStorage', 'sessionStorage']) {
+          try {
+            void window[key]
+          } catch (error) {
+            if (error.name === 'SecurityError') Reflect.defineProperty(window, key, { configurable: true, value: undefined })
+          }
+        }
+        let choice
+        try {
+          const saved = JSON.parse(localStorage.getItem('jobs.uni.shell.prefs.v1') || 'null')
+          choice = saved?.data?.theme
+        } catch {}
+        const dark = choice === 'dark' || (choice !== 'light' && window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        const background = dark ? '#101114' : '#FFFFFF'
+        document.documentElement.style.setProperty('--bg', background)
+        document.querySelector('meta[name="theme-color"]').content = background
+      })()
+    </script>
+    <title>Jobs Uni-app Demo</title>
+    <script defer src="./runtime.js"></script>
+    <link rel="stylesheet" href="./assets/style.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

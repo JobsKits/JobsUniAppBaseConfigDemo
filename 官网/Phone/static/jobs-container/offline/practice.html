@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PWA 离线页</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 14px; color: var(--text, CanvasText); background: var(--surface, Canvas); }
+  h1 { margin: 0 0 12px; font-size: 18px; }
+</style>
+<h1>PWA 离线页</h1>
+<p id="status">正在读取离线资源…</p>
+<p id="resource"></p>
+<script src="../theme.js"></script>
+<script>
+  const status = document.querySelector('#status');
+  let labels = {
+    reading: '正在读取离线资源…', worker: '由 Service Worker 控制', network: '由网络加载',
+    failure: '无法读取资源', note: 'Jobs uni-app 容器离线示例',
+  };
+  let state = 'reading', content = '', error = '';
+  function render() {
+    status.textContent = labels[state] + error;
+    document.querySelector('#resource').textContent = content.trim() === 'Jobs uni-app 容器离线示例'
+      ? labels.note : content;
+  }
+  addEventListener('message', event => {
+    if (event.source !== parent || event.origin !== location.origin || event.data?.protocol !== 'JobsUniOffline.v1') return;
+    labels = event.data;
+    applyHostTheme(labels);
+    document.documentElement.lang = labels.language;
+    document.title = labels.title;
+    document.querySelector('h1').textContent = labels.title;
+    render();
+  });
+  fetch('note.txt').then(response => {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.text();
+  }).then(text => {
+    state = navigator.serviceWorker.controller ? 'worker' : 'network';
+    content = text;
+    render();
+  }).catch(reason => {
+    state = 'failure';
+    error = ' · ' + reason.message;
+    render();
+  });
+</script>

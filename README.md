@@ -33,7 +33,7 @@
 
 > 当前总行数：126（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
-[项目官网](./官网/index.html) · [依赖数据](./官网/Dependencies/graph.json) · [更新及校验](./官网/README.md) · [项目规约](./AGENTS.md) · [Pages 目标地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/)
+[项目官网](./官网/index.html) · [交互体验](./官网/index.html#lab) · [依赖数据](./官网/Dependencies/graph.json) · [更新及校验](./官网/README.md) · [项目规约](./AGENTS.md) · [Pages 目标地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/)
 
 [**Vue 3**](https://vuejs.org/) + [**uni-app**](https://uniapp.dcloud.net.cn/) 功能实验室。首页、目录、搜索、侧栏、设置和主题以 <u>[**Swift**](https://www.swift.org/)</u> [**UIKit**](https://developer.apple.com/documentation/uikit) Demo 为基准。工程可本地编译 [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html)、[**微信小程序**](https://developers.weixin.qq.com/miniprogram/dev/framework/)和原生 App 所需的 [**uni-app**](https://uniapp.dcloud.net.cn/) 资源。
 

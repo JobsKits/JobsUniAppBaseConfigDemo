@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教学微应用</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 14px; color: var(--text, CanvasText); background: var(--surface, Canvas); }
+  h1 { margin: 0 0 8px; font-size: 18px; }
+  .fields { display: grid; gap: 8px; }
+  input, button { box-sizing: border-box; min-height: 42px; padding: 8px 10px; font: inherit; }
+  input { color: inherit; border: 1px solid var(--border, ButtonBorder); background: var(--raised, Field); border-radius: 8px; }
+  button { color: var(--accent-text, ButtonText); background: var(--accent, ButtonFace); border: 0; border-radius: 8px; }
+  output { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<h1>教学微应用</h1>
+<div class="fields">
+  <label for="draft">微应用草稿</label>
+  <input id="draft" value="来自微应用的草稿" maxlength="1024">
+  <button id="save" type="button">保存草稿</button>
+  <output aria-live="polite">等待宿主调用</output>
+</div>
+<script>// 各页面校验消息来源和协议后，仅应用宿主约定的颜色。
+function applyHostTheme({ scheme, colors }) {
+  if (scheme !== 'dark' && scheme !== 'light') return;
+  const style = document.documentElement.style;
+  style.colorScheme = scheme;
+  for (const key of ['--text', '--surface', '--raised', '--border', '--accent', '--accent-text']) {
+    const color = colors?.[key];
+    if (typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) style.setProperty(key, color);
+  }
+}
+</script>
+<script>
+  const protocol = 'JobsUniMicroApp.v1';
+  const host = new URL(location.href).searchParams.get('host');
+  const draft = document.querySelector('#draft');
+  const output = document.querySelector('output');
+  let edited = false;
+  draft.addEventListener('input', () => { edited = true; });
+  function request(action, payload) {
+    if (!host || parent === window) return;
+    parent.postMessage({ protocol, kind: 'request', action, payload }, host === 'null' ? '*' : host);
+  }
+  function saveDraft() {
+    request('saveDraft', draft.value);
+  }
+  document.querySelector('#save').addEventListener('click', saveDraft);
+  draft.addEventListener('keydown', event => {
+    if (event.key === 'Enter') saveDraft();
+  });
+  addEventListener('message', event => {
+    if (event.source !== parent || event.origin !== host || event.data?.protocol !== protocol) return;
+    const message = event.data;
+    if (message.kind === 'language') {
+      applyHostTheme(message);
+      document.documentElement.lang = message.language;
+      document.title = message.title;
+      document.querySelector('h1').textContent = message.title;
+      document.querySelector('label').textContent = message.field;
+      document.querySelector('#save').textContent = message.save;
+      if (!edited && draft.value !== message.draft) draft.value = message.draft;
+      output.textContent = message.status;
+    }
+    if (message.kind === 'invoke') request(message.action, message.payload);
+    if (message.kind === 'result') output.textContent = message.message;
+  });
+</script>
