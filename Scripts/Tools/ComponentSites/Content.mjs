@@ -7,7 +7,10 @@ import { components } from './Catalog.mjs';
 export const repo = 'https://github.com/JobsKits/JobsUniAppBaseConfigDemo';
 export const pages = 'https://jobskits.github.io/JobsUniAppBaseConfigDemo/';
 export const title = 'uni-app/JobsByUniPackages';
-export const env = `Node.js ${app.engines.node}，Vue ${app.dependencies.vue}，TypeScript ${app.devDependencies.typescript}，uni-app ${app.dependencies['@dcloudio/uni-app']}。其余版本组合未验证。`;
+export function environment(format) {
+  return `Node.js ${format(app.engines.node)}，Vue ${format(app.dependencies.vue)}，TypeScript ${format(app.devDependencies.typescript)}，uni-app ${format(app.dependencies['@dcloudio/uni-app'])}。其余版本组合未验证。`;
+}
+const env = environment(version => version);
 export const install = '在工程根目录执行 npm ci，再运行 npm run dev:h5。迁移时复制本包及其依赖的私有包，使用相同的 workspace 名称和版本，由目标工程编译源码。';
 export const evidence = '2026-12-27 · MacOS arm64，Node.js 26.15.1。完整工作区 33 项通过，无失败或跳过。独立检出缺少同级 RN 时跳过 1 项目录比对。复测使用 npm run check:all，执行 npm run test:h5 复测 Chrome 159 的触控模拟。npm run test:themes 核对三种主题、弹层与系统外观变化。npm run test:locales 核对 11 种语言下 170 个入口的标题、首屏和读屏文案。';
 export const storage = '文档站仅用 localStorage 记录主题和语言。同一来源的组件目录与子站同步主题，项目依赖图谱和应用各自保存偏好。未选择时跟随系统，存储不可用时只在本页生效。站点不访问应用业务库。';
@@ -41,7 +44,7 @@ for (const item of items) {
   item.platforms = platforms;
   item.dependencies = Object.entries(deps).map(([name, version]) => ({
     name, version, folder: byName.get(name)?.folder,
-    href: byName.has(name) ? '../../' + byName.get(name).folder + '/官网/index.html'
+    href: byName.has(name) ? '../../' + byName.get(name).folder + '/.官网/index.html'
       : name === '@jobs/mobile-db' ? repo + '/tree/main/Packages/JobsMobileDB'
       : 'https://www.npmjs.com/package/' + name,
   }));
@@ -81,7 +84,7 @@ ${heading(++n, 'integration', '环境与接入')}
 
 ${item.use}
 
-[本地官网](./官网/index.html) · [Pages 预定地址](${pages}${folder}/官网/) · [组件目录](../README.md) · [维护规约](./AGENTS.md)
+[本地官网](./.官网/index.html) · [Pages 预定地址](${pages}${folder}/官网/) · [组件目录](../README.md) · [维护规约](./AGENTS.md)
 
 - [私有包](./package.json) ${mono(pkg.name)} ${mono(pkg.version)}，${platforms}。${deps ? '直接依赖 ' + deps : '无直接运行依赖'}。
 - ${env.replace('Node.js', '[**Node.js**](https://nodejs.org/)').replace('Vue ', '[**Vue**](https://vuejs.org/) ').replace('TypeScript', '[**TypeScript**](https://www.typescriptlang.org/)').replace('uni-app', '[**uni-app**](https://uniapp.dcloud.net.cn/)')}
@@ -121,20 +124,22 @@ ${heading(1, 'contract', '接口与验收')}
 
 - 从 ${mono(item.pkg.name)} 的[公开入口](./src/index.ts)接入，核对[真实使用方](../../${item.source})和[测试](../../Tests/${item.test}.test.mjs)。${item.limit}
 - ${item.data} 改动先补正常、异常和边界断言。${item.proof}需保留。
-- 同步[说明源](../../${docs})、[README](./README.md)、[官网](./官网/index.html)及[总目录](../README.md)。在宿主根执行 ${mono('npm run check:all')}，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
+- 同步[说明源](../../${docs})、[README](./README.md)、[官网](./.官网/index.html)及[总目录](../README.md)。在宿主根执行 ${mono('npm run check:all')}，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
 
 ${end}
 `, true);
 }
 
 export function directory() {
-  return withLineCount(`${intro(title)}[**uni-app**](https://uniapp.dcloud.net.cn/) 在本仓用 [**npm workspaces**](https://docs.npmjs.com/cli/using-npm/workspaces) 管理 ${items.length} 个私有源码包。[打开离线官网](./官网/index.html) · [Pages 预定地址](${pages}官网/) · [宿主](../README.md)
+  return withLineCount(`${intro(title)}[**uni-app**](https://uniapp.dcloud.net.cn/) 在本仓用 [**npm workspaces**](https://docs.npmjs.com/cli/using-npm/workspaces) 管理 ${items.length} 个私有源码包。[打开离线官网](./.官网/index.html) · [Pages 预定地址](${pages}官网/) · [宿主](../README.md)
 
 ${heading(1, 'components', '组件索引')}
 
+目录环图中央显示全部包数，每个扇区标明该分类的包数和占比。分组与搜索仅筛选下方卡片，环图始终按完整清单统计。
+
 | 分类 | 组件与接入示例 | 本地官网 | 公开包 | 评分 |
 | --- | --- | --- | --- | ---: |
-${items.map(i => `| ${i.group} | [${i.title}](./${i.folder}/README.md) | [${i.folder}](./${i.folder}/官网/index.html) | ${mono(i.pkg.name)} | ${i.score}/100 |`).join('\n')}
+${items.map(i => `| ${i.group} | [${i.title}](./${i.folder}/README.md) | [${i.folder}](./${i.folder}/.官网/index.html) | ${mono(i.pkg.name)} | ${i.score}/100 |`).join('\n')}
 
 ${heading(2, 'checks', '接入与验收')}
 

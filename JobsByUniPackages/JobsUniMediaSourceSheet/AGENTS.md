@@ -25,6 +25,6 @@
 
 - 从 `@jobs-uni/media-source-sheet` 的[公开入口](./src/index.ts)接入，核对[真实使用方](../../JobsByUniPackages/JobsUniDemos/src/Sections/shared/AvatarCarousel.vue)和[测试](../../Tests/ui-packages.test.mjs)。相册与相机分别返回 gallery 和 camera。宿主控制开关、申请权限并取回文件。真机安全区与授权待验。
 - 没有持久化状态，关闭由宿主更新 open，组件不接触实际文件。 改动先补正常、异常和边界断言。开关状态、三项按钮和自定义翻译需保留。
-- 同步[说明源](../../Scripts/Tools/ComponentSites/Catalog.mjs)、[README](./README.md)、[官网](./官网/index.html)及[总目录](../README.md)。在宿主根执行 `npm run check:all`，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
+- 同步[说明源](../../Scripts/Tools/ComponentSites/Catalog.mjs)、[README](./README.md)、[官网](./.官网/index.html)及[总目录](../README.md)。在宿主根执行 `npm run check:all`，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

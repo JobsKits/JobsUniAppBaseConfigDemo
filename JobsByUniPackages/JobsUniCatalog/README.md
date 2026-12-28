@@ -29,7 +29,7 @@
 
 从首页分组查找子目录和叶子，按系统候选或指定语言翻译目录文字，并将五个旧数据库入口归一。
 
-[本地官网](./官网/index.html) · [Pages 预定地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/JobsUniCatalog/官网/) · [组件目录](../README.md) · [维护规约](./AGENTS.md)
+[本地官网](./.官网/index.html) · [Pages 预定地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/JobsUniCatalog/官网/) · [组件目录](../README.md) · [维护规约](./AGENTS.md)
 
 - [私有包](./package.json) `@jobs-uni/catalog` `1.0.0`，H5 / 微信小程序 / App 离线资源。无直接运行依赖。
 - [**Node.js**](https://nodejs.org/) >=22.12.0，[**Vue**](https://vuejs.org/) 3.4.21，[**TypeScript**](https://www.typescriptlang.org/) 5.4.5，[**uni-app**](https://uniapp.dcloud.net.cn/) 3.0.0-5030420261029002。其余版本组合未验证。

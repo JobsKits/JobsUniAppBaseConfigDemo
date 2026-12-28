@@ -25,6 +25,6 @@
 
 - 从 `@jobs-uni/advanced-list` 的[公开入口](./src/index.ts)接入，核对[真实使用方](../../JobsByUniPackages/JobsUniDemos/src/Sections/shared/SocialLab.vue)和[测试](../../Tests/ui-packages.test.mjs)。列表默认启用勾选和长按，网格默认关闭。页面提供翻译与关闭回调。实机侧滑手感待验。
 - 响应式数组由页面持有。关闭列表不会写入数据库，销毁页面后释放示例。 改动先补正常、异常和边界断言。置顶排序、禁用编辑、切换网格与删除空态需保留。
-- 同步[说明源](../../Scripts/Tools/ComponentSites/Catalog.mjs)、[README](./README.md)、[官网](./官网/index.html)及[总目录](../README.md)。在宿主根执行 `npm run check:all`，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
+- 同步[说明源](../../Scripts/Tools/ComponentSites/Catalog.mjs)、[README](./README.md)、[官网](./.官网/index.html)及[总目录](../README.md)。在宿主根执行 `npm run check:all`，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

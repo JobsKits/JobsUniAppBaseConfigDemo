@@ -15,7 +15,7 @@ try {
   await page.addScriptTag({ path: join(here, 'node_modules/mermaid/dist/mermaid.min.js') });
   const files = new Map();
   function emit(dir, name, content) {
-    files.set(join(dir, '官网', name), content);
+    files.set(join(dir, '.官网', name), content);
   }
   for (const item of items) {
     const charts = await page.evaluate(async graphs => {

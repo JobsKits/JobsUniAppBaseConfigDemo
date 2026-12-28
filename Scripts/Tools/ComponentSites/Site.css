@@ -40,8 +40,12 @@ figure{text-align:center;min-width:0;background-image:radial-gradient(var(--rule
 figcaption{font-size:13px;color:var(--muted);margin:9px auto 0;background:var(--hero);width:fit-content;padding:0 12px}
 section{padding-bottom:34px}
 h2{position:sticky;top:var(--header);z-index:2;background:var(--paper);padding:21px 0 13px;border-bottom:1px solid var(--rule);margin-bottom:21px;font-size:24px}
-.filters{flex-wrap:wrap;margin-bottom:26px}
-.ring{width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--group-ui) var(--one),var(--group-core) var(--one) var(--two),var(--group-app) var(--two));mask:radial-gradient(circle,transparent 42%,black 44%)}
+.filters{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 24px;margin-bottom:26px}
+.ring{position:relative;width:160px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--group-ui) var(--one),var(--group-core) var(--one) var(--two),var(--group-app) var(--two));font-variant-numeric:tabular-nums}
+.ring .total{position:absolute;inset:34%;display:grid;place-items:center;background:var(--paper);border-radius:50%;font-size:20px}
+.slice{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;white-space:nowrap;color:var(--paper);font-size:13px;font-weight:600;line-height:1.15}
+.slice b{font-size:18px;font-weight:700}
+.slice [data-i18n]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .categories{gap:6px;flex-wrap:wrap}
 .categories button{font-size:14px;border-radius:18px;line-height:1.4}
 .categories button:not(:first-child):before{content:"";display:inline-block;width:8px;height:8px;background:var(--group-ui);border-radius:50%;margin-right:6px}
@@ -86,7 +90,9 @@ aside button{background:var(--tint);color:var(--ink);font-size:19px;padding:3px 
 @media(max-width:960px){
  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
  .spread{gap:16px}
- .filters label{margin-left:0}
+ .filters{grid-template-columns:auto minmax(0,1fr)}
+ .ring{grid-row:span 2}
+ .filters label{margin-left:0;justify-self:start}
  .scores{grid-template-columns:1fr;gap:0}
  .brand{font-size:15px}
 }
@@ -101,8 +107,9 @@ aside button{background:var(--tint);color:var(--ink);font-size:19px;padding:3px 
  .lead p{margin:10px 0}
  .go{padding:7px 16px}
  #scene{height:238px}
+ .filters{grid-template-columns:1fr;justify-items:center}
  .filters label{width:100%}
- .categories{flex:1}
+ .categories{justify-content:center}
  .categories button{font-size:13px;padding:4px 9px}
  .line{grid-template-columns:1fr 1fr;gap:6px}
  .line span:last-child{grid-column:1/-1}
@@ -112,7 +119,9 @@ aside button{background:var(--tint);color:var(--ink);font-size:19px;padding:3px 
  h2{font-size:21px;padding-top:12px}
  .diagram{padding:8px}
  .viewport{height:110px}
- .ring{display:none}
  .body{padding-right:13px}
+}
+@media(max-width:480px){
+ .categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}

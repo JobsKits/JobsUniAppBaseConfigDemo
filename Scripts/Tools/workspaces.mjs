@@ -14,7 +14,7 @@ export function workspaces() {
   const packages = new Map();
   if (!app.private || !expected.size) throw Error('应用必须私有且声明本地包。');
   for (const entry of readdirSync(packagesDir, { withFileTypes: true })) {
-    if (entry.name === '官网' || entry.name.startsWith('.') || !entry.isDirectory()) continue;
+    if (entry.name === '.官网' || entry.name.startsWith('.') || !entry.isDirectory()) continue;
     const dir = join(packagesDir, entry.name);
     const pkg = manifest(dir);
     const { name, version } = pkg;

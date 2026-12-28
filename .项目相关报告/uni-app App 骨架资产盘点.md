@@ -2,7 +2,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：68（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：69（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 2026-11-28 以 [Swift UIKit App 骨架功能盘点](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/.项目相关报告/App骨架功能盘点.md>)及 [RN 对齐结构](<../../JobsBaseConfig@JobsRNBaseConfigDemo/.项目相关报告/RN App 骨架资产盘点.md>)为基准。全量状态见 [路由对照表](./uni-app%20路由对照表.md)。
 
@@ -10,7 +10,8 @@
 
 | 资产 | 当前行为、默认值和生命周期 | 实现与差异 |
 | --- | --- | --- |
-| 官网两处手机 | [首屏录播旁](../官网/index.html)和[下方交互区](../官网/index.html#lab)分别运行本工程 [**uni-app**](https://uniapp.dcloud.net.cn/) H5 构建，支持搜索、打开、返回与回首页，共 170 条路由（含 25 条子路由）。启动跳过开屏，语言和明暗跟随官网。每部手机独立保留导航、localStorage 和 sessionStorage，刷新即释放。数据库沿用同源浏览器存储，需 HTTPS 或 localhost。 | [路由数据](../官网/Phone/routes.js) · [交互桥](../官网/phone.js) · [构建工具](../官网/Tools/phone.mjs)。保留工程内 44 个待实现入口。限制外联和设备权限。已用本机 Chrome 逐路由检查渲染，抽测计时器、主题语言、微应用和数据库。未验远端和真机。 |
+| 官网两处手机 | [首屏手机](../.官网/index.html#overview)和[下方交互区](../.官网/index.html#lab)分别运行本工程 [**uni-app**](https://uniapp.dcloud.net.cn/) H5 构建，支持搜索、打开、返回与回首页，共 170 条路由（含 25 条子路由）。启动跳过开屏，语言和明暗跟随官网。每部手机独立保留导航、localStorage 和 sessionStorage，刷新即释放。数据库沿用同源浏览器存储，需 HTTPS 或 localhost。 | [路由数据](../.官网/Phone/routes.js) · [交互桥](../.官网/phone.js) · [构建工具](../.官网/Tools/phone.mjs)。保留工程内 44 个待实现入口。限制外联和设备权限。已用本机 Chrome 逐路由检查渲染，抽测计时器、主题语言、微应用和数据库。未验远端和真机。 [交互布局](../.官网/lab.js)由中间手机决定桌面三栏高度。左右各自滚动，切换示例后详情回顶。首屏标题为完整工程名 `JobsUniAppBaseConfigDemo`，名称前不加图标。下方手机在首页时，右栏按[页面](../.官网/index.html)中 `#demo-nearby` 的 `data-examples` 顺序列出五个快捷示例，点选仅在下方手机打开。点机内手势条回首页，点边框或按 Home 复位角度。面板滚动位置不跨刷新保存。 |
+| [Fastlane](../Scripts/fastlane/README.md) | 在 macOS 或 [Windows](../Scripts/fastlane/【WindowsOS】🚀Fastlane.ps1/README.md) 手动选择任务后执行一次，无偏好存储。默认构建目标为 H5，微信与 App 资源分别选择，不发布。 | [Fastfile](../Scripts/fastlane/Fastfile) 已在 macOS 实测列出任务、检查工程、读取版本和运行工作区测试。在独立副本通过菜单脚本构建 H5，微信小程序、App 资源和浏览器回归待实测。Windows 的 7 个任务已通过模拟命令核对，Windows 实机待验。 |
 | 安装 | `npm ci` 安装 12 个本地私有工作区并自动运行 `postinstall`。缺少启动资源、解析到工作区之外或版本不一致时失败。校验通过后离线同步[官网依赖图谱](../Scripts/README.md#dependency-graph)，缺锁或校验失败保留旧数据。隔离副本已通过 `npm ci` 和图谱核验。 | [package.json](../package.json)、[postinstall](../Scripts/Tools/Postinstall/postinstall.mjs) |
 | 启动与开屏 | 默认开启本地图片开屏，自动退出或点按跳过。开屏显隐在设置中保存 | [首页](../src/pages/home/index.vue)、[偏好](../JobsByUniPackages/JobsUniShell/src/preferences.ts)。Swift 的多种开屏素材策略未全部移植 |
 | 首页目录 | 默认展开首组。点按展开，长按进入分组排序或置顶菜单。蓝圈随顺序重排。置顶、排序及最近浏览保存在设备。402 CSS px 视口采用 44 px 导航、26 px 卡片侧边距、64 px 单行分组头、56 px Demo 行和 16 px 卡片间距。窄屏组名可换行 | [首页](../src/pages/home/index.vue)、[共享导航](../src/components/LabHeader.vue)、[目录](../JobsByUniPackages/JobsUniCatalog/src/catalog.ts)。排序入口使用上移、下移和完成 |
@@ -25,7 +26,7 @@
 | 演示页外观 | 切换系统外观时保留输入、选中、计时、授权、画布笔迹及数据库位置。按宿主生效模式同步嵌入页和离线资源。TraitChange 默认跟随应用，手动模拟只影响卡片。媒体预览、验证码图案与码图保留固有色 | [演示样式](../JobsByUniPackages/JobsUniDemos/src/lab.css)、[局部模拟](../JobsByUniPackages/JobsUniDemos/src/Sections/shared/MoreControls.vue)、[嵌入页](../src/static/jobs-container/theme.js)、[JobsRemoteKits](../src/static/JobsRemoteKits/index.html)。外部 JobsMobileDB 沿用宿主变量，未改外部包 |
 | 演示页多语言 | 按当前语言显示标题、按钮、输入提示、确认框、校验反馈、容器消息和待移植说明。输入、存储键和协议值保留原值。数据库切换语言时等当前操作结束再重建视图，按原账户只读恢复页码，深页恢复耗时随页数增加 | [目录](../JobsByUniPackages/JobsUniCatalog/src/index.ts)、[演示分发](../JobsByUniPackages/JobsUniDemos/DemoScreen.vue)、[数据库适配](../JobsByUniPackages/JobsUniDemos/src/Sections/database/MobileDB.ts)。验证码字符保留原字符集，系统缺少对应地区译名时可能显示英文 |
 | 路由与子页 | 登记 19 组、145 个一级项、25 个二级项。已接入 118 个可操作页面和 6 个子目录，2 个部分实现，44 个待移植。数据库采用 uni-app 独立入口 | [页面分发](../src/pages/demo/index.vue)、[演示包](../JobsByUniPackages/JobsUniDemos/DemoScreen.vue) |
-| 组件目录 | [汇总官网](../JobsByUniPackages/官网/index.html)按用途筛选，进入 12 个子站。默认跟随系统，主题与语言仅保存在浏览器本地，交互模型不连接真实设备，离屏暂停。子站共用汇总目录的脚本与样式，导出后整体复制 | [包清单](../JobsByUniPackages/README.md) · [站点工具](../Scripts/Tools/ComponentSites/README.md)。与应用运行资源隔离 |
+| 组件目录 | [汇总官网](../JobsByUniPackages/.官网/index.html)按用途筛选，进入 12 个子站。环图中央显示总数，各扇区依次标注界面 3 个（25%）、基础能力 6 个（50%）、应用 3 个（25%）。筛选和搜索只影响卡片。默认跟随系统，主题与语言仅保存在浏览器本地，交互模型不连接真实设备，离屏暂停。子站共用汇总目录的脚本与样式，导出后整体复制。[版本区间](../Scripts/Tools/ComponentSites/Render.mjs)按清单生成，如 `[22.12.0, +∞)`，已核对桌面与窄屏。 | [包清单](../JobsByUniPackages/README.md) · [站点工具](../Scripts/Tools/ComponentSites/README.md)。与应用运行资源隔离。2026-12-28 在 Chrome 离线核对本地和导出目录，另在禁用 WebGL 时核对 320、390、768、960、1280 px 的明暗主题、扇区文字位置和筛选保留。未验真机及线上站点。 |
 | 公共基础能力 | 条码页挂载后绘制；压缩默认编码模式；证件和验证码仅页内计算。触点默认先取活动手指，九宫格优先取变化手指，退出页面丢弃手势状态。包不写入业务存储 | [条码](../JobsByUniPackages/JobsUniBarcode/README.md) · [文本压缩](../JobsByUniPackages/JobsUniTextArchive/README.md) · [校验](../JobsByUniPackages/JobsUniValidation/README.md) · [触控](../JobsByUniPackages/JobsUniTouch/README.md) |
 | 数据库适配 | 键值记录首次缺键才迁移，保留原始键。H5 用 people 对象仓，App 按操作串行打开并关闭 SQLite。业务层注入平台对象，名称与路径保持不变。JobsMobileDB 仍由宿主单独提供 | [三种适配器](../JobsByUniPackages/JobsUniStorage/README.md) · [分发页](../JobsByUniPackages/JobsUniDemos/src/Sections/database/StorageLab.vue) |
 
@@ -52,7 +53,7 @@
 
 | 范围 | 实际证据 |
 | --- | --- |
-| 2026-12-27 官网主题与语言 | [工程首页](../官网/index.html)与[组件站](../JobsByUniPackages/官网/index.html)顶栏并排提供白天、黑夜、跟随系统及十种语言，两项默认跟随系统。[工程偏好](../官网/preferences.js)与[组件偏好](../Scripts/Tools/ComponentSites/Locale.js)分开保存，组件站使用 `jobs.uni.docs.theme` 和 `jobs.uni.docs.language`，存储不可用时仅当前页生效。[**Chrome**](https://www.google.com/chrome/) 离线验证工程首页 320、390、768、1080、1360 px 的主题与语言切换、刷新及存储异常。组件目录和子站共 13 页逐页验证三态主题、十语导航、刷新和 320 px 布局，在导出副本复测 24 张图、36 处复制和同源页面的语言与主题同步。目录卡片和组件首屏简介另补英文与繁体中文，并离线复测英文首屏和演示操作。其他语种的部分简介及各语言下的技术正文、评分依据和部分演示状态仍保留中文，未做逐句母语审校、真机和线上验收。 |
+| 2026-12-27 官网主题与语言 | [工程首页](../.官网/index.html)与[组件站](../JobsByUniPackages/.官网/index.html)顶栏并排提供白天、黑夜、跟随系统及十种语言，两项默认跟随系统。[工程偏好](../.官网/preferences.js)与[组件偏好](../Scripts/Tools/ComponentSites/Locale.js)分开保存，组件站使用 `jobs.uni.docs.theme` 和 `jobs.uni.docs.language`，存储不可用时仅当前页生效。[**Chrome**](https://www.google.com/chrome/) 离线验证工程首页 320、390、768、1080、1360 px 的主题与语言切换、刷新及存储异常。组件目录和子站共 13 页逐页验证三态主题、十语导航、刷新和 320 px 布局，在导出副本复测 24 张图、36 处复制和同源页面的语言与主题同步。目录卡片和组件首屏简介另补英文与繁体中文，并离线复测英文首屏和演示操作。其他语种的部分简介及各语言下的技术正文、评分依据和部分演示状态仍保留中文，未做逐句母语审校、真机和线上验收。 |
 | 2026-12-27 主题回归 | [H5 逐页脚本](../Tests/h5-themes.mjs)使用 Chrome 159、390 × 844 触控模拟。固定白天与黑夜各搭配相反的系统外观，跟随系统在每个入口执行浅 → 深 → 浅。三种模式分别从首页进入并返回 170 项，合计 510 次导航往返、850 次配色检查，未捕获异常和配色断言失败均为 0。另验 [320 px 英文首帧、设置三态、搜索、侧栏五页、世界时钟和已打开的弹层](../Tests/h5-theme-panels.mjs)。独立浏览器禁用站点存储后仍可切换。 |
 | 2026-12-27 交互与对比度 | 除容器、数据库两组外的 160 项另查普通文字与实色背景，白天 21 页、黑夜 4 页曾低于 4.5∶1，修复后该范围均未检出，排除禁用控件、转盘图案和渐变色样。另验 16 个 Demo 的 40 次明暗切换、5 个嵌入与数据库页面的 45 组状态，离线 PWA 旧缓存升级及断网重载通过。未遍历所有业务分支。 |
 | 2026-12-27 构建与站点 | [颜色与恢复测试](../Tests/theme.test.mjs)纳入 33 项自动化测试，全数通过。H5、微信小程序和 App 离线资源编译及产物检查通过。11 种语言逐页复验通过。主站图谱、组件汇总与 12 个子站离线检查三态、切换后保留状态、同站多窗口同步，24 张图表配色通过。应用、图谱、组件站分别存储偏好。未验证托管部署及原生真机。 |

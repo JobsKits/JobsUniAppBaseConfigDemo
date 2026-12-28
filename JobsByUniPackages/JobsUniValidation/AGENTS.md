@@ -25,6 +25,6 @@
 
 - 从 `@jobs-uni/validation` 的[公开入口](./src/index.ts)接入，核对[真实使用方](../../JobsByUniPackages/JobsUniDemos/src/Sections/shared/UtilityExamples.vue)和[测试](../../Tests/utilities.test.mjs)。格式校验无法确认身份。验证码仅供演示，不能用于鉴权。真机不同字体字形待验。
 - 只在内存中计算，无网络请求，不记录输入的证件号码。 改动先补正常、异常和边界断言。15 位转换、闰日、校验位、31 组字符与长度限制需保留。
-- 同步[说明源](../../Scripts/Tools/ComponentSites/Catalog.mjs)、[README](./README.md)、[官网](./官网/index.html)及[总目录](../README.md)。在宿主根执行 `npm run check:all`，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
+- 同步[说明源](../../Scripts/Tools/ComponentSites/Catalog.mjs)、[README](./README.md)、[官网](./.官网/index.html)及[总目录](../README.md)。在宿主根执行 `npm run check:all`，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

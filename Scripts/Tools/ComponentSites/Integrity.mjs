@@ -14,7 +14,7 @@ export function checksums() {
   for (const name of ['Reader.js', 'Scene.js', 'Locale.js', 'package-lock.json', 'Build.mjs']) {
     result[name] = hash(new URL(name, import.meta.url));
   }
-  for (const asset of ['官网/Reader.js', '官网/Three.LICENSE.txt', ...items.map(i => i.folder + '/官网/index.html')]) {
+  for (const asset of ['.官网/Reader.js', '.官网/Three.LICENSE.txt', ...items.map(i => i.folder + '/.官网/index.html')]) {
     result[asset] = hash(join(packagesDir, asset));
   }
   return result;

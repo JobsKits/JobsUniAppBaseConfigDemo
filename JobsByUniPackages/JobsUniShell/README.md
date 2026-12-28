@@ -31,7 +31,7 @@
 
 共享语言、主题、首页顺序、浮钟与搜索记录。按路由去重最近使用。通过 scheme 读取生效外观，shellStyle 提供控件配色。
 
-[本地官网](./官网/index.html) · [Pages 预定地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/JobsUniShell/官网/) · [组件目录](../README.md) · [维护规约](./AGENTS.md)
+[本地官网](./.官网/index.html) · [Pages 预定地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/JobsUniShell/官网/) · [组件目录](../README.md) · [维护规约](./AGENTS.md)
 
 - [私有包](./package.json) `@jobs-uni/shell` `1.0.0`，H5 / 微信小程序 / App 离线资源。直接依赖 [`@jobs-uni/catalog`](../JobsUniCatalog/README.md) `1.0.0`、[`vue`](https://www.npmjs.com/package/vue) `^3.4.21`。
 - [**Node.js**](https://nodejs.org/) >=22.12.0，[**Vue**](https://vuejs.org/) 3.4.21，[**TypeScript**](https://www.typescriptlang.org/) 5.4.5，[**uni-app**](https://uniapp.dcloud.net.cn/) 3.0.0-5030420261029002。其余版本组合未验证。

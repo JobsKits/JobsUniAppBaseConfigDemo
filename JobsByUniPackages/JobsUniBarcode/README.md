@@ -27,7 +27,7 @@
 
 将文本转为二维码布尔矩阵或 Code 128 码元串。画布尺寸、留白和标志由调用方决定。
 
-[本地官网](./官网/index.html) · [Pages 预定地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/JobsUniBarcode/官网/) · [组件目录](../README.md) · [维护规约](./AGENTS.md)
+[本地官网](./.官网/index.html) · [Pages 预定地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/JobsUniBarcode/官网/) · [组件目录](../README.md) · [维护规约](./AGENTS.md)
 
 - [私有包](./package.json) `@jobs-uni/barcode` `1.0.0`，H5 / 微信小程序 / App 离线资源。直接依赖 [`jsbarcode`](https://www.npmjs.com/package/jsbarcode) `3.12.3`、[`qrcode-generator`](https://www.npmjs.com/package/qrcode-generator) `2.0.4`。
 - [**Node.js**](https://nodejs.org/) >=22.12.0，[**Vue**](https://vuejs.org/) 3.4.21，[**TypeScript**](https://www.typescriptlang.org/) 5.4.5，[**uni-app**](https://uniapp.dcloud.net.cn/) 3.0.0-5030420261029002。其余版本组合未验证。

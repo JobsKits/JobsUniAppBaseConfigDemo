@@ -1,4 +1,25 @@
-import { items, groups, repo, title, env, install, storage, evidence } from './Content.mjs';
+import { items, groups, repo, title, environment, install, storage, evidence } from './Content.mjs';
+
+// 仅转换清单中的正式版本范围。精确版本、路径和其他来源按原值展示。
+function versionRange(value) {
+  const intervals = value.split(/\s*\|\|\s*/).map(part => {
+    const bounds = part.match(/^(?:(>=?)\s*(\d+(?:\.\d+){0,2}))?\s*(?:(<=?)\s*(\d+(?:\.\d+){0,2}))?$/);
+    if (bounds && (bounds[1] || bounds[3])) {
+      const [, left, min, right, max] = bounds;
+      return `${left === '>=' ? '[' : '('}${min ?? '−∞'}, ${max ?? '+∞'}${right === '<=' ? ']' : ')'}`;
+    }
+    const npm = part.match(/^([~^])(\d+)\.(\d+)\.(\d+)$/);
+    if (!npm) return null;
+    const [, op, major, minor, patch] = npm;
+    const upper = op === '^' && major !== '0' ? `${Number(major) + 1}.0.0`
+      : op === '~' || minor !== '0' ? `${major}.${Number(minor) + 1}.0`
+      : `0.0.${Number(patch) + 1}`;
+    return `[${part.slice(1)}, ${upper})`;
+  });
+  return intervals.includes(null) ? value : intervals.join(' ∪ ');
+}
+
+const env = environment(versionRange);
 
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const external = 'target="_blank" rel="noopener noreferrer"';
@@ -22,22 +43,35 @@ function diagram(svg, source) {
 
 function directory() {
   const counts = groups.map(group => items.filter(i => i.group === group).length);
+  // 扇区边界和文字锚点共用累计数量，界面筛选不改变总目录分母。
+  let start = 0;
+  const labels = counts.map((count, i) => {
+    if (!count) return '';
+    const angle = (start + count / 2) * 2 * Math.PI / items.length;
+    start += count;
+    const x = (50 + 33 * Math.sin(angle)).toFixed(3);
+    const y = (50 - 33 * Math.cos(angle)).toFixed(3);
+    const share = Math.round(count * 1000 / items.length) / 10;
+    return `<span class="slice" role="listitem" style="left:${x}%;top:${y}%">${text(groups[i])}<b>${count}</b> <span>${share}%</span></span>`;
+  }).join('');
   const filters = ['全部', ...groups].map((g, i) => `<button data-group="${g}" aria-pressed="${i === 0}">${text(g)} <b>${i ? counts[i-1] : items.length}</b></button>`).join('');
-  const cards = items.map(i => `<a data-card="${i.group}" href="../${i.folder}/官网/index.html" ${external}>
+  const cards = items.map(i => `<a data-card="${i.group}" href="../${i.folder}/.官网/index.html" ${external}>
     <span class="package">${i.pkg.name}</span><strong data-i18n>${i.title}</strong>
     <span data-summary lang="zh-CN">${i.use}</span><span class="api">${i.api} <b>↗</b></span>
   </a>`).join('');
   const first = counts[0] * 100 / items.length;
   const second = first + counts[1] * 100 / items.length;
   return `<div class="filters">
-    <span class="ring" style="--one:${first}%;--two:${second}%" aria-hidden="true"></span>
+    <div class="ring" style="--one:${first}%;--two:${second}%" role="list" data-aria="组件索引">
+      <b class="total" aria-hidden="true">${items.length}</b>${labels}
+    </div>
     <div class="categories">${filters}</div>
     <label>⌕ <input type="search" data-aria="筛选组件" data-placeholder="搜索包名或功能"></label>
   </div><div class="cards">${cards}</div><p id="empty" hidden data-i18n>未找到匹配组件</p>`;
 }
 
 function details(item, charts) {
-  const deps = item.dependencies.map(d => link(d.href, d.name + ' ' + d.version)).join('　');
+  const deps = item.dependencies.map(d => link(d.href, d.name + ' ' + versionRange(d.version))).join('　');
   return [
     ['environment', '运行环境', `<div class="metrics">${metric(item.pkg.version, '版本')}${metric(item.platforms,'适用平台')}${metric(item.dependencies.length, '直接依赖')}</div>
       <p lang="zh-CN">${env}</p>${deps ? '<p class="deps">' + deps + '</p>' : ''}<p lang="zh-CN">${item.limit}</p>`],
@@ -52,14 +86,14 @@ function details(item, charts) {
 }
 
 export function render(item, charts) {
-  const prefix = item ? '../../官网/' : './';
-  const home = item ? '<a href="../../官网/index.html" ' + external + '>' + text('组件目录') + ' ↗</a>' : '';
+  const prefix = item ? '../../.官网/' : './';
+  const home = item ? '<a href="../../.官网/index.html" ' + external + '>' + text('组件目录') + ' ↗</a>' : '';
   const name = item?.folder || title;
   const body = item ? details(item, charts) : [
     ['directory', '组件索引', directory()],
     ['environment','运行环境',`<p lang="zh-CN">${env}</p><p lang="zh-CN">${install}</p>${code('npm ci\nnpm run check:all\nnpm run test:h5','Shell')}<p lang="zh-CN">${evidence}</p>`],
     ['storage','数据库与版本',`<p lang="zh-CN">${items.find(i => i.key === 'storage').data}</p><p lang="zh-CN">${items.find(i => i.key === 'demos').data}</p>
-       <p lang="zh-CN">${storage}</p>${link('../JobsUniStorage/官网/index.html#storage', 'JobsUniStorage')}`],
+       <p lang="zh-CN">${storage}</p>${link('../JobsUniStorage/.官网/index.html#storage', 'JobsUniStorage')}`],
   ];
   const hero = item ? `<p class="package">${item.pkg.name}　v${item.pkg.version}</p><h1>${name}</h1><h3 data-i18n>${item.title}</h3><p data-summary lang="zh-CN">${item.use}</p>
     <a class="go" href="#usage">${text('接入示例')} ↓</a>` :

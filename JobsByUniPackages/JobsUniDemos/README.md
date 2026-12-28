@@ -34,7 +34,7 @@
 
 在同一个详情页内按目录 ID 分发各类实验。页面文案跟随宿主语言，未接入的条目显示来源和待移植提示。
 
-[本地官网](./官网/index.html) · [Pages 预定地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/JobsUniDemos/官网/) · [组件目录](../README.md) · [维护规约](./AGENTS.md)
+[本地官网](./.官网/index.html) · [Pages 预定地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/JobsUniDemos/官网/) · [组件目录](../README.md) · [维护规约](./AGENTS.md)
 
 - [私有包](./package.json) `@jobs-uni/demos` `1.0.0`，H5 / 微信小程序 / App 离线资源。直接依赖 [`@jobs-uni/advanced-list`](../JobsUniAdvancedList/README.md) `1.0.0`、[`@jobs-uni/barcode`](../JobsUniBarcode/README.md) `1.0.0`、[`@jobs-uni/catalog`](../JobsUniCatalog/README.md) `1.0.0`、[`@jobs-uni/media-grid`](../JobsUniMediaGrid/README.md) `1.0.0`、[`@jobs-uni/media-source-sheet`](../JobsUniMediaSourceSheet/README.md) `1.0.0`、[`@jobs-uni/shell`](../JobsUniShell/README.md) `1.0.0`、[`@jobs-uni/storage`](../JobsUniStorage/README.md) `1.0.0`、[`@jobs-uni/text-archive`](../JobsUniTextArchive/README.md) `1.0.0`、[`@jobs-uni/touch`](../JobsUniTouch/README.md) `1.0.0`、[`@jobs-uni/validation`](../JobsUniValidation/README.md) `1.0.0`、[`vue`](https://www.npmjs.com/package/vue) `^3.4.21`、[`@jobs/mobile-db`](https://github.com/JobsKits/JobsUniAppBaseConfigDemo/tree/main/Packages/JobsMobileDB) `0.1.0-dev`。
 - [**Node.js**](https://nodejs.org/) >=22.12.0，[**Vue**](https://vuejs.org/) 3.4.21，[**TypeScript**](https://www.typescriptlang.org/) 5.4.5，[**uni-app**](https://uniapp.dcloud.net.cn/) 3.0.0-5030420261029002。其余版本组合未验证。

@@ -25,6 +25,6 @@
 
 - 从 `@jobs-uni/barcode` 的[公开入口](./src/index.ts)接入，核对[真实使用方](../../JobsByUniPackages/JobsUniDemos/src/Sections/utilities/BarcodeDemo.vue)和[测试](../../Tests/utilities.test.mjs)。二维码默认 M，带标志示例用 H。Code 128 限非空 ASCII。绘制时保持每个码元等宽，留足两侧空白。设备扫码识读率待验。
 - 编码在内存中完成，无文件、存储写入或远程请求。 改动先补正常、异常和边界断言。UTF-8 字节、纠错等级、码元和非法输入需保留。
-- 同步[说明源](../../Scripts/Tools/ComponentSites/Catalog.mjs)、[README](./README.md)、[官网](./官网/index.html)及[总目录](../README.md)。在宿主根执行 `npm run check:all`，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
+- 同步[说明源](../../Scripts/Tools/ComponentSites/Catalog.mjs)、[README](./README.md)、[官网](./.官网/index.html)及[总目录](../README.md)。在宿主根执行 `npm run check:all`，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

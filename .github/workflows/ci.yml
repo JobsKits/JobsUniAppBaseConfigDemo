@@ -43,7 +43,7 @@ jobs:
       - name: Verify project dependency data
         run: |
           node Scripts/Tools/Dependencies/graph.mjs --check
-          node 官网/Tools/site.mjs --check
+          node .官网/Tools/site.mjs --check
       - name: Install workspaces and run postinstall
         run: |
           mkdir -p "$RUNNER_TEMP/uni-ci-logs"
@@ -105,7 +105,7 @@ jobs:
           retention-days: 7
 
       - name: Merge the project site with its component directory
-        run: node 官网/Tools/site.mjs --export "$RUNNER_TEMP/uni-sites"
+        run: node .官网/Tools/site.mjs --export "$RUNNER_TEMP/uni-sites"
 
       - name: Prepare Pages on main
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_sites))

@@ -25,6 +25,6 @@
 
 - 从 `@jobs-uni/touch` 的[公开入口](./src/index.ts)接入，核对[真实使用方](../../JobsByUniPackages/JobsUniDemos/src/Sections/shared/DirectionalPush.vue)和[测试](../../Tests/core.test.mjs)。默认先读活动手指，第二个参数传 true 优先取 changedTouches。不负责坐标系变换。设备多指手势待验。
 - 纯函数不保存触点。页面或组件管理开始、移动、结束与取消。 改动先补正常、异常和边界断言。零坐标、多指优先级、无效值、限幅与区域内外需保留。
-- 同步[说明源](../../Scripts/Tools/ComponentSites/Catalog.mjs)、[README](./README.md)、[官网](./官网/index.html)及[总目录](../README.md)。在宿主根执行 `npm run check:all`，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
+- 同步[说明源](../../Scripts/Tools/ComponentSites/Catalog.mjs)、[README](./README.md)、[官网](./.官网/index.html)及[总目录](../README.md)。在宿主根执行 `npm run check:all`，重建官网并逐站离线检查，更新评分的日期、实测项和失分原因。遵循[项目规约](../../AGENTS.md)。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

@@ -2,7 +2,7 @@
 
 [![uni-app · H5 · WeChat · App](https://img.shields.io/badge/uni--app-H5%20%C2%B7%20WeChat%20%C2%B7%20App-0369a1)](./package.json) [![Vue](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/JobsKits/JobsUniAppBaseConfigDemo/main/package.json&query=%24.dependencies.vue&label=Vue&color=0f766e&logo=vuedotjs&logoColor=white)](./package.json) [![Vite](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/JobsKits/JobsUniAppBaseConfigDemo/main/package.json&query=%24.devDependencies.vite&label=Vite&color=6554b9&logo=vite&logoColor=white)](./package.json) [![Node.js](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/JobsKits/JobsUniAppBaseConfigDemo/main/package.json&query=%24.engines.node&label=Node.js&color=32733c&logo=nodedotjs&logoColor=white)](./package.json) [![CI · main](https://img.shields.io/github/actions/workflow/status/JobsKits/JobsUniAppBaseConfigDemo/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/JobsKits/JobsUniAppBaseConfigDemo/actions/workflows/ci.yml?query=branch%3Amain) [![GitHub Stars](https://img.shields.io/github/stars/JobsKits/JobsUniAppBaseConfigDemo?style=flat&logo=github&logoColor=white&color=a66c00)](https://github.com/JobsKits/JobsUniAppBaseConfigDemo) [![GitHub Forks](https://img.shields.io/github/forks/JobsKits/JobsUniAppBaseConfigDemo?style=flat&color=2563a9)](https://github.com/JobsKits/JobsUniAppBaseConfigDemo/forks) [![未关闭的 Issue](https://img.shields.io/github/issues/JobsKits/JobsUniAppBaseConfigDemo?color=c05621)](https://github.com/JobsKits/JobsUniAppBaseConfigDemo/issues) [![开放的 PR](https://img.shields.io/github/issues-pr/JobsKits/JobsUniAppBaseConfigDemo?label=PRs&color=6554b9)](https://github.com/JobsKits/JobsUniAppBaseConfigDemo/pulls) [![最近提交](https://img.shields.io/github/last-commit/JobsKits/JobsUniAppBaseConfigDemo?color=b43671)](https://github.com/JobsKits/JobsUniAppBaseConfigDemo/commits/main/) [![GitHub 按代码字节统计的主要语言占比](https://img.shields.io/github/languages/top/JobsKits/JobsUniAppBaseConfigDemo?color=0f766e)](https://github.com/JobsKits/JobsUniAppBaseConfigDemo) [![GitHub 统计的代码大小](https://img.shields.io/github/languages/code-size/JobsKits/JobsUniAppBaseConfigDemo?color=0369a1)](https://github.com/JobsKits/JobsUniAppBaseConfigDemo/tree/main)
 
-![Jobs出品，必属精品](https://picsum.photos/1500/400)
+![Jobs出品，必属精品](./.github/assets/JobsUniAppBaseConfigDemo.gif)
 
 <!-- jobs-toc:start -->
 <!-- jobs-toc:source {"v":2,"token":"[toc]"} -->
@@ -33,7 +33,7 @@
 
 > 当前总行数：126（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
-[项目官网](./官网/index.html) · [交互体验](./官网/index.html#lab) · [依赖数据](./官网/Dependencies/graph.json) · [更新及校验](./官网/README.md) · [项目规约](./AGENTS.md) · [Pages 目标地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/)
+[项目官网](./.官网/index.html) · [交互体验](./.官网/index.html#lab) · [依赖数据](./.官网/Dependencies/graph.json) · [更新及校验](./.官网/README.md) · [项目规约](./AGENTS.md) · [Fastlane 任务菜单](./Scripts/fastlane/README.md) · [Windows 任务菜单](./Scripts/fastlane/【WindowsOS】🚀Fastlane.ps1/README.md) · [Pages 目标地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/)
 
 [**Vue 3**](https://vuejs.org/) + [**uni-app**](https://uniapp.dcloud.net.cn/) 功能实验室。首页、目录、搜索、侧栏、设置和主题以 <u>[**Swift**](https://www.swift.org/)</u> [**UIKit**](https://developer.apple.com/documentation/uikit) Demo 为基准。工程可本地编译 [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html)、[**微信小程序**](https://developers.weixin.qq.com/miniprogram/dev/framework/)和原生 App 所需的 [**uni-app**](https://uniapp.dcloud.net.cn/) 资源。
 
@@ -43,7 +43,7 @@
 
 点按首页「当前时间」进入世界时钟，原地长按松手关闭，长按拖动后吸边。可在「设置 → 悬浮时间」重新开启。
 
-[组件官网](./JobsByUniPackages/官网/index.html) · [12 个包与接入示例](./JobsByUniPackages/README.md) · [项目规约](./AGENTS.md) · [官网维护](./Scripts/Tools/ComponentSites/README.md)
+[组件官网](./JobsByUniPackages/.官网/index.html) · [12 个包与接入示例](./JobsByUniPackages/README.md) · [项目规约](./AGENTS.md) · [官网维护](./Scripts/Tools/ComponentSites/README.md)
 
 首页 Demo 按 Section 整理，每组的实际入口、路由及源文件见[Demo 分组导航](<./JobsByUniPackages/JobsUniDemos/src/Sections/README.md>)。
 

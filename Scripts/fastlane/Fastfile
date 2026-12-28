@@ -1,0 +1,55 @@
+# Fastlane 只负责调度，应用命令由项目根目录的 package.json 维护。
+require "json"
+
+skip_docs
+root = File.expand_path("../..", __dir__)
+windows = Gem.win_platform?
+node = windows ? "node.exe" : "node"
+# npm.cmd 只接收下方固定参数，工程路径由 chdir 交给进程。
+npm = windows ? [File.join(ENV.fetch("SystemRoot"), "System32", "cmd.exe"), "/d", "/v:off", "/c", "npm.cmd"] : ["npm"]
+titles = File.readlines(File.join(__dir__, "tasks.tsv"), encoding: "UTF-8", chomp: true).to_h { |line| line.split("\t", 2) }
+
+desc titles.fetch("check")
+lane :check do
+  node_version = sh(node, "--version", chdir: root).strip
+  UI.user_error!("需要 Node.js 22.12.0 或更高版本") if Gem::Version.new(node_version.delete_prefix("v")) < Gem::Version.new("22.12.0")
+  sh(*npm, "--version", chdir: root)
+  binary = File.join(root, "node_modules/.bin", windows ? "uni.cmd" : "uni")
+  available = windows ? File.file?(binary) : File.executable?(binary)
+  UI.user_error!("缺少本地构建工具，请先在工程根目录执行 npm ci") unless available
+  sh(node, "Scripts/Tools/Dependencies/graph.mjs", "--check", chdir: root)
+end
+
+desc titles.fetch("version")
+lane :version do
+  app = JSON.parse(File.read(File.join(root, "src/manifest.json"), encoding: "UTF-8"))
+  UI.success("应用版本 #{app.fetch('versionName')}（构建号 #{app.fetch('versionCode')}）")
+end
+
+desc titles.fetch("test")
+lane :test do
+  sh(*npm, "run", "test:packages", chdir: root)
+end
+
+# 按目标单独编译，App 产物仍需要原生宿主才能安装。
+{
+  build: ["h5", "index.html"],
+  build_weixin: ["mp-weixin", "app.json"],
+  build_app_assets: ["app", "manifest.json"]
+}.each do |task, (platform, entry)|
+  desc titles.fetch(task.to_s)
+  lane task do
+    sh(*npm, "run", "build:#{platform}", chdir: root)
+    artifact = File.join(root, "dist/build", platform, entry)
+    UI.user_error!("生成的入口缺失或为空 #{artifact}") unless File.size?(artifact)
+    UI.success("产物目录 #{File.dirname(artifact)}")
+  end
+end
+
+desc titles.fetch("browser_test")
+lane :browser_test do
+  unless File.size?(File.join(root, "dist/build/h5/index.html"))
+    UI.user_error!("请先执行 build，生成浏览器测试页面")
+  end
+  sh(*npm, "run", "test:h5", chdir: root)
+end

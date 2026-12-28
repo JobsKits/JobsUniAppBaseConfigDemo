@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
@@ -6,7 +7,8 @@ import { items as sites } from './Content.mjs';
 import { packagesDir } from '../workspaces.mjs';
 
 const base = resolve(process.argv[2] || packagesDir);
-const entry = (folder = '') => resolve(base, folder, '官网', 'index.html');
+const siteDir = existsSync(resolve(base, '.官网/index.html')) ? '.官网' : '官网';
+const entry = (folder = '') => resolve(base, folder, siteDir, 'index.html');
 const desktop = { width: 1280, height: 850 };
 const narrow = { width: 320, height: 720 };
 const errors = [];
@@ -71,6 +73,7 @@ async function renderedColors(page) {
     for (const [selector, properties] of Object.entries({
       'body, header, #theme, .sample, .sample button, mark': ['color', 'backgroundColor'],
       '.ring': ['backgroundImage'],
+      '.slice': ['color'],
       '.diagram .node > .label-container': ['fill', 'stroke'],
       '.diagram .label text, .diagram marker path': ['fill'],
       '.diagram .edgePaths path': ['stroke'],
@@ -82,6 +85,23 @@ async function renderedColors(page) {
     }
     return colors;
   });
+}
+
+async function verifyRing(page) {
+  const values = await page.locator('.ring .slice').evaluateAll(slices => slices.map(slice => ({
+    group: slice.querySelector('[data-i18n]').textContent,
+    count: slice.querySelector('b').innerText,
+    share: slice.lastElementChild.innerText,
+    visible: slice.checkVisibility() && slice.offsetWidth > 0 && slice.offsetHeight > 0,
+  })));
+  const expected = await page.locator('.categories button[data-group]').evaluateAll(buttons => buttons.slice(1).map(button => ({
+    key: button.dataset.group, group: button.querySelector('span').textContent,
+  })));
+  assert.equal(await page.locator('.ring .total').innerText(), String(sites.length));
+  assert.deepEqual(values, expected.flatMap(({ key, group }) => {
+    const count = sites.filter(site => site.group === key).length;
+    return count ? [{ group, count: String(count), share: Math.round(count * 1000 / sites.length) / 10 + '%', visible: true }] : [];
+  }), '分类环图的数量、占比或可见性有误');
 }
 
 async function verifyPage(page, item, directory) {
@@ -115,6 +135,7 @@ async function verifyPage(page, item, directory) {
   if (item) await verifyExample(page, item);
   else assert.ok((await page.title()).includes('uni-app/JobsByUniPackages'));
   await theme.selectOption('light');
+  if (!item) await verifyRing(page);
   const light = await renderedColors(page);
   if (item) await page.locator('[data-plus]').first().click();
   await theme.selectOption('dark');
@@ -132,6 +153,7 @@ async function verifyPage(page, item, directory) {
   assert.equal(await theme.inputValue(), 'dark', '未恢复上次选择的主题');
   assert.deepEqual(await renderedColors(page), dark, '刷新未恢复深色配色');
   await page.setViewportSize(narrow);
+  if (!item) await verifyRing(page);
   for (const tag of ['zh-TW', 'bo', 'ja', 'fr', 'es', 'de', 'ru', 'ko', 'en']) {
     await language.selectOption(tag);
     assert.equal(await page.locator('html').getAttribute('lang'), tag);
@@ -174,6 +196,13 @@ async function verifyDirectory(page) {
   assert.deepEqual([...paths].sort(), sites.map(site => entry(site.folder)).sort(), '目录链接与本地包清单不符');
   const search = page.locator('input[type="search"]');
   const visible = page.locator('a[data-card]:visible');
+  for (const button of await page.locator('.categories button').all()) {
+    const key = await button.getAttribute('data-group');
+    await button.click();
+    assert.equal(await visible.count(), sites.filter(site => key === '全部' || site.group === key).length);
+  }
+  await verifyRing(page);
+  await page.locator('.categories button').first().click();
   await search.fill(sites[0].pkg.name);
   await page.waitForFunction(() => [...document.querySelectorAll('a[data-card]')].filter(a => a.getClientRects().length).length === 1);
   assert.equal(fileURLToPath(await visible.evaluate(a => a.href)), entry(sites[0].folder));

@@ -25,15 +25,15 @@ function asset(path) {
 
 assert.deepEqual(checksums(), JSON.parse(read(record)), '站点源或产物有变化，请复核并重新生成。');
 verify(join(packagesDir, 'README.md'), directory());
-verify(join(packagesDir, '官网/index.html'), render());
-asset('官网/index.html');
-asset('官网/Reader.js');
-asset('官网/Three.LICENSE.txt');
-assert.equal(asset('官网/Site.css'), read(new URL('Site.css', import.meta.url)));
+verify(join(packagesDir, '.官网/index.html'), render());
+asset('.官网/index.html');
+asset('.官网/Reader.js');
+asset('.官网/Three.LICENSE.txt');
+assert.equal(asset('.官网/Site.css'), read(new URL('Site.css', import.meta.url)));
 for (const item of items) {
   verify(join(item.dir, 'README.md'), readme(item));
   verify(join(item.dir, 'AGENTS.md'), rules(item));
-  const path = item.folder + '/官网/index.html';
+  const path = item.folder + '/.官网/index.html';
   const html = asset(path);
   const charts = html.match(/<svg\b[^>]*>[\s\S]*?<\/svg>/g) ?? [];
   assert.equal(charts.length, 2, item.folder + ' 图表数量');
@@ -47,15 +47,17 @@ for (const [path, bytes] of files) {
     assert(files.has(posix.join(posix.dirname(path), value)), '站点引用不存在 ' + path + ' → ' + value);
   }
 }
-files.set('index.html', '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./官网/index.html"><a href="./官网/index.html">uni-app/JobsByUniPackages</a>\n');
+files.set('index.html', '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./.官网/index.html"><a href="./.官网/index.html">uni-app/JobsByUniPackages</a>\n');
 
 // 只写新目录，防止把历史站点、报告或临时文件一并带入发布制品。
 if (!output) mkdirSync(join(root, 'build'), { recursive: true });
 const destination = output ?? mkdtempSync(join(root, 'build', 'ComponentSites-'));
 if (output && existsSync(destination)) throw Error('导出目录已存在，请指定新目录 ' + destination);
 for (const [name, bytes] of files) {
-  const path = join(destination, name);
+  // 保留已发布的组件地址，隐藏目录只用于本地。
+  const path = join(destination, name.replace(/(^|\/)\.官网\//g, '$1官网/'));
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, bytes, { flag: 'wx' });
+  const content = name.endsWith('.html') ? bytes.toString().replaceAll('/.官网/', '/官网/') : bytes;
+  writeFileSync(path, content, { flag: 'wx' });
 }
 console.log('已核对文档、静态文件和链接，导出', files.size, '个文件至', destination);

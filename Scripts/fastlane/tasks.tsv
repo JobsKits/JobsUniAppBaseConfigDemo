@@ -1,0 +1,7 @@
+check	检查 Node.js、npm、本地构建工具和依赖图谱
+version	读取应用版本和构建号
+test	运行工作区单元测试，在终端查看结果
+build	构建 H5 到 dist/build/h5/
+build_weixin	编译微信小程序到 dist/build/mp-weixin/
+build_app_assets	编译原生宿主所需资源到 dist/build/app/
+browser_test	使用已构建的页面运行 H5 冒烟测试
