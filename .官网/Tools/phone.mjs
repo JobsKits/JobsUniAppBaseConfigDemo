@@ -58,7 +58,11 @@ const files = readdirSync(output,{recursive:true,withFileTypes:true}).filter(ite
 // 把编译出的单个 IIFE 当作普通脚本加载，避免离线页面的模块跨源限制。
 for (const name of files) {
   const bytes = readFileSync(join(output,name))
-  if (name === 'index.html') {
+  if (name === 'static/jobs-bridge.html') {
+    // 官网只演练本地回执。正式宿主仍可连接用户部署的引擎。
+    const guard = `<meta http-equiv="Content-Security-Policy" content="frame-src 'none'"><style>#connect,#hint{display:none!important}</style>`
+    payload.set(name, bytes.toString().replace('<head>', '<head>' + guard))
+  } else if (name === 'index.html') {
     payload.set('app.html',bytes.toString().replace('<head>','<head>\n  '+head+'<style>body::after{animation:none!important}</style>')
       .replace('type="module"','defer').replaceAll(' crossorigin',''))
   } else if (name === 'static/jobs-container/microapp.html' || name === 'static/jobs-container/session.html') {

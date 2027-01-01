@@ -23,6 +23,19 @@ function flatten(items) {
 const groups = catalog.flatMap(item => item.children ?? []);
 const entries = flatten(groups);
 
+const { bridgeRequestId } = await loadSource('../JobsByUniPackages/JobsUniDemos/src/Sections/micro-apps/bridge-protocol.ts');
+
+test('跨端消息只接受正确的请求号、目标和动作', () => {
+  for (const engine of ['unity', 'flutter', 'web']) {
+    assert.equal(bridgeRequestId('jobs:1:' + engine + ':click'), 1);
+    assert.equal(bridgeRequestId('jobs:999999999:' + engine + ':reply'), 999999999);
+  }
+  for (const bad of [null, {}, [], 'jobs:0:web:click', 'jobs:01:web:click', 'jobs:1000000000:web:click',
+    'jobs:1:any:click', 'jobs:1:web:open', 'jobs:1:web:click\n', 'jobs:1:web:click:extra']) {
+    assert.equal(bridgeRequestId(bad), undefined);
+  }
+});
+
 test('group order, direct routes and platform database demo IDs are stable', () => {
   assert.equal(catalog.length, 19);
   assert.equal(groups.length, 145);
@@ -46,6 +59,8 @@ test('every implemented uni-app Demo resolves to a registered leaf', () => {
   const leaves = new Set(entries.filter(item => !item.children?.length).map(({ id }) => id));
   for (const id of Object.keys(demoRoutes)) assert(leaves.has(id), id);
   assert.equal(demoRoutes.JobsCountdownDemoVC, 'timers');
+  assert.equal(demoRoutes.UnityDemoVC, 'engineBridge');
+  assert.equal(demoRoutes.FlutterDemoVC, 'engineBridge');
   for (const id of ['UniIndexedDBDemo', 'UniAppSQLiteDemo', 'UniStorageDemo']) {
     assert.equal(demoRoutes[id], 'storage');
   }

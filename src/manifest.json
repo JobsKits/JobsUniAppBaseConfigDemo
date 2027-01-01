@@ -11,7 +11,7 @@
     "themeLocation": "theme.json",
     "distribute": {
       "android": { "defaultNightMode": "auto" },
-      "ios": { "UIUserInterfaceStyle": "Automatic" }
+      "ios": { "devices": "universal", "UIUserInterfaceStyle": "Automatic" }
     },
     "usingComponents": true,
     "nvueStyleCompiler": "uni-app",

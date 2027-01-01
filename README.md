@@ -31,13 +31,17 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：126（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：128（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 [项目官网](./.官网/index.html) · [交互体验](./.官网/index.html#lab) · [依赖数据](./.官网/Dependencies/graph.json) · [更新及校验](./.官网/README.md) · [项目规约](./AGENTS.md) · [Fastlane 任务菜单](./Scripts/fastlane/README.md) · [Windows 任务菜单](./Scripts/fastlane/【WindowsOS】🚀Fastlane.ps1/README.md) · [Pages 目标地址](https://jobskits.github.io/JobsUniAppBaseConfigDemo/)
 
 [**Vue 3**](https://vuejs.org/) + [**uni-app**](https://uniapp.dcloud.net.cn/) 功能实验室。首页、目录、搜索、侧栏、设置和主题以 <u>[**Swift**](https://www.swift.org/)</u> [**UIKit**](https://developer.apple.com/documentation/uikit) Demo 为基准。工程可本地编译 [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html)、[**微信小程序**](https://developers.weixin.qq.com/miniprogram/dev/framework/)和原生 App 所需的 [**uni-app**](https://uniapp.dcloud.net.cn/) 资源。
 
 ## 一、<span id="demo-guide">功能实验室导览</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+从「Unity · Flutter」打开 [Unity WebGL](./.官网/index.html#lab/UnityDemoVC) 或 [Flutter Web](./.官网/index.html#lab/FlutterDemoVC)。先点「演练 +1」，再切到 Web 点「发送 +1」，宿主回执应从 1 变为 2。独立网页双向消息仍从 `JobsMicroApplicationDemoVC` 进入。
+
+[宿主回调](./JobsByUniPackages/JobsUniDemos/src/Sections/micro-apps/EngineBridge.vue)与[内嵌页](./src/static/jobs-bridge.html)在本次会话内计数。官网只提供离线演练。实际联调请在工程中打开 Demo，填入支持 `jobs.v1` 的 HTTPS 构建地址，连接后再发送。开发机默认回环端口为 Unity 8766、Flutter 8767，真机请使用设备可访问的 HTTPS 地址。微信小程序端仅演练协议。
 
 在 `JobsUniAppBaseConfigDemo` 里，最快的入门方式是先跑网页端，搜索「九宫格」体验媒体编辑，再打开「数据库」比较不同平台的存储。切到小程序后可以继续试键值读写，要验证原生 SQL 表则换到启用了对应模块的 App。相同的目录 ID 将首页、检索结果和示例源码串在一起。
 
@@ -145,7 +149,7 @@ npm run sites:check
 
 `check:all` 依次检查安装路径、类型、逐包隔离打包、文档示例、测试和三端产物。需要单独复核时用 `npm run check:packages`、`npm run test:packages` 或 `npm run check:catalog`。三端单独编译分别执行 `npm run build:h5`、`npm run build:mp-weixin`、`npm run build:app`。浏览器检查使用本机 [**Chrome**](https://www.google.com/chrome/)。
 
-浏览器回归读取已构建的 H5 产物。修改应用后先运行 `npm run build:h5` 或 `npm run check:all`。
+[浏览器回归](./Tests/h5-smoke.mjs)读取已构建的 H5 产物。切换 iPad 横竖屏尺寸、320 像素窄窗和手机尺寸，检查页面无横向溢出且悬浮时间不遮挡首组标题。修改应用后先运行 `npm run build:h5` 或 `npm run check:all`。
 
 [主题回归](./Tests/h5-themes.mjs)从首页选择三种模式并刷新。固定模式配相反的系统外观，跟随系统在每个已打开的页面执行浅色 → 深色 → 浅色。另查[设置、抽屉、搜索与弹层](./Tests/h5-theme-panels.mjs)。逐项记录和抽样截图写入 `build/themes/`，可用 `JOBS_THEME_LOGS` 指定其他目录。
 
@@ -153,9 +157,9 @@ npm run sites:check
 
 | 平台 | 编译输出与使用方式 |
 | --- | --- |
-| [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html) | `dist/build/h5`，可用普通静态服务器预览 |
+| [**H5**](https://uniapp.dcloud.net.cn/tutorial/platform.html) | 将 `dist/build/h5` 部署到静态服务器，在 iPad 上用 Safari 打开网页，旋转屏幕或调整分屏宽度即可查看布局变化 |
 | [**微信小程序**](https://developers.weixin.qq.com/miniprogram/dev/framework/) | `dist/build/mp-weixin`，导入[**微信**](https://weixin.qq.com/)开发者工具 |
-| App | `dist/build/app`，供 [**HBuilderX**](https://www.dcloud.io/hbuilderx.html)／离线 SDK 组装 [**iOS**](https://developer.apple.com/ios/) 和 [**Android**](https://developer.android.com/) 安装包。iPhone 的方向声明见 [Info.plist](./src/Info.plist)。[云端打包](https://uniapp.dcloud.net.cn/tutorial/app-nativeresource-ios)时合并，离线组包时需将该声明并入原生宿主的 `Info.plist` |
+| App | `npm run build:app` 在 `dist/build/app` 生成 [**iOS**](https://developer.apple.com/ios/) 与 [**Android**](https://developer.android.com/) 宿主资源，并附上 [Info.plist](./src/Info.plist)。[打包清单](./src/manifest.json)按 [DCloud 设备类型](https://uniapp.dcloud.net.cn/collocation/manifest-app)设为 `universal`，同时支持 iPhone 和 iPad。[HBuilderX 云端打包](https://uniapp.dcloud.net.cn/tutorial/app-nativeresource-ios)时合并方向与窗口配置。离线组包时将这些配置合进原生宿主，并在 Xcode 选择 iPhone 和 iPad 两种设备 |
 
 ## 四、<span id="github-actions">持续集成 [**GitHub Actions**](https://docs.github.com/actions)</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -179,7 +183,7 @@ npm run sites:check
 
 ## 五、<span id="inventory">项目规模与依赖</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-截至 2026-12-26，[目录](./JobsByUniPackages/JobsUniCatalog/src/catalog.ts)共 19 组、145 个一级项和 25 个二级项。按路由 ID 算，170 条中有 6 个子目录、118 个已接入实验、2 个部分实现（`CONNECT`、`TRACE`）和 44 个待移植项。以 [demoRoutes 和 partialDemoRoutes](./JobsByUniPackages/JobsUniDemos/src/index.ts)核对接入状态。
+截至 2026-12-31，[目录](./JobsByUniPackages/JobsUniCatalog/src/catalog.ts)共 19 组、145 个一级项和 25 个二级项。按路由 ID 算，170 条中有 6 个子目录、120 个已接入实验、2 个部分实现（`CONNECT`、`TRACE`）和 42 个待移植项。以 [demoRoutes 和 partialDemoRoutes](./JobsByUniPackages/JobsUniDemos/src/index.ts)核对接入状态。
 
 搜索 [JobsRemoteKits](./JobsByUniPackages/JobsUniDemos/src/Sections/networking/RemoteKits.vue) 进入离线授权练习。先开始共享，再申请、允许、收回控制。点击画布核对操作结果。当前在 H5 端验证。
 

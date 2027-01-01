@@ -53,8 +53,8 @@ $menu = ".\【WindowsOS】🚀Fastlane.ps1\【WindowsOS】🚀Fastlane.cmd"
 | `test` | `npm run test:packages` | 在终端查看单元测试结果 |
 | `build` | `npm run build:h5` | 生成 H5 页面到 `dist/build/h5/` |
 | `build_weixin` | `npm run build:mp-weixin` | 生成微信小程序到 `dist/build/mp-weixin/` |
-| `build_app_assets` | `npm run build:app` | 生成原生宿主所需资源到 `dist/build/app/`，需另行打包安装 |
-| `browser_test` | `npm run test:h5` | 使用现有产物做浏览器回归，请先执行 `build` |
+| `build_app_assets` | `npm run build:app` | 在 `dist/build/app/` 生成宿主资源和 [iOS 配置](../../src/Info.plist)。安装到 iPhone 或 iPad 前还需打包、签名 |
+| `browser_test` | `npm run test:h5` | 先执行 `build`，再[检查首页](../../Tests/h5-smoke.mjs)在 iPad 横竖屏尺寸、窄窗和手机尺寸下的布局 |
 
 准备 Node.js 22.12.0 或更高版本。首次使用请在工程根目录运行 `npm ci`，Windows 使用 `npm.cmd ci`。安装会按锁文件重建依赖并执行安装钩子。构建任务更新对应输出目录，浏览器回归默认使用本机 Chrome。原始命令见[项目脚本](../../package.json)。
 

@@ -31,8 +31,8 @@
 - [npm 安装校验](<./Tools/Postinstall/README.md>) · 核对私有工作区、启动入口与平台清单
 - [浏览器巡检](<./Tools/browser-inspection.mjs>) · 执行 `npm run automation` 验证 H5 和终端互聊
 - [逐包检查](./Tools/check-packages.mjs) · `npm run check:packages` 在临时目录复制各包源码，链接声明的依赖，按公开入口打包并校验 12 份接入示例
-- [三端产物](./Tools/check-artifacts.mjs) · `npm run check:artifacts` 核对三端编译结果、数据库隔离与非业务资源
-- [H5 触控回归](../Tests/h5-smoke.mjs) · 先编译 H5，再用 `npm run test:h5` 从首页操作，独立浏览器上下文只访问临时回环端口
+- `npm run build:app` 结束时[复制 iOS 配置](./Tools/copy-ios-plist.mjs)。[三端产物检查](./Tools/check-artifacts.mjs)通过 `npm run check:artifacts` 核对 iPhone 与 iPad 通用清单、配置副本、数据库隔离与非业务资源
+- [H5 触控回归](../Tests/h5-smoke.mjs) · 先编译 H5，再用 `npm run test:h5` 检查 iPad 横竖屏尺寸、窄窗与手机尺寸下的悬浮时间和首组标题，独立浏览器上下文只访问临时回环端口
 - [组件官网](./Tools/ComponentSites/README.md) · 资料、离线生成、浏览器验收及静态导出
 
 ## 三、<span id="dependency-graph">官网依赖数据中心</span> <a href="#前言">🔼</a> <a href="#🔚">🔽</a>

@@ -39,7 +39,7 @@ const item = findCatalogEntry('FMDBDemoVC')
 if (item) console.log(item.id, translateCatalogText(item.title, 'en'))`,
     flow: ['路由 ID', 'canonicalCatalogId', '按 ID 查找', '目录项或 undefined'],
     source: 'src/pages/demo/index.vue', test: 'catalog', proof: '目录唯一性、叶子分发与五条历史路由',
-    limit: '库返回目录项，页面负责跳转。仅在同级 RN 工程存在时比对共用分组。全语言目录真机排版待验。',
+    limit: '库返回目录项，页面负责跳转。Unity、Flutter 入口保留原 ID。仅在同级 RN 工程存在时比对共用分组。全语言目录真机排版待验。',
     data: '目录和译文来自包内源码。索引驻留内存，历史和置顶由 Shell 保存。'
   },
   demos: {
@@ -57,7 +57,7 @@ const item = findCatalogEntry('TimerDemoVC')
 </template>`,
     flow: ['目录项', 'supportsDemo', 'demoRoutes', '页面或待移植提示'],
     source: 'src/pages/demo/index.vue', test: 'core', proof: '计时页分发、部分实现与未知路由拒绝',
-    limit: '这是应用装配包。需宿主提供 src/static、主题样式、@jobs/mobile-db 与 H5 构建插件。JobsRemoteKits、微应用及离线示例从宿主接收外观。TraitChange 仅在预览卡片模拟其他外观。CONNECT、TRACE 为部分实现。全路由真机交互待验。',
+    limit: '这是应用装配包。需宿主提供 src/static、主题样式、@jobs/mobile-db 与 H5 构建插件。JobsRemoteKits、微应用及离线示例从宿主接收外观。Unity 和 Flutter 在 H5 与 App 使用 static/jobs-bridge.html，小程序仅演练消息。TraitChange 仅在预览卡片模拟其他外观。CONNECT、TRACE 为部分实现。全路由真机交互待验。',
     data: '分发不写库。子页分别使用 uni Storage、IndexedDB 或 App SQLite。JobsMobileDB 0.1.0-dev 单独使用 H5 OPFS 和 SQLite 3.53.0，插件仅在 H5 加载。'
   },
   diagnostics: {

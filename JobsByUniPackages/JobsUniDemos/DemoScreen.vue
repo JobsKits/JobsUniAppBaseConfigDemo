@@ -4,6 +4,7 @@ import { tr } from '@jobs-uni/shell';
 import type { CatalogEntry } from '@jobs-uni/catalog';
 import BarcodeDemo from './src/Sections/utilities/BarcodeDemo.vue';
 import BusinessLab from './src/Sections/shared/BusinessLab.vue';
+import EngineBridge from './src/Sections/micro-apps/EngineBridge.vue';
 import ContainerLab from './src/Sections/micro-apps/ContainerLab.vue';
 import NetworkLab from './src/Sections/networking/NetworkLab.vue';
 import RemoteKits from './src/Sections/networking/RemoteKits.vue';
@@ -31,6 +32,7 @@ const kind = computed(() => supportsDemo(props.entry.id) ? demoRoutes[props.entr
   <StorageLab v-else-if="kind === 'storage'" :key="entry.id" :id="entry.id" />
   <InputLabs v-else-if="kind === 'input'" :key="entry.id" :id="entry.id" />
   <BusinessLab v-else-if="kind === 'business'" :key="entry.id" :id="entry.id" />
+  <EngineBridge v-else-if="kind === 'engineBridge'" :key="entry.id" :id="entry.id" />
   <ContainerLab v-else-if="kind === 'containers'" :key="entry.id" :id="entry.id" />
   <NetworkLab v-else-if="kind === 'network'" :key="entry.id" :id="entry.id" />
   <ToolsLab v-else-if="kind === 'tools'" :key="entry.id" :id="entry.id" />

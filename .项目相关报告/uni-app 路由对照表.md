@@ -8,7 +8,7 @@
 
 ## 一、接入状态
 
-已接入 118 个可操作页面、6 个子目录，另有 2 个部分实现和 44 个待移植。平台专属 Demo 需在表中声明的平台运行。
+已接入 120 个可操作页面、6 个子目录，另有 2 个部分实现和 42 个待移植。平台专属 Demo 需在表中声明的平台运行。
 
 2026-12-26 使用[多语言回归脚本](../Tests/h5-locales.mjs)在 H5 对每种语言逐项核对本表 170 个 ID、标题、进入与返回。11 种语言全部通过。子目录核对子项，待移植项核对本地化提示，部分实现仍按原平台限制验收。此轮未改变接入状态。
 
@@ -148,12 +148,12 @@
 | 🛜 Moya网络请求框架 | `MoyaDemoVC` | 已接入 | [NetworkLab.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/networking/NetworkLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@Pods集成@网络请求适用示例/Demo@Moya/Demo@Moya.swift>) |
 | 🛜 Alamofire网络请求框架 | `AFDemoVC` | 已接入 | [NetworkLab.vue](../JobsByUniPackages/JobsUniDemos/src/Sections/networking/NetworkLab.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@Pods集成@网络请求适用示例/Demo@Alamofire/Demo@Alamofire.swift>) |
 
-### 2.9、3rd集成@区分设备条件编译
+### 2.9、Unity · Flutter
 
 | UIKit 目录 | 控制器 ID | 状态 | uni-app 源码 | UIKit 源码 |
 | --- | --- | --- | --- | --- |
-| 🚀 Unity | `UnityDemoVC` | 待移植 | — | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@3rd集成@区分设备条件编译/Demo@Unity/Demo@Unity.swift>) |
-| 🐦 Swift ➤ Flutter | `FlutterDemoVC` | 待移植 | — | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@3rd集成@区分设备条件编译/Demo@Flutter/Demo@Flutter.swift>) |
+| 🚀 Unity | `UnityDemoVC` | 已接入 · H5／App，微信端仅演练 | [宿主](../JobsByUniPackages/JobsUniDemos/src/Sections/micro-apps/EngineBridge.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@3rd集成@区分设备条件编译/Demo@Unity/Demo@Unity.swift>) |
+| 🐦 Swift ➤ Flutter | `FlutterDemoVC` | 已接入 · H5／App，微信端仅演练 | [宿主](../JobsByUniPackages/JobsUniDemos/src/Sections/micro-apps/EngineBridge.vue) | [Swift](<../../JobsBaseConfig@JobsSwiftBaseConfigDemo/JobsSwiftBaseConfigDemo/业务逻辑/控制器/Demo@功能列表根目录/Section@3rd集成@区分设备条件编译/Demo@Flutter/Demo@Flutter.swift>) |
 
 ### 2.10、直播项目相关
 

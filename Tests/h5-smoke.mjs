@@ -17,7 +17,7 @@ try {
     new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   assert.ok((await page.goto(origin)).ok(), '请先执行 npm run build:h5');
   const home = page.locator('.home-page');
-  const lab = page.locator('.demo-content .lab, .demo-content .media-lab');
+  const lab = page.locator('.demo-content .lab, .demo-content .media-lab, .demo-content .engine-bridge');
   const action = label => lab.getByText(label, { exact: true }).tap();
   const back = async () => {
     await page.locator('.chrome-back').tap();
@@ -49,6 +49,27 @@ try {
   }, rgb);
 
   await startHome();
+  for (const [width, height] of [[834, 1194], [1194, 834], [320, 834], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(() => {
+      const clock = document.querySelector('.home-page .clock').getBoundingClientRect();
+      const group = document.querySelector('.shell-group-button').getBoundingClientRect();
+      return clock.height > 0 && clock.bottom <= group.top && document.documentElement.scrollWidth <= innerWidth;
+    });
+  }
+  for (const [name, engine, id] of [['Unity WebGL', 'unity', 'UnityDemoVC'], ['Flutter Web', 'flutter', 'FlutterDemoVC']]) {
+    await open('Unity · Flutter', name, id);
+    const child = page.locator('iframe[src*="jobs-bridge.html"]').contentFrame();
+    await child.locator('[data-tab="' + engine + '"][aria-pressed="true"]').waitFor({ timeout: 5000 });
+    await page.evaluate(() => window.postMessage('jobs:99:web:click', location.origin));
+    await child.locator('#send').click();
+    await child.locator('li').filter({ hasText: '← host · #1 · 1' }).waitFor({ timeout: 5000 });
+    await child.locator('[data-tab="web"]').click();
+    await child.locator('#send').click();
+    await child.locator('li').filter({ hasText: '← host · #2 · 2' }).waitFor({ timeout: 5000 });
+    await back();
+  }
+  console.log('通过 Unity、Flutter 本地演练、来源核对、网页回执和离页重置');
   const dark = 'rgb(16, 17, 20)';
   const light = 'rgb(255, 255, 255)';
   for (const [mode, system, expected] of [

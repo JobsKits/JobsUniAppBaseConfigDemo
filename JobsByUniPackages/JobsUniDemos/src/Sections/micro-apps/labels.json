@@ -1,5 +1,6 @@
 {
   "zh-Hant": {
+    "仅演练消息。连接引擎请使用 H5 或 App。": "僅演練訊息。連接引擎請使用 H5 或 App。",
     "成功": "成功",
     "来自微应用的草稿": "來自微應用的草稿",
     "微应用草稿": "微應用草稿",
@@ -87,6 +88,7 @@
     "无法读取资源": "無法讀取資源"
   },
   "bo": {
+    "仅演练消息。连接引擎请使用 H5 或 App。": "འཕྲིན་ཡིག་གི་སྦྱོང་བ་ཙམ་ཡིན། འཕྲུལ་ཆས་སྦྲེལ་བར་ H5 ཡང་ན་ App སྤྱོད་རོགས།",
     "成功": "ལེགས་འགྲུབ།",
     "来自微应用的草稿": "ཉེར་སྤྱོད་ཆུང་བ་ནས་ཡོང་བའི་ཟིན་བྲིས།",
     "微应用草稿": "ཉེར་སྤྱོད་ཆུང་བའི་ཟིན་བྲིས།",
@@ -174,6 +176,7 @@
     "无法读取资源": "རྒྱུ་ཆ་ཀློག་མ་ཐུབ།"
   },
   "en": {
+    "仅演练消息。连接引擎请使用 H5 或 App。": "Messages only. Use H5 or the app to connect an engine.",
     "成功": "Succeeded",
     "来自微应用的草稿": "Draft from the micro-app",
     "微应用草稿": "Micro-app draft",
@@ -261,6 +264,7 @@
     "无法读取资源": "Could not load resource"
   },
   "ja": {
+    "仅演练消息。连接引擎请使用 H5 或 App。": "メッセージの練習のみ。エンジンへの接続には H5 またはアプリを使用してください。",
     "成功": "成功",
     "来自微应用的草稿": "マイクロアプリからの下書き",
     "微应用草稿": "マイクロアプリの下書き",
@@ -348,6 +352,7 @@
     "无法读取资源": "リソースを読み込めません"
   },
   "fr": {
+    "仅演练消息。连接引擎请使用 H5 或 App。": "Échanges de test uniquement. Utilisez H5 ou l’application pour connecter un moteur.",
     "成功": "Succès",
     "来自微应用的草稿": "Brouillon de la micro-app",
     "微应用草稿": "Brouillon de la micro-app",
@@ -435,6 +440,7 @@
     "无法读取资源": "Ressource inaccessible"
   },
   "es": {
+    "仅演练消息。连接引擎请使用 H5 或 App。": "Solo prueba de mensajes. Usa H5 o la app para conectar el motor.",
     "成功": "Correcto",
     "来自微应用的草稿": "Borrador de la microaplicación",
     "微应用草稿": "Borrador de la microaplicación",
@@ -522,6 +528,7 @@
     "无法读取资源": "No se pudo cargar el recurso"
   },
   "de": {
+    "仅演练消息。连接引擎请使用 H5 或 App。": "Nur Nachrichtentest. Für die Engine-Verbindung H5 oder die App verwenden.",
     "成功": "Erfolgreich",
     "来自微应用的草稿": "Entwurf aus der Mikro-App",
     "微应用草稿": "Mikro-App-Entwurf",
@@ -609,6 +616,7 @@
     "无法读取资源": "Ressource nicht verfügbar"
   },
   "ru": {
+    "仅演练消息。连接引擎请使用 H5 或 App。": "Только проверка сообщений. Для подключения движка используйте H5 или приложение.",
     "成功": "Успешно",
     "来自微应用的草稿": "Черновик из микро-приложения",
     "微应用草稿": "Черновик микро-приложения",
@@ -696,6 +704,7 @@
     "无法读取资源": "Не удалось загрузить ресурс"
   },
   "ko": {
+    "仅演练消息。连接引擎请使用 H5 或 App。": "메시지 연습 전용입니다. 엔진 연결은 H5 또는 앱에서 진행하세요.",
     "成功": "성공",
     "来自微应用的草稿": "마이크로 앱의 초안",
     "微应用草稿": "마이크로 앱 초안",
@@ -783,6 +792,7 @@
     "无法读取资源": "리소스를 읽을 수 없습니다"
   },
   "tl": {
+    "仅演练消息。连接引擎请使用 H5 或 App。": "Pagsubok ng mensahe lamang. Gamitin ang H5 o ang app para sa koneksyon sa engine.",
     "成功": "Matagumpay",
     "来自微应用的草稿": "Burador mula sa micro-app",
     "微应用草稿": "Burador ng micro-app",

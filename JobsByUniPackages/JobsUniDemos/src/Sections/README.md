@@ -21,7 +21,7 @@
 - [阿里巴巴矢量图标库](<iconfont/README.md>) · `iconfont`
 - [Pods集成@其他外源框架使用示例](<external-packages/README.md>) · `external-packages`
 - [Pods集成@网络请求适用示例](<networking/README.md>) · `networking`
-- [3rd集成@区分设备条件编译](<device-integrations/README.md>) · `device-integrations`
+- [Unity · Flutter](<device-integrations/README.md>) · `device-integrations`
 - [直播项目相关](<live-media/README.md>) · `live-media`
 - [炫技特效](<visual-effects/README.md>) · `visual-effects`
 - [实用UI@Sys](<system-ui/README.md>) · `system-ui`

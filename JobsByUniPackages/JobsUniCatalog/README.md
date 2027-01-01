@@ -42,7 +42,7 @@ const item = findCatalogEntry('FMDBDemoVC')
 if (item) console.log(item.id, translateCatalogText(item.title, 'en'))
 ```
 
-库返回目录项，页面负责跳转。仅在同级 RN 工程存在时比对共用分组。全语言目录真机排版待验。
+库返回目录项，页面负责跳转。Unity、Flutter 入口保留原 ID。仅在同级 RN 工程存在时比对共用分组。全语言目录真机排版待验。
 
 ## 二、<span id="architecture">架构与流程</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

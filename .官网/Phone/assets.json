@@ -15,6 +15,7 @@
   "routes.js",
   "runtime.js",
   "static/JobsRemoteKits/practice.html",
+  "static/jobs-bridge.html",
   "static/jobs-container/microapp.html",
   "static/jobs-container/offline/note.txt",
   "static/jobs-container/offline/practice.html",

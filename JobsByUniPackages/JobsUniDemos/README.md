@@ -53,7 +53,7 @@ const item = findCatalogEntry('TimerDemoVC')
 </template>
 ```
 
-这是应用装配包。需宿主提供 src/static、主题样式、@jobs/mobile-db 与 H5 构建插件。JobsRemoteKits、微应用及离线示例从宿主接收外观。TraitChange 仅在预览卡片模拟其他外观。CONNECT、TRACE 为部分实现。全路由真机交互待验。
+这是应用装配包。需宿主提供 src/static、主题样式、@jobs/mobile-db 与 H5 构建插件。JobsRemoteKits、微应用及离线示例从宿主接收外观。Unity 和 Flutter 在 H5 与 App 使用 static/jobs-bridge.html，小程序仅演练消息。TraitChange 仅在预览卡片模拟其他外观。CONNECT、TRACE 为部分实现。全路由真机交互待验。
 
 ## 三、<span id="architecture">架构与流程</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

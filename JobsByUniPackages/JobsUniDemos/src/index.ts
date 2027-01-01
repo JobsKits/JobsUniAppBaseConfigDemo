@@ -24,6 +24,7 @@ const byKind = {
   ],
   examples: ['CNIDDemoVC', 'JobsSwiftCountryCodeCtrlDemoVC', 'JobsSwiftGraphicCaptchaDemoVC', 'PromiseKitDemoVC'],
   barcode: ['QRCodeDemoVC'],
+  engineBridge: ['UnityDemoVC', 'FlutterDemoVC'],
   containers: [
     'JobsMicroApplicationDemoVC', 'JobsMultiSessionDemoVC', 'JobsMPaaSDemoVC', 'JobsSandboxDemoVC', 'JobsPWADemoVC',
   ],
